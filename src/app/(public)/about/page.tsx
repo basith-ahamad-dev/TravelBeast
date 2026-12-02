@@ -18,7 +18,7 @@ export default async function AboutPage() {
   const s = await getSettings();
   return (
     <>
-      <PageBanner title="About TravelBeast Tourism" subtitle="Travel experiences planned with care." image="https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=2000&q=70" />
+      <PageBanner script="Who we are" title="About TravelBeast Tourism" subtitle="Travel experiences planned with care." image="/Tourist_Places/TP-4.jpg" />
       <section className="section">
         <div className="container-page grid items-center gap-10 lg:grid-cols-2">
           <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 shadow-card ring-1 ring-black/5">

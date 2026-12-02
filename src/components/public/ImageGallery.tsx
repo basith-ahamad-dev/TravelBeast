@@ -56,7 +56,7 @@ export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[];
                   onClick={() => setActive(i)}
                   aria-label={`Show image ${i + 1}`}
                   className={cn(
-                    "relative aspect-[4/3] overflow-hidden rounded-2xl ring-2 transition",
+                    "relative aspect-[4/3] overflow-hidden rounded-xl ring-2 transition",
                     i === active ? "ring-sunset" : "ring-transparent opacity-80 hover:opacity-100",
                   )}
                 >

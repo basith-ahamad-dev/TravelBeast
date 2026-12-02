@@ -21,7 +21,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageBanner title="Contact Us" subtitle="Tell us about your dream trip and we will be in touch." image="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=70" />
+      <PageBanner script="Say hello" title="Contact Us" subtitle="Tell us about your dream trip and we will be in touch." image="/Tourist_Places/TP-9.jpg" />
       <section className="section">
         <div className="container-page grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <div className="card p-6 sm:p-8">

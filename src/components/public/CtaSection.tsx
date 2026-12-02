@@ -4,7 +4,7 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { Art } from "@/components/ui/Art";
 
 const DEFAULT_IMAGE =
-  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=70";
+  "/Tourist_Places/TP-9.jpg";
 
 /** Full-bleed photo banner with a call to action (sits between content sections). */
 export function CtaSection({ whatsapp, image }: { whatsapp?: string | null; image?: string | null }) {

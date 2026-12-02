@@ -24,7 +24,7 @@ export default async function DestinationPage({ params }: Props) {
 
   return (
     <>
-      <PageBanner title={d.name} subtitle={d.country ? `${d.country} · ${d.shortDescription}` : d.shortDescription} image={d.coverUrl} />
+      <PageBanner script="Discover" crumbs={[["Home", "/"], ["Destinations", "/destinations"]]} title={d.name} subtitle={d.country ? `${d.country} · ${d.shortDescription}` : d.shortDescription} image={d.coverUrl} />
       <section className="section">
         <div className="container-page">
           {d.description && <p className="mx-auto max-w-3xl whitespace-pre-line text-center text-lg text-slate-700">{d.description}</p>}
