@@ -54,15 +54,24 @@ export const destinationSchema = z.object({
   cover: imageRef.nullish(),
 });
 
+const googleUrl = /^https:\/\/((www\.|maps\.|search\.)?google\.[a-z.]{2,6}|maps\.app\.goo\.gl|goo\.gl|g\.page|g\.co)\//;
+
 export const reviewSchema = z.object({
+  source: z.enum(["SITE", "GOOGLE"]).default("SITE"),
+  sourceUrl: text(1000).nullish(),
+  verified: z.boolean().default(false),
   customerName: required(100, "Customer name"),
   location: text(100).nullish(),
   rating: z.coerce.number().int().min(1).max(5),
   text: required(2000, "Review text"),
   published: z.boolean().default(true),
   packageId: z.string().max(40).nullish(),
+  tourId: z.string().max(40).nullish(),
   avatar: imageRef.nullish(),
   images: z.array(imageRef).max(10).default([]),
+}).refine((r) => r.source !== "GOOGLE" || googleUrl.test(r.sourceUrl ?? ""), {
+  path: ["sourceUrl"],
+  message: "Paste the Google link to the original review (https://…)",
 });
 
 export const inquirySchema = z.object({
@@ -76,7 +85,7 @@ export const inquirySchema = z.object({
   website: z.string().max(0).optional(), // honeypot: must stay empty
 });
 
-export const inquiryStatusSchema = z.object({ status: z.enum(["PENDING", "CONTACTED", "COMPLETED"]) });
+export const inquiryStatusSchema = z.object({ status: z.enum(["PENDING", "CONTACTED", "CONFIRMED", "COMPLETED"]) });
 
 export const galleryCreateSchema = z.object({
   images: z

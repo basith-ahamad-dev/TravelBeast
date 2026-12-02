@@ -23,14 +23,14 @@ export const GET = handle(async (req) => {
   const url = new URL(req.url);
   const { page, size, skip } = pageParams(url);
   const status = url.searchParams.get("status");
-  const where: Prisma.InquiryWhereInput = status === "PENDING" || status === "CONTACTED" || status === "COMPLETED" ? { status } : {};
+  const where: Prisma.InquiryWhereInput = status === "PENDING" || status === "CONTACTED" || status === "CONFIRMED" || status === "COMPLETED" ? { status } : {};
   const [items, total] = await Promise.all([
     db.inquiry.findMany({
       where,
       orderBy: { createdAt: "desc" },
       skip,
       take: size,
-      include: { package: { select: { title: true } } },
+      include: { package: { select: { title: true } }, tour: { select: { title: true } } },
     }),
     db.inquiry.count({ where }),
   ]);
