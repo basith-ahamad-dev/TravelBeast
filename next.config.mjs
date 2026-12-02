@@ -7,6 +7,10 @@ const nextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  async redirects() {
+    // the tour list moved to /packages; individual tour pages keep their addresses
+    return [{ source: "/sri-lanka-tour-packages", destination: "/packages", permanent: true }];
+  },
   async headers() {
     return [
       {

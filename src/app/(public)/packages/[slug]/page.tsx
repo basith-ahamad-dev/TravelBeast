@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Check, X, MapPin, Info, ChevronRight, MessageCircle } from "lucide-react";
+import { Check, X, MapPin, Info, MessageCircle } from "lucide-react";
 import { ImageGallery } from "@/components/public/ImageGallery";
 import { InquiryForm } from "@/components/public/InquiryForm";
 import { PackageCard } from "@/components/public/PackageCard";
 import { ReviewCard } from "@/components/public/ReviewCard";
-import { PageTop } from "@/components/public/PageBanner";
+import { PageBanner } from "@/components/public/PageBanner";
 import { getPackageBySlug, getSettings, relatedPackages } from "@/lib/queries";
 import { formatDuration, formatPrice, toList, whatsappLink } from "@/lib/utils";
 
@@ -39,13 +39,29 @@ export default async function PackageDetailPage({ params }: Props) {
 
   return (
     <>
-      <PageTop />
-      <div className="border-b border-slate-100 bg-mist">
-        <nav className="container-page flex flex-wrap items-center gap-1 py-3 text-sm text-slate-500" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-ocean">Home</Link><ChevronRight className="h-3.5 w-3.5" />
-          <Link href="/packages" className="hover:text-ocean">Packages</Link><ChevronRight className="h-3.5 w-3.5" />
-          <span className="text-ink">{pkg.title}</span>
-        </nav>
+      <PageBanner
+        script={pkg.destination.name}
+        title={pkg.title}
+        subtitle={pkg.shortDescription}
+        image={pkg.coverUrl}
+        crumbs={[["Home", "/"], ["Packages", "/packages"]]}
+      >
+        <a href="#inquire" className="btn-primary">Request this package</a>
+      </PageBanner>
+
+      <div className="container-page relative z-10 -mt-6">
+        <dl className="grid divide-y divide-ocean/30 overflow-hidden rounded-2xl border border-ocean/30 bg-white text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {[
+            ["Duration", formatDuration(pkg.durationDays, pkg.durationNights)],
+            ["Destination", [pkg.destination.name, pkg.destination.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")],
+            ["From, per person", formatPrice(pkg.price, pkg.currency)],
+          ].map(([k, v]) => (
+            <div key={k} className="px-4 py-5">
+              <dt className="text-xs uppercase tracking-widest text-slate-500">{k}</dt>
+              <dd className="mt-1 font-display text-[28px] font-extrabold uppercase leading-none text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <section className="section !pt-10">
@@ -53,21 +69,17 @@ export default async function PackageDetailPage({ params }: Props) {
           <div className="min-w-0">
             <ImageGallery items={gallery} />
 
-            <div className="mt-8">
-              <Link href={`/destinations/${pkg.destination.slug}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ocean hover:underline">
-                <MapPin className="h-4 w-4" /> {pkg.destination.name}
-                {pkg.destination.country ? `, ${pkg.destination.country}` : ""}
+            <div className="mt-10">
+              <h2 className="h-detail">Trip overview</h2>
+              <p className="mt-4 whitespace-pre-line text-[16px] leading-7 text-slate-600">{pkg.description || pkg.shortDescription}</p>
+              <Link href={`/destinations/${pkg.destination.slug}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ocean hover:underline">
+                <MapPin className="h-4 w-4" aria-hidden /> More about {pkg.destination.name}
               </Link>
-              <h1 className="mt-2 text-3xl sm:text-4xl">{pkg.title}</h1>
-              <p className="mt-2 flex items-center gap-2 text-slate-600">
-                <CalendarDays className="h-5 w-5 text-ocean" /> {formatDuration(pkg.durationDays, pkg.durationNights)}
-              </p>
-              <p className="mt-5 whitespace-pre-line text-[16px] text-slate-700">{pkg.description || pkg.shortDescription}</p>
             </div>
 
             {pkg.itinerary.length > 0 && (
               <div className="mt-12">
-                <h2 className="text-2xl sm:text-3xl">Travel Itinerary</h2>
+                <h2 className="h-detail">Travel Itinerary</h2>
                 <ol className="mt-6 space-y-0">
                   {pkg.itinerary.map((d, i) => (
                     <li key={d.id} className="relative flex gap-4 pb-8 last:pb-0">
@@ -90,7 +102,7 @@ export default async function PackageDetailPage({ params }: Props) {
               <div className="mt-12 grid gap-6 md:grid-cols-2">
                 {included.length > 0 && (
                   <div className="card p-6">
-                    <h2 className="text-xl">What&apos;s Included</h2>
+                    <h2 className="h-detail !text-2xl">What&apos;s Included</h2>
                     <ul className="mt-4 space-y-2.5">
                       {included.map((x) => (
                         <li key={x} className="flex gap-2.5 text-[15px]"><Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />{x}</li>
@@ -100,7 +112,7 @@ export default async function PackageDetailPage({ params }: Props) {
                 )}
                 {excluded.length > 0 && (
                   <div className="card p-6">
-                    <h2 className="text-xl">Not Included</h2>
+                    <h2 className="h-detail !text-2xl">Not Included</h2>
                     <ul className="mt-4 space-y-2.5">
                       {excluded.map((x) => (
                         <li key={x} className="flex gap-2.5 text-[15px]"><X className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />{x}</li>
@@ -112,7 +124,7 @@ export default async function PackageDetailPage({ params }: Props) {
             )}
 
             {pkg.importantInfo && (
-              <div className="mt-8 flex gap-3 rounded-2xl bg-gold/15 p-5 ring-1 ring-gold/40">
+              <div className="mt-8 flex gap-3 rounded-2xl border border-gold bg-gold/15 p-5">
                 <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <div>
                   <h2 className="text-lg">Important Information</h2>
@@ -123,7 +135,7 @@ export default async function PackageDetailPage({ params }: Props) {
 
             {pkg.reviews.length > 0 && (
               <div className="mt-12">
-                <h2 className="text-2xl sm:text-3xl">What Travellers Say</h2>
+                <h2 className="h-detail">What Travellers Say</h2>
                 <div className="mt-6 grid gap-6 md:grid-cols-2">
                   {pkg.reviews.slice(0, 4).map((r) => <ReviewCard key={r.id} r={r} />)}
                 </div>
@@ -137,7 +149,7 @@ export default async function PackageDetailPage({ params }: Props) {
               <p className="font-heading text-4xl font-semibold text-sunset">{formatPrice(pkg.price, pkg.currency)}</p>
               <p className="text-sm text-slate-500">per person · {formatDuration(pkg.durationDays, pkg.durationNights)}</p>
               <hr className="my-5 border-slate-100" />
-              <h2 id="inquire" className="mb-4 text-lg">Request this package</h2>
+              <h2 id="inquire" className="h-detail mb-4 !text-2xl scroll-mt-6">Request this package</h2>
               <InquiryForm compact packageId={pkg.id} defaultMessage={`Hi, I'd like more information about "${pkg.title}".`} />
               {wa && (
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn mt-4 w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]">
@@ -152,7 +164,7 @@ export default async function PackageDetailPage({ params }: Props) {
       {related.length > 0 && (
         <section className="section bg-mist !py-14">
           <div className="container-page">
-            <h2 className="mb-8 text-2xl sm:text-3xl">More in {pkg.destination.name}</h2>
+            <h2 className="h-detail mb-8">More in {pkg.destination.name}</h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p, i) => <PackageCard key={p.id} pkg={p} index={i} />)}
             </div>

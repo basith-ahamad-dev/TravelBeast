@@ -27,7 +27,7 @@ export function Pagination({
   return (
     <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
       {page > 1 && (
-        <Link href={href(page - 1)} className={cn(item, "bg-white shadow-card hover:bg-mist")} aria-label="Previous page">
+        <Link href={href(page - 1)} className={cn(item, "bg-white shadow-card hover:bg-ocean hover:text-white")} aria-label="Previous page">
           <ChevronLeft className="h-4 w-4" />
         </Link>
       )}
@@ -37,14 +37,14 @@ export function Pagination({
           <Link
             href={href(n)}
             aria-current={n === page ? "page" : undefined}
-            className={cn(item, n === page ? "bg-ocean text-white" : "bg-white shadow-card hover:bg-mist")}
+            className={cn(item, n === page ? "bg-ocean text-white" : "bg-white shadow-card hover:bg-ocean hover:text-white")}
           >
             {n}
           </Link>
         </span>
       ))}
       {page < pages && (
-        <Link href={href(page + 1)} className={cn(item, "bg-white shadow-card hover:bg-mist")} aria-label="Next page">
+        <Link href={href(page + 1)} className={cn(item, "bg-white shadow-card hover:bg-ocean hover:text-white")} aria-label="Next page">
           <ChevronRight className="h-4 w-4" />
         </Link>
       )}
