@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MapPin, Star } from "lucide-react";
 import { googleMapsUrl, mapImage, mapLocations, type MapLocation } from "@/data/sri-lanka-map";
+import { MapRoute } from "@/components/public/MapRoute";
 
 /* Brand colours for this component */
-const ORANGE = "#F04418";
-const OCEAN = "#12649A";
-const GOLD = "#FFC928";
-const DEEP = "#07558A";
+const ORANGE = "#F93904";
+const OCEAN = "#096898";
+const GOLD = "#F6DF20";
+const DEEP = "#094D77";
 
 const CARD_W = 260;
 const THUMB_H = 130;
@@ -111,6 +112,8 @@ export function SriLankaMap({ locations = mapLocations }: { locations?: MapLocat
           draggable={false}
         />
 
+        <MapRoute locations={locations} paused={activeId !== null} />
+
         {locations.map((loc) => {
           const active = activeId === loc.id;
           const shown = active;
@@ -148,7 +151,7 @@ export function SriLankaMap({ locations = mapLocations }: { locations?: MapLocat
                     if (lastPointer.current === "mouse") open(loc.id);
                     else setActiveId((cur) => (cur === loc.id ? null : loc.id)); // tap / keyboard toggles
                   }}
-                  className={`relative grid h-9 w-9 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#12649A] focus-visible:ring-offset-2`}
+                  className={`relative grid h-9 w-9 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#096898] focus-visible:ring-offset-2`}
                 >
                   <span aria-hidden className="map-pin-pulse absolute h-[18px] w-[18px] rounded-full sm:h-[22px] sm:w-[22px]" style={{ background: active ? OCEAN : ORANGE }} />
                   <span
@@ -170,7 +173,7 @@ export function SriLankaMap({ locations = mapLocations }: { locations?: MapLocat
                     role="dialog"
                     aria-label={loc.name}
                     className="overflow-hidden rounded-2xl bg-white/95 text-left backdrop-blur-md"
-                    style={{ boxShadow: "0 12px 30px rgba(7,85,138,0.18)" }}
+                    style={{ boxShadow: "0 12px 30px rgba(9,77,119,0.18)" }}
                   >
                     <div role="img" aria-label={`${loc.name} illustration`} className="w-full bg-[#fcf9ec]" style={{ height: THUMB_H, ...thumbStyle(loc) }} />
                     <div className="p-3.5">
@@ -186,7 +189,7 @@ export function SriLankaMap({ locations = mapLocations }: { locations?: MapLocat
                       )}
                       <Link
                         href={loc.href}
-                        className="mt-3 block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold text-slate-900 transition-colors duration-200 hover:!bg-[#F04418] hover:text-white focus-visible:!bg-[#F04418] focus-visible:text-white"
+                        className="mt-3 block w-full rounded-full px-4 py-2.5 text-center text-sm font-semibold text-slate-900 transition-colors duration-200 hover:!bg-[#F93904] hover:text-white focus-visible:!bg-[#F93904] focus-visible:text-white"
                         style={{ background: GOLD }}
                       >
                         Explore {loc.name.split(",")[0].replace(/\s*\(.*\)/, "")}
@@ -195,7 +198,7 @@ export function SriLankaMap({ locations = mapLocations }: { locations?: MapLocat
                         href={googleMapsUrl(loc)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:brightness-110"
+                        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:!border-[#094d77] hover:!bg-[#094d77]"
                         style={{ background: OCEAN, borderColor: OCEAN }}
                       >
                         <MapPin className="h-4 w-4" aria-hidden /> View on Google Maps
@@ -206,7 +209,7 @@ export function SriLankaMap({ locations = mapLocations }: { locations?: MapLocat
                   <span
                     aria-hidden
                     className={`absolute h-3 w-3 rotate-45 bg-white ${above ? "bottom-[2px]" : "top-[2px]"}`}
-                    style={{ left: 18 - dx - 6, boxShadow: above ? "3px 3px 6px rgba(7,85,138,0.08)" : "-3px -3px 6px rgba(7,85,138,0.08)" }}
+                    style={{ left: 18 - dx - 6, boxShadow: above ? "3px 3px 6px rgba(9,77,119,0.08)" : "-3px -3px 6px rgba(9,77,119,0.08)" }}
                   />
                 </div>
               </div>

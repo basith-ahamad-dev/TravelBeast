@@ -26,7 +26,7 @@ export type MapLocation = {
   thumb?: { x: number; y: number; w?: number };
 };
 
-const SL = "/destinations/sri-lanka";
+const SL = "/packages";
 
 export const mapImage = { src: "/images/sri-lanka-map.jpg", width: 2752, height: 1536, alt: "Illustrated tourist map of Sri Lanka" };
 
