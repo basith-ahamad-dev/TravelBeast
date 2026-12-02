@@ -10,12 +10,14 @@ import { cn, formatDate } from "@/lib/utils";
 
 export type InquiryRow = {
   id: string; name: string; email: string; phone: string | null; message: string;
-  status: "PENDING" | "CONTACTED" | "COMPLETED"; createdAt: string; packageTitle: string | null;
+  status: "PENDING" | "CONTACTED" | "CONFIRMED" | "COMPLETED"; createdAt: string; packageTitle: string | null;
+  reference: string | null; details: Record<string, string | number> | null;
 };
 
 const styles = {
   PENDING: "bg-amber-100 text-amber-800",
   CONTACTED: "bg-sky/20 text-deep",
+  CONFIRMED: "bg-ocean text-white",
   COMPLETED: "bg-emerald-100 text-emerald-700",
 } as const;
 
@@ -41,6 +43,7 @@ function StatusSelect({ row }: { row: InquiryRow }) {
       >
         <option value="PENDING">Pending</option>
         <option value="CONTACTED">Contacted</option>
+        <option value="CONFIRMED">Confirmed</option>
         <option value="COMPLETED">Completed</option>
       </select>
       {error && <p className="text-xs text-red-600">{error}</p>}
@@ -54,7 +57,7 @@ export function InquiriesManager({ rows, filter }: { rows: InquiryRow[]; filter?
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-2">
-        {[["", "All"], ["PENDING", "Pending"], ["CONTACTED", "Contacted"], ["COMPLETED", "Completed"]].map(([v, l]) => (
+        {[["", "All"], ["PENDING", "Pending"], ["CONTACTED", "Contacted"], ["CONFIRMED", "Confirmed"], ["COMPLETED", "Completed"]].map(([v, l]) => (
           <a key={v} href={v ? `/admin/inquiries?status=${v}` : "/admin/inquiries"} className={cn("badge px-4 py-1.5 text-sm", (filter ?? "") === v ? "bg-ocean text-white" : "bg-white ring-1 ring-slate-200 hover:bg-mist")}>{l}</a>
         ))}
       </div>
@@ -69,7 +72,7 @@ export function InquiriesManager({ rows, filter }: { rows: InquiryRow[]; filter?
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-slate-50 align-top last:border-0">
-                  <td className="p-4"><p className="font-semibold">{r.name}</p><p className="text-xs text-slate-500">{r.email}</p>{r.packageTitle && <p className="mt-1 text-xs text-ocean">Re: {r.packageTitle}</p>}</td>
+                  <td className="p-4"><p className="font-semibold">{r.name}</p><p className="text-xs text-slate-500">{r.email}</p>{r.reference && <p className="mt-1 font-mono text-xs">{r.reference}</p>}{r.packageTitle && <p className="mt-1 text-xs text-ocean">Re: {r.packageTitle}</p>}</td>
                   <td className="max-w-xs p-4 text-slate-600"><p className="line-clamp-2">{r.message}</p></td>
                   <td className="whitespace-nowrap p-4 text-slate-500">{formatDate(r.createdAt)}</td>
                   <td className="p-4"><StatusSelect row={r} /></td>
@@ -95,6 +98,13 @@ export function InquiriesManager({ rows, filter }: { rows: InquiryRow[]; filter?
               <div><p className="text-xs uppercase text-slate-500">Phone</p>{view.phone ? <a className="inline-flex items-center gap-1.5 text-ocean" href={`tel:${view.phone}`}><Phone className="h-4 w-4" />{view.phone}</a> : <p className="text-slate-400">Not provided</p>}</div>
             </div>
             {view.packageTitle && <Notice kind="success">About package: {view.packageTitle}</Notice>}
+            {view.details && (
+              <dl className="grid gap-x-4 gap-y-2 rounded-xl border border-slate-200 p-4 text-sm sm:grid-cols-2">
+                {[["reference", view.reference ?? ""], ...Object.entries(view.details)].map(([k, v]) => (
+                  <div key={k}><dt className="text-xs uppercase text-slate-500">{String(k).replace(/([A-Z])/g, " $1")}</dt><dd className="font-medium">{v}</dd></div>
+                ))}
+              </dl>
+            )}
             <div><p className="text-xs uppercase text-slate-500">Message</p><p className="mt-1 whitespace-pre-line rounded-xl bg-mist p-4">{view.message}</p></div>
             <div className="flex justify-end gap-2">
               <button className="btn-blue btn-sm" onClick={async () => { await api(`/api/inquiries/${view.id}`, "PATCH", { status: "CONTACTED" }); setView(null); router.refresh(); }}>Mark as contacted</button>

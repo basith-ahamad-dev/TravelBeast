@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, Package, MapPin, Star, Images, Inbox, Settings, LogOut, Menu, X, ExternalLink,
+  LayoutDashboard, Package, MapPin, Route, Map, Star, Images, Inbox, Settings, LogOut, Menu, X, ExternalLink,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,8 @@ const nav = [
   { href: "/admin/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/admin/packages", label: "Packages", Icon: Package },
   { href: "/admin/destinations", label: "Destinations", Icon: MapPin },
+  { href: "/admin/tours", label: "Sri Lanka Tours", Icon: Route },
+  { href: "/admin/tour-places", label: "Tour Places", Icon: Map },
   { href: "/admin/reviews", label: "Reviews", Icon: Star },
   { href: "/admin/gallery", label: "Gallery", Icon: Images },
   { href: "/admin/inquiries", label: "Inquiries", Icon: Inbox },

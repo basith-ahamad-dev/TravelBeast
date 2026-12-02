@@ -11,18 +11,23 @@ import { Stars } from "@/components/ui/Stars";
 
 export type ReviewRow = {
   id: string; customerName: string; location: string | null; rating: number; text: string; published: boolean;
-  packageId: string | null; avatarUrl: string | null; avatarPublicId: string | null;
+  source: string; sourceUrl: string | null; verified: boolean;
+  packageId: string | null; tourId: string | null; avatarUrl: string | null; avatarPublicId: string | null;
   images: { url: string; publicId: string | null }[]; createdAt: string;
 };
 
-function ReviewForm({ initial, packages, onClose }: { initial?: ReviewRow; packages: { id: string; title: string }[]; onClose: () => void }) {
+function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow; packages: { id: string; title: string }[]; tours: { id: string; title: string }[]; onClose: () => void }) {
   const router = useRouter();
   const [customerName, setName] = useState(initial?.customerName ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
   const [rating, setRating] = useState(initial?.rating ?? 5);
   const [text, setText] = useState(initial?.text ?? "");
   const [published, setPublished] = useState(initial?.published ?? true);
+  const [source, setSource] = useState(initial?.source ?? "SITE");
+  const [sourceUrl, setSourceUrl] = useState(initial?.sourceUrl ?? "");
+  const [verified, setVerified] = useState(initial?.verified ?? false);
   const [packageId, setPackageId] = useState(initial?.packageId ?? "");
+  const [tourId, setTourId] = useState(initial?.tourId ?? "");
   const [avatar, setAvatar] = useState<UploadedImage[]>(initial?.avatarUrl ? [{ url: initial.avatarUrl, publicId: initial.avatarPublicId }] : []);
   const [images, setImages] = useState<UploadedImage[]>(initial?.images ?? []);
   const [busy, setBusy] = useState(false);
@@ -33,7 +38,7 @@ function ReviewForm({ initial, packages, onClose }: { initial?: ReviewRow; packa
     ev.preventDefault();
     setBusy(true); setError(""); setFields({});
     const r = await api(initial ? `/api/reviews/${initial.id}` : "/api/reviews", initial ? "PUT" : "POST", {
-      customerName, location, rating, text, published, packageId: packageId || null, avatar: avatar[0] ?? null, images,
+      customerName, location, rating, text, published, source, sourceUrl, verified, packageId: packageId || null, tourId: tourId || null, avatar: avatar[0] ?? null, images,
     });
     setBusy(false);
     if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
@@ -58,10 +63,26 @@ function ReviewForm({ initial, packages, onClose }: { initial?: ReviewRow; packa
         </div>
       </Field>
       <Field label="Review *" error={fields.text}><textarea className="input" rows={4} value={text} onChange={(e) => setText(e.target.value)} /></Field>
+      <Field label="Source">
+        <select className="input" value={source} onChange={(e) => setSource(e.target.value)}>
+          <option value="SITE">Collected by us</option>
+          <option value="GOOGLE">From Google</option>
+        </select>
+      </Field>
+      {source === "GOOGLE" && (
+        <Field label="Link to the original Google review *" error={fields.sourceUrl}><input className="input" type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://maps.app.goo.gl/…" /></Field>
+      )}
+      <Switch checked={verified} onChange={setVerified} label="Verified traveller (I have checked their confirmed booking)" />
       <Field label="Related package (optional)">
         <select className="input" value={packageId} onChange={(e) => setPackageId(e.target.value)}>
           <option value="">None</option>
           {packages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+        </select>
+      </Field>
+      <Field label="Related Sri Lanka tour (optional)">
+        <select className="input" value={tourId} onChange={(e) => setTourId(e.target.value)}>
+          <option value="">None</option>
+          {tours.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>
       </Field>
       <ImageUploader label="Customer photo (optional)" value={avatar} onChange={setAvatar} />
@@ -77,7 +98,7 @@ function ReviewForm({ initial, packages, onClose }: { initial?: ReviewRow; packa
   );
 }
 
-export function ReviewsManager({ rows, packages }: { rows: ReviewRow[]; packages: { id: string; title: string }[] }) {
+export function ReviewsManager({ rows, packages, tours }: { rows: ReviewRow[]; packages: { id: string; title: string }[]; tours: { id: string; title: string }[] }) {
   const [editing, setEditing] = useState<ReviewRow | "new" | null>(null);
   return (
     <>
@@ -113,7 +134,7 @@ export function ReviewsManager({ rows, packages }: { rows: ReviewRow[]; packages
       )}
       {editing && (
         <Modal title={editing === "new" ? "Add review" : "Edit review"} onClose={() => setEditing(null)}>
-          <ReviewForm initial={editing === "new" ? undefined : editing} packages={packages} onClose={() => setEditing(null)} />
+          <ReviewForm initial={editing === "new" ? undefined : editing} packages={packages} tours={tours} onClose={() => setEditing(null)} />
         </Modal>
       )}
     </>

@@ -12,7 +12,7 @@ export default async function DashboardPage() {
     db.review.count(),
     db.galleryImage.count(),
     db.inquiry.groupBy({ by: ["status"], _count: true }),
-    db.inquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { package: { select: { title: true } } } }),
+    db.inquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { package: { select: { title: true } }, tour: { select: { title: true } } } }),
     db.package.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { destination: { select: { name: true } } } }),
     db.destination.findMany({ select: { name: true, _count: { select: { packages: true } } }, orderBy: { name: "asc" } }),
     db.review.groupBy({ by: ["rating"], _count: true }),
@@ -50,7 +50,7 @@ export default async function DashboardPage() {
           <h2 className="text-lg">Inquiries by status</h2>
           <p className="text-sm text-slate-500">{totalInq} total</p>
           <div className="mt-4 space-y-3">
-            {([["PENDING", "Pending", "bg-amber-400"], ["CONTACTED", "Contacted", "bg-sky"], ["COMPLETED", "Completed", "bg-emerald-500"]] as const).map(([k, l, c]) => (
+            {([["PENDING", "Pending", "bg-amber-400"], ["CONTACTED", "Contacted", "bg-sky"], ["CONFIRMED", "Confirmed", "bg-ocean"], ["COMPLETED", "Completed", "bg-emerald-500"]] as const).map(([k, l, c]) => (
               <div key={k}>
                 <div className="mb-1 flex justify-between text-sm"><span>{l}</span><span className="font-semibold">{statusCount(k)}</span></div>
                 <div className="h-2.5 rounded-full bg-slate-100"><div className={cn("h-full rounded-full", c)} style={{ width: `${totalInq ? (statusCount(k) / totalInq) * 100 : 0}%` }} /></div>
@@ -97,7 +97,7 @@ export default async function DashboardPage() {
               {recentInquiries.map((i) => (
                 <li key={i.id} className="flex items-start justify-between gap-3 py-3">
                   <div className="min-w-0"><p className="font-semibold">{i.name}</p><p className="truncate text-sm text-slate-500">{i.package?.title ?? i.message}</p></div>
-                  <div className="shrink-0 text-right"><p className="text-xs text-slate-500">{formatDate(i.createdAt)}</p><span className={cn("badge mt-1", i.status === "PENDING" ? "bg-amber-100 text-amber-800" : i.status === "CONTACTED" ? "bg-sky/20 text-deep" : "bg-emerald-100 text-emerald-700")}>{i.status.toLowerCase()}</span></div>
+                  <div className="shrink-0 text-right"><p className="text-xs text-slate-500">{formatDate(i.createdAt)}</p><span className={cn("badge mt-1", i.status === "PENDING" ? "bg-amber-100 text-amber-800" : i.status === "CONTACTED" || i.status === "CONFIRMED" ? "bg-sky/20 text-deep" : "bg-emerald-100 text-emerald-700")}>{i.status.toLowerCase()}</span></div>
                 </li>
               ))}
             </ul>
