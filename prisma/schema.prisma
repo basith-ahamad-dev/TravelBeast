@@ -18,6 +18,7 @@ enum AdminRole {
 enum InquiryStatus {
   PENDING
   CONTACTED
+  CONFIRMED
   COMPLETED
 }
 
@@ -119,8 +120,13 @@ model Review {
   avatarUrl      String?
   avatarPublicId String?
   published      Boolean       @default(true)
+  source         String        @default("SITE") // "SITE" or "GOOGLE"
+  sourceUrl      String? // link to the original review, required for GOOGLE
+  verified       Boolean       @default(false) // admin checked there was a confirmed booking
   packageId      String?
   package        Package?      @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  tourId         String?
+  tour           TourPackage?  @relation(fields: [tourId], references: [id], onDelete: SetNull)
   images         ReviewImage[]
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
@@ -172,6 +178,10 @@ model Inquiry {
   status    InquiryStatus @default(PENDING)
   packageId String?
   package   Package?      @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  reference String?       @unique // tour enquiries only
+  tourId    String?
+  tour      TourPackage?  @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  details   Json? // travel date, group, estimate (calculated on the server)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
@@ -179,23 +189,153 @@ model Inquiry {
 }
 
 model WebsiteSettings {
-  id            String   @id @default("main")
-  companyName   String   @default("TravelBeast Tourism")
-  email         String?
-  phone         String?
-  whatsapp      String?
-  address       String?
-  facebookUrl   String?
-  instagramUrl  String?
-  tiktokUrl     String?
-  youtubeUrl    String?
-  logoUrl       String?
-  heroTitle     String   @default("Discover the World, One Adventure at a Time.")
-  heroSubtitle  String   @default("TravelBeast Tourism crafts carefully planned journeys to unforgettable destinations.")
-  heroImageUrl  String?
-  aboutText     String   @default("")
-  mission       String   @default("")
-  vision        String   @default("")
-  footerText    String   @default("")
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default("main")
+  companyName  String   @default("TravelBeast Tourism")
+  email        String?
+  phone        String?
+  whatsapp     String?
+  address      String?
+  facebookUrl  String?
+  instagramUrl String?
+  tiktokUrl    String?
+  youtubeUrl   String?
+  logoUrl      String?
+  heroTitle    String   @default("Discover the World, One Adventure at a Time.")
+  heroSubtitle String   @default("TravelBeast Tourism crafts carefully planned journeys to unforgettable destinations.")
+  heroImageUrl String?
+  aboutText    String   @default("")
+  mission      String   @default("")
+  vision       String   @default("")
+  footerText   String   @default("")
+  updatedAt    DateTime @updatedAt
+}
+
+model TourCategory {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  sortOrder Int           @default(0)
+  tours     TourPackage[]
+}
+
+// A place visited on a Sri Lanka tour (not the country-level Destination above).
+model TourDestination {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  intro       String
+  location    String // district / province
+  lat         Float
+  lng         Float
+  imageUrl    String?
+  imageAlt    String?
+  attractions Json       @default("[]") // string[]
+  activities  Json       @default("[]") // string[]
+  stops       TourStop[]
+}
+
+model TourPackage {
+  id                   String             @id @default(cuid())
+  title                String
+  slug                 String             @unique
+  shortDescription     String
+  overview             String             @default("")
+  categoryId           String
+  category             TourCategory       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  durationDays         Int
+  durationNights       Int
+  minTravellers        Int                @default(2)
+  maxTravellers        Int                @default(6)
+  accommodation        String             @default("")
+  roomSharing          String             @default("")
+  hotelInfo            String             @default("") // only confirmed hotels
+  transport            String             @default("")
+  mealPlan             String             @default("")
+  tourType             String             @default("")
+  startLocation        String             @default("")
+  endLocation          String             @default("")
+  languages            String             @default("")
+  coverUrl             String?
+  coverAlt             String?
+  childPercent         Int                @default(100) // child price as % of adult price
+  accommodationOptions Json               @default("[]") // {id,label,perNight}[] supplement per person
+  roomOptions          Json               @default("[]") // {id,label,perNight}[]
+  extras               Json               @default("[]") // {id,label,price,per}[]
+  pricingNotes         String             @default("")
+  popularity           Int                @default(0)
+  published            Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  stops                TourStop[]
+  days                 TourItineraryDay[]
+  pricing              PackagePricing[]
+  inclusions           PackageInclusion[]
+  exclusions           PackageExclusion[]
+  images               TourImage[]
+  enquiries            Inquiry[]
+  reviews              Review[]
+
+  @@index([published])
+}
+
+model TourStop {
+  tourId        String
+  tour          TourPackage     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  destinationId String
+  destination   TourDestination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  sortOrder     Int             @default(0)
+
+  @@id([tourId, destinationId])
+}
+
+model TourItineraryDay {
+  id          String      @id @default(cuid())
+  tourId      String
+  tour        TourPackage @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  dayNumber   Int
+  title       String
+  destination String      @default("")
+  activities  String
+  distance    String      @default("") // only when verified
+  travelTime  String      @default("") // only when verified
+  overnight   String      @default("")
+  meals       String      @default("")
+  imageUrl    String?
+
+  @@unique([tourId, dayNumber])
+}
+
+model PackagePricing {
+  id             String      @id @default(cuid())
+  tourId         String
+  tour           TourPackage @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  travellers     Int
+  pricePerPerson Int // USD
+
+  @@unique([tourId, travellers])
+}
+
+model PackageInclusion {
+  id        String      @id @default(cuid())
+  tourId    String
+  tour      TourPackage @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  text      String
+  sortOrder Int         @default(0)
+}
+
+model PackageExclusion {
+  id        String      @id @default(cuid())
+  tourId    String
+  tour      TourPackage @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  text      String
+  sortOrder Int         @default(0)
+}
+
+model TourImage {
+  id        String      @id @default(cuid())
+  tourId    String
+  tour      TourPackage @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int         @default(0)
 }
