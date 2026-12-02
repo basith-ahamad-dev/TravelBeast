@@ -9,8 +9,8 @@ import { whatsappLink } from "@/lib/utils";
 
 type Dest = { id: string; name: string; slug: string };
 
-const links: [string, string][] = [["/", "Home"], ["/about", "About Us"], ["/packages", "Travel Packages"], ["/destinations", "Destinations"], ["/contact", "Contact"]];
-const other: [string, string][] = [["/#activities", "Activities"], ["/#reviews", "Reviews"], ["/contact", "Send an Inquiry"], ["/packages", "All Packages"]];
+const links: [string, string][] = [["/", "Home"], ["/about", "About Us"], ["/packages", "Sri Lanka Tour Packages"], ["/destinations", "Destinations"], ["/contact", "Contact"]];
+const other: [string, string][] = [["/activities", "Activities"], ["/gallery", "Gallery"], ["/#reviews", "Reviews"], ["/contact", "Send an Inquiry"], ["/packages", "All Packages"]];
 
 export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinations?: Dest[] }) {
   const wa = whatsappLink(s.whatsapp);
@@ -88,7 +88,7 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
           {socials.length > 0 && (
             <div className="flex flex-wrap gap-3">
               {socials.map(({ href, label, Icon, cls }) => (
-                <a key={label} href={href!} target="_blank" rel="noopener noreferrer" className={`flex min-w-[150px] items-center justify-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-medium text-white transition hover:brightness-110 ${cls}`}>
+                <a key={label} href={href!} target="_blank" rel="noopener noreferrer" className={`flex min-w-[150px] items-center justify-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:ring-2 hover:ring-white ${cls}`}>
                   <Icon className="h-5 w-5" /> {label}
                 </a>
               ))}

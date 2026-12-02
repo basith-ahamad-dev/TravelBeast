@@ -1,3 +1,4 @@
+import { Preloader } from "@/components/public/Preloader";
 import { Navbar } from "@/components/public/Navbar";
 import { Footer } from "@/components/public/Footer";
 import { getSettings, listDestinations } from "@/lib/queries";
@@ -12,8 +13,9 @@ export default async function PublicLayout({ children }: { children: React.React
   const wa = whatsappLink(settings.whatsapp, "Hello TravelBeast, I would like to know more about your packages.");
   return (
     <>
-      <Navbar logoUrl={settings.logoUrl} email={settings.email} phone={settings.phone} facebookUrl={settings.facebookUrl} instagramUrl={settings.instagramUrl} tiktokUrl={settings.tiktokUrl} youtubeUrl={settings.youtubeUrl} />
-      <main className="relative">{children}</main>
+      <Preloader logoSrc={!settings.logoUrl || settings.logoUrl === "/logo.jpg" ? "/logo-full.png" : settings.logoUrl} />
+      <Navbar logoUrl={settings.logoUrl} email={settings.email} phone={settings.phone} facebookUrl={settings.facebookUrl} instagramUrl={settings.instagramUrl} tiktokUrl={settings.tiktokUrl} whatsappUrl={whatsappLink(settings.whatsapp)} />
+      <main className="public relative">{children}</main>
       <Footer s={settings} destinations={destinations} />
       {wa && (
         <a

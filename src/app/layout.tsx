@@ -16,9 +16,9 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
-  title: { default: "TravelBeast Tourism | Discover the World, One Adventure at a Time", template: "%s | TravelBeast Tourism" },
+  title: { default: "TravelBeast Tourism | Discover Sri Lanka, One Adventure at a Time", template: "%s | TravelBeast Tourism" },
   description:
-    "Carefully planned travel packages to Bali, the Maldives, Sri Lanka, Phuket and more. Explore destinations and plan your next adventure with TravelBeast Tourism.",
+    "Carefully planned Sri Lanka travel packages: ancient cities, hill country, safaris and beaches. Plan your next adventure with TravelBeast Tourism.",
   icons: { icon: "/logo.jpg" },
 };
 

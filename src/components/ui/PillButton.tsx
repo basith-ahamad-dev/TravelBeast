@@ -3,9 +3,11 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  red: { btn: "bg-sunset text-white", icon: "text-sunset" },
-  blue: { btn: "bg-ocean text-white", icon: "text-ocean" },
-  yellow: { btn: "bg-gold text-deep", icon: "text-deep" },
+  red: { btn: "hover-colorful bg-sunset text-white", icon: "text-sunset" },
+  blue: { btn: "bg-ocean text-white hover:bg-gold hover:text-deep", icon: "text-ocean" },
+  crimson: { btn: "hover-colorful bg-sunset text-white", icon: "text-ink" },
+  green: { btn: "bg-ocean text-white ring-1 ring-white/50 hover:bg-gold hover:text-deep", icon: "text-ink" },
+  yellow: { btn: "bg-gold text-deep hover:bg-[#e6cf12]", icon: "text-deep" },
 } as const;
 
 export type PillVariant = keyof typeof styles;
@@ -17,7 +19,7 @@ export function PillButton({ href, variant = "blue", children, className }: { hr
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-5 rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:brightness-110 sm:gap-8 sm:text-[17px]",
+        "group inline-flex items-center gap-5 rounded-full py-1.5 pl-6 pr-1.5 text-[15px] font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 sm:gap-8 sm:text-[17px]",
         s.btn,
         className,
       )}

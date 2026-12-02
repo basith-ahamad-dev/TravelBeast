@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 
 export const WAVE = {
-  deep: "#07365a",
-  teal: "#0a74c0",
-  sky: "#3fb8e8",
-  orange: "#ff4b14",
-  amber: "#ff9a12",
-  gold: "#f7cf1c",
+  deep: "#094d77",
+  teal: "#096898",
+  sky: "#096898",
+  orange: "#f93904",
+  amber: "#f6df20",
+  gold: "#f6df20",
   white: "#ffffff",
 } as const;
 

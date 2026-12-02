@@ -82,10 +82,10 @@ export function Carousel({ children, variant, trackClassName }: { children: Reac
             <div className="absolute top-0 h-px bg-sunset transition-all" style={{ left: `${state.left * 100}%`, width: `${Math.max(state.width, 0.15) * 100}%` }} />
           </div>
           <span className="text-lg">{counter}</span>
-          <button onClick={() => go(-1)} aria-label="Previous review" className="grid h-12 w-12 place-items-center rounded-full bg-sunset text-white shadow transition hover:brightness-110">
+          <button onClick={() => go(-1)} aria-label="Previous review" className="grid h-12 w-12 place-items-center rounded-full hover-colorful bg-sunset text-white shadow">
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <button onClick={() => go(1)} aria-label="Next review" className="grid h-12 w-12 place-items-center rounded-full bg-ocean text-white shadow transition hover:brightness-110">
+          <button onClick={() => go(1)} aria-label="Next review" className="grid h-12 w-12 place-items-center rounded-full bg-ocean text-white shadow transition hover:bg-deep">
             <ChevronRight className="h-6 w-6" />
           </button>
         </div>
