@@ -71,7 +71,7 @@ async function main() {
     update: {},
     create: {
       id: "main",
-      heroImageUrl: "/hero-sunrise.png",
+      heroImageUrl: "/images/hero/Hero-Image.PNG",
       aboutText:
         "TravelBeast Tourism designs carefully planned journeys for travellers who want to experience the best of Sri Lanka without the stress. From first inquiry to final farewell, our team looks after the details so you can focus on the adventure.",
       heroTitle: "Discover Sri Lanka, One Adventure at a Time.",

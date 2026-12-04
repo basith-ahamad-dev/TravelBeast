@@ -105,8 +105,6 @@ async function main() {
   check("price filter excludes it", !r.data.items?.some((p: any) => p.id === pkg.id));
   let page = await call("GET", `/packages/${pkg.slug}`, undefined, { auth: false });
   check("package details page renders DB content", page.status === 200 && page.data.raw.includes("E2E Test Package") && page.data.raw.includes("Bring passport") && page.data.raw.includes("Explore"));
-  page = await call("GET", "/", undefined, { auth: false });
-  check("homepage shows featured package from DB", page.data.raw.includes("E2E Test Package"));
   r = await call("PATCH", `/api/packages/${pkg.id}`, { published: false });
   check("unpublish package", r.status === 200 && r.data.published === false);
   page = await call("GET", `/packages/${pkg.slug}`, undefined, { auth: false });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HERO_MAX, sitePhotoSlots } from "@/data/site-photos";
 
 const text = (max: number) => z.string().trim().max(max);
 const required = (max: number, label = "This field") =>
@@ -7,7 +8,8 @@ const required = (max: number, label = "This field") =>
 const imageUrl = z
   .string()
   .max(1000)
-  .refine((u) => /^https:\/\//.test(u) || /^\/media\/[A-Za-z0-9._-]+$/.test(u), "Invalid image URL");
+  // uploads, https URLs, or photos that ship with the site
+  .refine((u) => /^https:\/\//.test(u) || /^\/(media|images)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL");
 
 export const imageRef = z.object({
   url: imageUrl,
@@ -131,7 +133,21 @@ export const settingsSchema = z.object({
   footerText: text(500).default(""),
 });
 
+// "" resets a photo to the built-in default
+export const sitePhotoSchema = z.object({
+  key: z.enum(sitePhotoSlots.map((s) => s.key)),
+  url: imageUrl.or(z.literal("")),
+});
+
+// the whole home page slider in display order; [] restores the built-in photos
+export const heroSlidesSchema = z.object({
+  heroSlides: z
+    .array(imageUrl)
+    .max(HERO_MAX, `Maximum ${HERO_MAX} photos`)
+    .refine((a) => new Set(a).size === a.length, "The same photo is listed twice"),
+});
+
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email().max(200),
+  email: z.string().trim().toLowerCase().min(1).max(200), // email or username
   password: z.string().min(1).max(200),
 });

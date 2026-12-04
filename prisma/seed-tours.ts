@@ -23,7 +23,7 @@ const categories = [
   ["island-tours", "Complete Island Tours"],
 ];
 
-const photo = (n: number) => `/Tourist_Places/TP-${n}.jpg`;
+const photo = (n: number) => `/images/tours/TP-${n}.jpg`;
 
 // name, location, lat, lng, photo (null until a real photo is uploaded), intro, attractions, activities
 const places: [string, string, number, number, string | null, string, string[], string[]][] = [
@@ -31,7 +31,7 @@ const places: [string, string, number, number, string | null, string, string[], 
   ["Negombo", "Western Province", 7.2084, 79.8358, null, "A relaxed beach town close to Bandaranaike International Airport, known for its fishing community and lagoon.", ["Negombo Lagoon", "Dutch Canal", "Fish market"], ["Beach walk", "Lagoon boat ride"]],
   ["Pinnawala", "Kegalle District", 7.3006, 80.3875, null, "Home of the Pinnawala Elephant Orphanage, where visitors can watch the herd, including at the river.", ["Elephant Orphanage", "Maha Oya river"], ["Elephant viewing from a distance"]],
   ["Kandy", "Central Province", 7.2906, 80.6337, photo(5), "The last royal capital, set around a lake in the hills and a UNESCO World Heritage city.", ["Temple of the Sacred Tooth Relic", "Kandy Lake", "Peradeniya Botanic Gardens"], ["Cultural dance show", "Lakeside walk"]],
-  ["Dambulla", "Matale District", 7.8567, 80.6492, null, "Known for its hilltop cave temple filled with Buddha images and painted ceilings.", ["Dambulla Cave Temple", "Local produce market"], ["Temple visit", "Village experience"]],
+  ["Dambulla", "Matale District", 7.8567, 80.6492, "/images/tours/dambulla.jpg", "Known for its hilltop cave temple filled with Buddha images and painted ceilings.", ["Dambulla Cave Temple", "Local produce market"], ["Temple visit", "Village experience"]],
   ["Sigiriya", "Matale District", 7.957, 80.7603, photo(4), "The ancient rock fortress rising above the plains, one of Sri Lanka's best-known sights.", ["Sigiriya Rock Fortress", "Water gardens", "Pidurangala Rock"], ["Rock climb", "Sunrise viewpoint hike"]],
   ["Nuwara Eliya", "Central Province", 6.9497, 80.7891, photo(8), "A cool highland town surrounded by tea estates and colonial-era buildings.", ["Tea estates and factories", "Gregory Lake", "Victoria Park"], ["Tea factory visit", "Estate walk"]],
   ["Ella", "Badulla District", 6.8667, 81.0466, photo(12), "A small hill village with big views, walking trails and the Nine Arch Bridge.", ["Nine Arch Bridge", "Little Adam's Peak", "Ella Rock"], ["Hiking", "Scenic train ride"]],
@@ -206,7 +206,7 @@ async function main() {
     await db.tourPackage.create({
       data: {
         title: t.title, slug: t.slug, shortDescription: t.short, overview: t.overview, categoryId: cat[t.category],
-        durationDays: t.days, durationNights: t.nights, minTravellers: 2, maxTravellers: 6,
+        durationDays: t.days, durationNights: t.nights, minTravellers: 1, maxTravellers: 6,
         accommodation: "Standard hotels and guesthouses (3-star level)",
         roomSharing: "Twin or double sharing; single rooms on request",
         transport: "Private air-conditioned vehicle",

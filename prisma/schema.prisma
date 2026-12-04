@@ -207,6 +207,7 @@ model WebsiteSettings {
   mission      String   @default("")
   vision       String   @default("")
   footerText   String   @default("")
+  sitePhotos   Json     @default("{}") // {slot: url} overrides, see src/data/site-photos.ts
   updatedAt    DateTime @updatedAt
 }
 
@@ -338,4 +339,12 @@ model TourImage {
   url       String
   alt       String?
   sortOrder Int         @default(0)
+}
+
+// Uploaded photos (used when Cloudinary is not configured). Served by /media/[file].
+model MediaFile {
+  name      String   @id
+  data      Bytes
+  bytes     Int
+  createdAt DateTime @default(now())
 }

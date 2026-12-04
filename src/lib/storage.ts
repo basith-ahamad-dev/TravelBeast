@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { HttpError } from "@/lib/auth";
+import { db } from "@/lib/db";
 
 export const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8 MB
 export const MAX_FILES_PER_REQUEST = 10;
@@ -65,18 +66,20 @@ export async function saveImage(file: File): Promise<StoredImage> {
     return { url: res.secure_url, publicId: res.public_id, width: res.width, height: res.height, bytes: res.bytes };
   }
 
-  // Development fallback: local disk, served by /media/[file]
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  // Default: stored in the database (Turso), served by /media/[file]
   const name = `${randomUUID()}.${kind}`;
-  await fs.writeFile(path.join(UPLOAD_DIR, name), buf);
-  return { url: `/media/${name}`, publicId: `local:${name}`, width: null, height: null, bytes: buf.length };
+  await db.mediaFile.create({ data: { name, data: new Uint8Array(buf), bytes: buf.length } });
+  return { url: `/media/${name}`, publicId: `db:${name}`, width: null, height: null, bytes: buf.length };
 }
 
 /** Removes the stored file. Safe to call with null / unknown ids. */
 export async function deleteImage(publicId?: string | null) {
   if (!publicId) return;
   try {
-    if (publicId.startsWith("local:")) {
+    if (publicId.startsWith("db:")) {
+      await db.mediaFile.deleteMany({ where: { name: publicId.slice(3) } });
+    } else if (publicId.startsWith("local:")) {
+      // files uploaded before photos moved into the database
       const name = path.basename(publicId.slice(6));
       await fs.unlink(path.join(UPLOAD_DIR, name));
     } else if (cloudinaryEnabled()) {

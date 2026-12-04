@@ -1,0 +1,59 @@
+// The fixed photos on the public site that an admin can replace. `fallback` is shown until one is uploaded.
+export const sitePhotoSlots = [
+  { key: "homeAboutLarge", group: "Home page", label: "Who we are: photo", fallback: "/images/hero/section-2.jpeg" },
+  { key: "homeMiddle", group: "Home page", label: "Wide photo in the middle", fallback: "/images/tours/TP-11.jpg" },
+  { key: "homeBottom", group: "Home page", label: "Wide photo above the footer", fallback: "/images/tours/TP-12.jpg" },
+  { key: "bannerPackages", group: "Page banners", label: "Packages", fallback: "/images/tours/TP-4.jpg" },
+  { key: "bannerDestinations", group: "Page banners", label: "Destinations", fallback: "/images/tours/TP-12.jpg" },
+  { key: "bannerActivities", group: "Page banners", label: "Activities", fallback: "/images/places/yala.jpg" },
+  { key: "bannerGallery", group: "Page banners", label: "Gallery", fallback: "/images/tours/TP-12.jpg" },
+  { key: "bannerAbout", group: "Page banners", label: "About", fallback: "/images/tours/TP-4.jpg" },
+  { key: "bannerContact", group: "Page banners", label: "Contact", fallback: "/images/tours/TP-9.jpg" },
+] as const;
+
+export type SitePhotoKey = (typeof sitePhotoSlots)[number]["key"];
+
+export const HERO_MAX = 10;
+
+// className keeps each photo's subject in view when a narrow screen crops the sides
+const defaultHeroSlides = [
+  { src: "/images/hero/slide-01-colombo.png", alt: "Colombo skyline and the Lotus Tower at sunset", className: "object-[75%_50%] lg:object-center" },
+  { src: "/images/hero/slide-02-galle.png", alt: "Galle Fort lighthouse beside the sea at sunset", className: "object-[60%_50%] lg:object-center" },
+  { src: "/images/hero/slide-03-nine-arch.png", alt: "A steam train crossing the Nine Arch Bridge among tea fields", className: "object-[50%_50%] lg:object-center" },
+  { src: "/images/hero/slide-04-sigiriya.png", alt: "Sigiriya rock fortress above the forest at sunset", className: "object-[62%_50%] lg:object-center" },
+  { src: "/images/hero/slide-05-elephant.png", alt: "An elephant on a rock overlooking forested hills at sunset", className: "object-[25%_50%] lg:object-center" },
+  { src: "/images/hero/slide-06-beach.png", alt: "A sandbar beach with fishing boats and turquoise water", className: "object-[52%_50%] lg:object-center" },
+];
+
+const stored_ = (stored: unknown) => (stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {});
+
+/** The home page slider list the admin saved, or [] when the built-in photos are in use. */
+export function customHeroSlides(stored: unknown): string[] {
+  const { heroSlides, homeHero } = stored_(stored);
+  if (Array.isArray(heroSlides)) return heroSlides.filter((u): u is string => typeof u === "string" && !!u);
+  // a single top photo uploaded before the slider was editable stays first
+  if (typeof homeHero === "string" && homeHero) return [homeHero, ...defaultHeroSlides.map((s) => s.src)];
+  return [];
+}
+
+/** What the home page slider shows, in order. */
+export function heroSlides(settings: { sitePhotos: unknown }): { src: string; alt: string; className?: string }[] {
+  const custom = customHeroSlides(settings.sitePhotos);
+  if (!custom.length) return defaultHeroSlides;
+  return custom.map((src, i) => defaultHeroSlides.find((s) => s.src === src) ?? { src, alt: `Sri Lanka travel photo ${i + 1}` });
+}
+
+/** The uploaded replacements only. */
+export function customPhotos(stored: unknown): Partial<Record<SitePhotoKey, string>> {
+  const out: Partial<Record<SitePhotoKey, string>> = {};
+  if (stored && typeof stored === "object")
+    for (const { key } of sitePhotoSlots) {
+      const v = (stored as Record<string, unknown>)[key];
+      if (typeof v === "string" && v) out[key] = v;
+    }
+  return out;
+}
+
+export function sitePhoto(settings: { sitePhotos: unknown }, key: SitePhotoKey): string {
+  return customPhotos(settings.sitePhotos)[key] ?? sitePhotoSlots.find((s) => s.key === key)!.fallback;
+}

@@ -7,7 +7,7 @@ const image = z
   .string()
   .trim()
   .max(1000)
-  .refine((u) => u === "" || /^https:\/\//.test(u) || /^\/(media|images|Tourist_Places)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL")
+  .refine((u) => u === "" || /^https:\/\//.test(u) || /^\/(media|images)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL")
   .nullish()
   .transform((u) => u || null);
 const list = z.array(z.string().trim().min(1).max(300)).max(40).default([]);

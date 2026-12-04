@@ -45,5 +45,6 @@ export const POST = handle(async (req) => {
     `New tour enquiry ${reference}: ${details.tour}`,
     [`Reference: ${reference}`, `Name: ${input.name}`, `Email: ${input.email}`, `WhatsApp: ${input.whatsapp}`, ...Object.entries(details).map(([k, v]) => `${k}: ${v}`), "", input.message].join("\n"),
   );
-  return ok({ reference, details }, 201);
+  const { estimate: _internal, ...shared } = details; // prices are not shown to visitors
+  return ok({ reference, details: shared }, 201);
 });

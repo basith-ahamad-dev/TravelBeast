@@ -37,6 +37,8 @@ export function quote(c: PricingConfig, s: Selection): Quote {
   const tiers = [...c.tiers].sort((a, b) => a.travellers - b.travellers);
   // the largest group rate the party actually qualifies for (3 people pay the 2-person rate)
   const tier = tiers.filter((t) => t.travellers <= travellers).pop();
+  if (!tier && s.adults >= 1 && travellers >= c.minTravellers && travellers <= c.maxTravellers)
+    return { ...base, onRequest: "Send an enquiry and we will quote a group of this size." };
   if (!tier || s.adults < 1 || travellers < c.minTravellers || travellers > c.maxTravellers)
     return { ...base, onRequest: `Online estimates cover ${c.minTravellers} to ${c.maxTravellers} travellers. Send an enquiry and we will quote your group.` };
 

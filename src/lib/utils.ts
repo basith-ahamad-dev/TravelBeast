@@ -43,3 +43,9 @@ export function whatsappLink(number?: string | null, text?: string) {
 export function toList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
 }
+
+export function formatBytes(n: number) {
+  const units = ["B", "KB", "MB", "GB"];
+  const i = n > 0 ? Math.min(units.length - 1, Math.floor(Math.log(n) / Math.log(1024))) : 0;
+  return `${Number((n / 1024 ** i).toFixed(i > 1 ? 2 : 0))} ${units[i]}`;
+}
