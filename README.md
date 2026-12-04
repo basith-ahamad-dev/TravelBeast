@@ -1,11 +1,11 @@
 # TravelBeast Tourism
 
-Next.js 15 (App Router) + TypeScript + Tailwind v4 + Prisma + **Turso (libSQL)**. Images: Cloudinary (local-disk fallback in dev).
+Next.js 15 (App Router) + TypeScript + Tailwind v4 + Prisma + **Turso (libSQL)**. Images: stored in the database (Cloudinary optional).
 
 ## Run locally
 1. `npm install`
 2. `cp .env.example .env` and fill in values (see below)
-3. `npm run db:setup` — applies migrations and seeds the admin + demo content
+3. `npm run db:setup` — applies migrations and seeds the admin + demo content; then `npm run db:seed:brochure` loads the destinations, guest feedback and contact details from the brochure
 4. `npm run dev` -> http://localhost:3000, admin at /admin/login
 5. With the app running: `npm run test:e2e`
 
@@ -29,5 +29,5 @@ npm run db:deploy
 
 ## Notes
 - SQLite has no native arrays, so a package's `included` / `excluded` lists are stored as JSON.
-- Set `CLOUDINARY_*` for production uploads. Without them, uploads go to `./uploads` (dev only; not suitable for serverless hosting).
+- Uploaded photos are stored in the database (Turso) and shown on the admin Storage page. Run `npm run db:deploy` first. If `CLOUDINARY_*` is set, new uploads go to Cloudinary instead.
 - Seed creates the admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` plus demo content (replace via the dashboard).

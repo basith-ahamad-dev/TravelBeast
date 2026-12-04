@@ -19,3 +19,9 @@ public/uploads/*
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# local database backups (contain admin login data)
+*.db
+
+# too large for GitHub
+design-source/TravelBeast_Tourism_4Kv3.pdf
