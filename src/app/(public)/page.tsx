@@ -3,21 +3,34 @@ import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import { ExploreNavigationCards } from "@/components/public/ExploreNavigationCards";
 import { activities } from "@/data/activities";
+import { customPhotos, heroSlides, sitePhoto } from "@/data/site-photos";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { PillButton } from "@/components/ui/PillButton";
 import { Watermark } from "@/components/ui/DisplayHeading";
 import { Carousel } from "@/components/ui/Carousel";
 import { SriLankaMap } from "@/components/public/SriLankaMap";
-import { Facebook, Instagram, TikTok, WhatsApp, XTwitter } from "@/components/ui/BrandIcons";
+import { Facebook, Instagram, TikTok, WhatsApp } from "@/components/ui/BrandIcons";
 import { cn } from "@/lib/utils";
 import { fromGoogle } from "@/components/public/ReviewBadges";
 import { whatsappLink } from "@/lib/utils";
 import { getSettings, listDestinations, publishedReviews } from "@/lib/queries";
+import { places, placePhoto, themes, type Theme } from "@/data/places";
+import { foods } from "@/data/travel-guide";
+import { PhotoTiles } from "@/components/public/PhotoTiles";
+import { HeroSlider } from "@/components/public/HeroSlider";
+import { BrochureBanner } from "@/components/public/BrochureBanner";
+// imported so that replacing the file changes its address and phones do not keep an old cached copy
+import aboutPoster from "../../../public/images/hero/section-2.jpeg";
 
 const fallbackAbout = [
   "We plan every TravelBeast trip around the traveller: clean, well-kept stays, smooth transfers and itineraries designed so the whole experience flows seamlessly.",
   "We are dedicated to providing you a quality travel experience with lots of fun and personal service. You will find a team that enjoys what they do, and everyone looks forward to sharing their knowledge and love of the places we visit with you.",
 ];
+
+// one brochure photo to represent each theme
+const themeCover: Record<Theme, string> = {
+  Beach: "mirissa", Mountain: "maskeliya", Adventure: "kitulgala", Heritage: "sigiriya", Culture: "kandy", Wildlife: "pinnawala",
+};
 
 function timeAgo(d: Date) {
   const days = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 86_400_000));
@@ -28,13 +41,6 @@ function timeAgo(d: Date) {
   const y = Math.floor(m / 12);
   return `${y} year${y === 1 ? "" : "s"} ago`;
 }
-
-const Buttons = ({ className }: { className?: string }) => (
-  <div className={cn("mt-12 flex flex-wrap justify-center gap-4", className)}>
-    <PillButton href="/contact" variant="crimson">Group Booking</PillButton>
-    <PillButton href="/packages" variant="green">Book Your Trip</PillButton>
-  </div>
-);
 
 /** Template heading: green script line over a condensed title whose second part is red (yellow on dark). */
 function Heading({ script, title, accent, dark, stacked, children }: { script: string; title: string; accent: string; dark?: boolean; stacked?: boolean; children?: React.ReactNode }) {
@@ -50,7 +56,7 @@ function Heading({ script, title, accent, dark, stacked, children }: { script: s
 }
 
 // the file is square with wide margins, so crop it to the lettering
-const googleLogo = <img src="/google-logo.png" alt="Google" className="h-9 w-24 object-cover" />;
+const googleLogo = <img src="/images/icons/google-logo.png" alt="Google" className="h-9 w-24 object-cover" />;
 
 export default async function HomePage() {
   const [settings, allDest, reviews] = await Promise.all([
@@ -65,7 +71,6 @@ export default async function HomePage() {
     { href: settings.facebookUrl || "https://www.facebook.com", label: "Facebook", Icon: Facebook },
     { href: settings.instagramUrl || "https://www.instagram.com", label: "Instagram", Icon: Instagram },
     { href: settings.tiktokUrl || "https://www.tiktok.com", label: "TikTok", Icon: TikTok },
-    { href: "https://x.com", label: "X", Icon: XTwitter },
     { href: whatsappLink(settings.whatsapp) || "https://www.whatsapp.com", label: "WhatsApp", Icon: WhatsApp },
   ];
 
@@ -80,16 +85,8 @@ export default async function HomePage() {
       {/* ============ HERO ============ */}
       <div className="relative">
         <section className="relative isolate flex h-[calc(100svh-108px)] max-h-[760px] min-h-[500px] flex-col items-center justify-center overflow-hidden bg-deep xl:h-[calc(100svh-128px)]">
-          {/* the panorama sits at the bottom at its natural proportions (nothing cropped on desktop); its navy sky fades
-              into the section colour above it, so the heading reads on clean dark blue */}
-          <div
-            className="absolute inset-x-0 bottom-0 h-[72%]"
-            style={{ WebkitMaskImage: "linear-gradient(to bottom,transparent 0,#000 22%)", maskImage: "linear-gradient(to bottom,transparent 0,#000 22%)" }}
-          >
-            <SmartImage src="/hero-sunrise.png" alt="Sunrise over Sri Lanka with a white stupa, coconut palms and Sigiriya rock, above a border of heritage silhouettes" sizes="100vw" priority className="object-[12%_100%] lg:object-bottom" />
-          </div>
+          <HeroSlider slides={heroSlides(settings)} />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-white" />
-          <Watermark text="Adventures" className="top-6 z-0 text-white/[0.07]" />
 
           {/* left progress tick */}
           <div aria-hidden className="absolute left-[88px] top-[130px] hidden h-[250px] w-[3px] bg-gradient-to-b from-gold from-0% via-gold via-50% to-white/40 to-50% xl:block" />
@@ -102,7 +99,6 @@ export default async function HomePage() {
             <p className="sr-only">{settings.heroSubtitle}</p>
             <div className="mt-[clamp(14px,2.5svh,24px)] flex flex-wrap justify-center gap-4">
               <PillButton href="/contact" variant="crimson">Book Your Trip</PillButton>
-              <PillButton href="#about" variant="green">Discover More</PillButton>
             </div>
             <ul className="mt-4 flex items-center justify-center gap-2.5 lg:hidden">
               {socials.map(({ href, label, Icon }) => (
@@ -131,17 +127,9 @@ export default async function HomePage() {
 
       {/* ============ ABOUT ============ */}
       <section id="about" className="relative scroll-mt-10 overflow-hidden pb-24 pt-20">
-        <Watermark text="About Us" className="top-6 text-ocean/[0.08]" />
         <div className="container-page relative grid max-w-[1330px] items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
-          <div className="relative pb-24 sm:pb-32">
-            <div className="relative aspect-[650/700] w-[88%] overflow-hidden rounded-3xl">
-              <SmartImage src="/Tourist_Places/TP-4.jpg" alt="Sigiriya rock fortress at sunset" sizes="(min-width:1024px) 45vw, 90vw" />
-            </div>
-            <div className="absolute bottom-0 right-0 w-[58%] rounded-3xl bg-white p-3 shadow-lift sm:p-4">
-              <div className="relative aspect-[350/278] overflow-hidden rounded-2xl">
-                <SmartImage src="/Tourist_Places/TP-9.jpg" alt="Palm-covered headland at Mirissa" sizes="(min-width:1024px) 28vw, 60vw" />
-              </div>
-            </div>
+          <div className="relative aspect-square overflow-hidden rounded-3xl">
+            <SmartImage src={customPhotos(settings.sitePhotos).homeAboutLarge ?? aboutPoster.src} alt="Sri Lanka, it's time to explore: beaches, wildlife, hill country trains and adventures" sizes="(min-width:1024px) 50vw, 90vw" />
           </div>
 
           <div>
@@ -170,24 +158,32 @@ export default async function HomePage() {
 
         {/* wide photo, fading in from the white above */}
         <div className="relative -mt-4 h-[clamp(260px,47vw,720px)]">
-          <SmartImage src="/Tourist_Places/TP-11.jpg" alt="Elephants beside safari jeeps in Yala National Park" sizes="100vw" />
+          <SmartImage src={sitePhoto(settings, "homeMiddle")} alt="Elephants beside safari jeeps in Yala National Park" sizes="100vw" />
           <div aria-hidden className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-mist to-transparent" />
         </div>
       </section>
 
-      {/* ============ GREEN CALL TO ACTION ============ */}
-      <section className="bg-ocean py-16 text-white lg:py-20">
-        <div className="container-page flex max-w-[1330px] flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-script text-[44px] leading-none text-gold sm:text-[66px]">Experience the Island</p>
-            <h2 className="mt-2 font-display text-[clamp(40px,5.8vw,80px)] font-extrabold uppercase leading-[0.9] tracking-tight text-white">
-              Experience more than <span className="block text-gold">just a holiday</span>
-            </h2>
-          </div>
-          <div>
-            <Buttons className="mt-0 lg:justify-end" />
-            <p className="mt-4 text-center text-[13px] font-semibold uppercase lg:text-right">Family, group and honeymoon trips planned for you</p>
-          </div>
+      {/* ============ TRAVEL BY THEME ============ */}
+      <section className="relative overflow-hidden bg-deep py-20 text-white">
+        <Watermark text="Heaven" className="top-6 text-white/[0.07]" />
+        <div className="container-page relative max-w-[1330px]">
+          <Heading script="It's Time to Explore" title="The journey to" accent="Sri Lanka" dark>
+            {places.length} places to discover across the island. Pick what moves you.
+          </Heading>
+          <ul className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+            {themes.map((t) => (
+              <li key={t}>
+                <Link href={`/destinations?theme=${t}`} className="group relative block h-[300px] overflow-hidden rounded-2xl border-2 border-white/30 transition hover:-translate-y-2 hover:border-gold">
+                  <SmartImage src={placePhoto(themeCover[t], 1)} alt="" sizes="(min-width:1024px) 16vw, 50vw" className="transition duration-700 group-hover:scale-110" />
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-8 text-center">
+                    <span className="block font-display text-2xl font-extrabold uppercase">{t}</span>
+                    <span className="text-xs text-gold">{places.filter((p) => p.themes.includes(t)).length} places</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -233,21 +229,22 @@ export default async function HomePage() {
           )}
 
           <div className="mt-12 flex flex-wrap justify-center gap-4">
-            <Buttons />
+            <PillButton href="/destinations" variant="green">See All {allDest.length} Destinations</PillButton>
           </div>
         </div>
       </section>
 
       {/* ============ SRI LANKA MAP ============ */}
-      <section id="map" className="relative scroll-mt-10 overflow-x-clip bg-[#fcf9ec] pb-20 pt-20">
+      <section id="map" className="relative scroll-mt-10 overflow-x-clip bg-white pb-20 pt-20">
         <Watermark text="Sri Lanka" className="top-6 text-ocean/[0.08]" />
         <div className="container-page relative">
           <Heading script="Find Your Way" title="Explore" accent="Sri Lanka">
             Hover over a pin, or tap it on your phone, to meet the island&apos;s must-see places and start planning your trip.
           </Heading>
-          <div className="mt-12">
-            <SriLankaMap />
-          </div>
+        </div>
+        {/* wider than the page container: the map has a lot of detail */}
+        <div className="relative mt-12 px-4 sm:px-6">
+          <SriLankaMap />
         </div>
       </section>
 
@@ -276,6 +273,17 @@ export default async function HomePage() {
           </Carousel>
         </div>
       </section>
+
+      {/* ============ FOOD ============ */}
+      <section className="bg-mist py-20">
+        <div className="container-page max-w-[1330px]">
+          <Heading script="Taste the Island" title="Famous foods of" accent="Sri Lanka" />
+          <PhotoTiles items={foods.slice(0, 4)} aspect="aspect-[4/3]" />
+          <div className="mt-10 flex justify-center"><PillButton href="/travel-guide" variant="green">Open Tour Advice</PillButton></div>
+        </div>
+      </section>
+
+      <BrochureBanner />
 
       {/* ============ GUEST REVIEWS ============ */}
       <section id="reviews" className="relative scroll-mt-10 overflow-hidden pt-20">
@@ -323,12 +331,13 @@ export default async function HomePage() {
                         </div>
                       )}
                       <figcaption className="mt-5">
+                        {r.avatarUrl && <img src={r.avatarUrl} alt="" loading="lazy" className="mb-3 h-14 w-14 rounded-full object-cover" />}
                         <p className="flex items-center gap-1.5 text-[20px] font-bold uppercase text-ink">
                           {r.customerName}
-                          {verified && <img src="/verified-tick.png" alt="Verified traveller" title="Verified traveller" className="h-5 w-5 shrink-0" />}
+                          {verified && <img src="/images/icons/verified-tick.png" alt="Verified traveller" title="Verified traveller" className="h-5 w-5 shrink-0" />}
                         </p>
                         <p className="mt-1 flex justify-between gap-3 text-[13px]">
-                          <span className="text-slate-400">{timeAgo(r.createdAt)}</span>
+                          <span className="text-slate-400">{r.location || timeAgo(r.createdAt)}</span>
                           <span className="text-ink">{name}</span>
                         </p>
                       </figcaption>
@@ -343,7 +352,7 @@ export default async function HomePage() {
 
         {/* closing landscape that runs into the footer */}
         <div className="relative mt-6 h-[clamp(300px,44vw,660px)]">
-          <SmartImage src="/Tourist_Places/TP-12.jpg" alt="A blue train crossing the Nine Arch Bridge in Ella" sizes="100vw" />
+          <SmartImage src={sitePhoto(settings, "homeBottom")} alt="A blue train crossing the Nine Arch Bridge in Ella" sizes="100vw" />
           <div aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white via-white/70 to-transparent" />
           <Watermark text="Adventures" className="top-4 text-white/80" />
         </div>

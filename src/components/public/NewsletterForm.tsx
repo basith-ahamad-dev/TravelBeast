@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Loader2, Mail, Send } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Send } from "lucide-react";
+import { Mail } from "@/components/ui/ContactIcons";
 
 /**
  * Footer email forms. Both variants reach the team as an inquiry, so nothing extra has to be set up:

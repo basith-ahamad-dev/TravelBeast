@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /** Brand mascot slot: the template perches a parrot here, TravelBeast uses its own pin mark. */
 export function BrandMark({ className }: { className?: string }) {
-  return <Image src="/logo-center.png" alt="" aria-hidden width={300} height={282} className={cn("pointer-events-none select-none object-contain", className)} />;
+  return <Image src="/images/brand/logo-center.png" alt="" aria-hidden width={300} height={282} className={cn("pointer-events-none select-none object-contain", className)} />;
 }
 
 /** Giant faded word behind a section (ABOUT US, DESTINATIONS...). Colour comes from `className`. */

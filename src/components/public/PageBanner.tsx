@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SmartImage } from "@/components/ui/SmartImage";
-import { Watermark } from "@/components/ui/DisplayHeading";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
 
 /** The one hero used by every inner page, styled after the home hero. */
@@ -15,7 +14,6 @@ export function PageBanner({ title, subtitle, image, script = "TravelBeast Touri
     <section className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-deep sm:min-h-[480px]">
       {image && <SmartImage src={image} alt="" sizes="100vw" priority />}
       <div className="absolute inset-0 bg-gradient-to-b from-deep/85 via-deep/55 to-deep/70" />
-      <Watermark text="Adventures" className="top-4 text-white/[0.08]" />
       <div className="container-page relative pb-24 pt-14 text-center sm:pb-28 text-white">
         <p className="font-script text-[36px] leading-none text-gold sm:text-[50px]">{script}</p>
         <h1 className="mx-auto mt-1 max-w-[1150px] text-balance font-display text-[clamp(38px,5.4vw,76px)] font-extrabold uppercase leading-[0.95] tracking-tight text-white">{title}</h1>

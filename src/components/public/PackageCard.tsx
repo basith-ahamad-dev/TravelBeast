@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { CalendarDays, MapPin, Star } from "lucide-react";
+import { CalendarDays, Star } from "lucide-react";
+import { MapPin } from "@/components/ui/ContactIcons";
 import { SmartImage } from "@/components/ui/SmartImage";
-import { formatDuration, formatPrice } from "@/lib/utils";
+import { formatDuration } from "@/lib/utils";
 import type { PackageCardData } from "@/lib/queries";
 
-/** Listing card: photo with badge, trip facts, price and the blue / yellow button pair (same as TourCard). */
+/** Listing card: photo with badge, trip facts and the blue / yellow button pair (same as TourCard). */
 export function PackageCard({ pkg, rating }: { pkg: PackageCardData; index?: number; rating?: { avg: number; count: number } }) {
   const href = `/packages/${pkg.slug}`;
   return (
@@ -24,14 +25,9 @@ export function PackageCard({ pkg, rating }: { pkg: PackageCardData; index?: num
           )}
         </ul>
         <div className="mt-auto pt-4">
-          <p className="border-t border-slate-100 pt-3">
-            <span className="text-xs text-slate-500">From </span>
-            <span className="font-heading text-2xl font-bold text-deep">{formatPrice(pkg.price, pkg.currency)}</span>
-            <span className="text-xs text-slate-500"> per person</span>
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link href={href} className="btn-blue btn-sm flex-1">View Package Details</Link>
-            <Link href={`${href}#inquire`} className="btn-primary btn-sm">Enquire Now</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={href} className="btn-blue btn-sm flex-1 whitespace-nowrap">View Package Details</Link>
+            <Link href={`${href}#inquire`} className="btn-primary btn-sm whitespace-nowrap max-sm:flex-1">Enquire Now</Link>
           </div>
         </div>
       </div>

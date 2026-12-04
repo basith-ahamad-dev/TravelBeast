@@ -2,18 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageBanner } from "@/components/public/PageBanner";
+import { getSettings } from "@/lib/queries";
+import { sitePhoto } from "@/data/site-photos";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { activities } from "@/data/activities";
+
+import { PhotoTiles, SectionTitle } from "@/components/public/PhotoTiles";
+import { sports } from "@/data/travel-guide";
 
 export const metadata: Metadata = {
   title: "Experiences & Activities",
   description: "Wildlife safaris, hiking, beaches, culture and more experiences across Sri Lanka.",
 };
 
-export default function ActivitiesPage() {
+export default async function ActivitiesPage() {
   return (
     <>
-      <PageBanner title="Experiences & Activities" subtitle="Adventure, wildlife, nature and culture across Sri Lanka." image="/images/places/yala.jpg" crumbs={[["Home", "/"]]} />
+      <PageBanner title="Experiences & Activities" subtitle="Adventure, wildlife, nature and culture across Sri Lanka." image={sitePhoto(await getSettings(), "bannerActivities")} crumbs={[["Home", "/"]]} />
       <section className="section">
         <ul className="container-page grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {activities.map((a) => (
@@ -27,6 +32,12 @@ export default function ActivitiesPage() {
             </li>
           ))}
         </ul>
+      </section>
+      <section className="section bg-mist">
+        <div className="container-page">
+          <SectionTitle script="Wow!" title="Popular sports activities" />
+          <PhotoTiles items={sports} aspect="aspect-square" />
+        </div>
       </section>
     </>
   );

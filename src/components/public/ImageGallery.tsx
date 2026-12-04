@@ -11,6 +11,7 @@ export type GalleryItem = { url: string; alt: string };
 export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[]; layout?: "hero" | "grid" }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(48); // large galleries load in batches
 
   const next = useCallback(() => setActive((i) => (i + 1) % items.length), [items.length]);
   const prev = useCallback(() => setActive((i) => (i - 1 + items.length) % items.length), [items.length]);
@@ -67,8 +68,9 @@ export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[];
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((it, i) => (
+        <>
+        <div className="grid grid-flow-row-dense grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {items.slice(0, shown).map((it, i) => (
             <button
               key={it.url + i}
               type="button"
@@ -86,6 +88,12 @@ export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[];
             </button>
           ))}
         </div>
+        {items.length > shown && (
+          <div className="mt-8 text-center">
+            <button type="button" className="btn-blue" onClick={() => setShown((n) => n + 48)}>Show more photos</button>
+          </div>
+        )}
+        </>
       )}
 
       {open && (

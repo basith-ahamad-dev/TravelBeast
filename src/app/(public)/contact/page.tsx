@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { Facebook, Instagram, Youtube, TikTok as Music2 } from "@/components/ui/BrandIcons";
+import { Mail, MapPin, Phone } from "@/components/ui/ContactIcons";
+import { Facebook, Instagram, Youtube, TikTok as Music2, WhatsApp } from "@/components/ui/BrandIcons";
 import { PageBanner } from "@/components/public/PageBanner";
+import { sitePhoto } from "@/data/site-photos";
 import { InquiryForm } from "@/components/public/InquiryForm";
 import { getSettings } from "@/lib/queries";
 import { whatsappLink } from "@/lib/utils";
@@ -21,7 +22,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageBanner script="Say hello" title="Contact Us" subtitle="Tell us about your dream trip and we will be in touch." image="/Tourist_Places/TP-9.jpg" />
+      <PageBanner script="Say hello" title="Contact Us" subtitle="Tell us about your dream trip and we will be in touch." image={sitePhoto(s, "bannerContact")} />
       <section className="section">
         <div className="container-page grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <div className="card p-6 sm:p-8">
@@ -42,7 +43,7 @@ export default async function ContactPage() {
               )}
               {wa && (
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="btn mt-5 w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]">
-                  <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+                  <WhatsApp className="h-4 w-4" /> Chat on WhatsApp
                 </a>
               )}
             </div>

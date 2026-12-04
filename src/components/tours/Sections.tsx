@@ -1,6 +1,11 @@
 import { ChevronDown } from "lucide-react";
 import { DisplayHeading } from "@/components/ui/DisplayHeading";
 import { faqs, seasons, tips, why } from "@/components/tours/content";
+import { Art, type ArtName } from "@/components/ui/Art";
+
+// card illustrations, in the same order as `why` and `seasons`
+const whyArt: ArtName[] = ["compass", "notepad", "envelope", "support"];
+const seasonArt: ArtName[] = ["sun", "boat", "landscape", "surfer2"];
 
 export const jsonLd = (data: unknown) => (
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
@@ -12,7 +17,7 @@ export function GuideSections() {
       <section className="section container-page">
         <DisplayHeading script="Travel with us" title="Why Travel With" accent="TravelBeast?" />
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {why.map(([t, d]) => <li key={t} className="card p-6"><h3 className="text-lg">{t}</h3><p className="mt-2 text-sm text-slate-600">{d}</p></li>)}
+          {why.map(([t, d], i) => <li key={t} className="card p-6 text-center"><Art name={whyArt[i]} className="mx-auto mb-4 h-20 w-full" /><h3 className="text-lg">{t}</h3><p className="mt-2 text-sm text-slate-600">{d}</p></li>)}
         </ul>
       </section>
 
@@ -21,8 +26,9 @@ export function GuideSections() {
           <DisplayHeading script="Plan the season" title="Best Time to Visit" accent="Sri Lanka" />
           <p className="mx-auto mt-4 max-w-2xl text-center text-sm">Two monsoons mean there is usually good weather somewhere on the island. Weather varies from year to year.</p>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {seasons.map(([when, where, note]) => (
-              <li key={when} className="card border-t-4 border-ocean p-6">
+            {seasons.map(([when, where, note], i) => (
+              <li key={when} className="card border-t-4 border-ocean p-6 text-center">
+                <Art name={seasonArt[i]} className="mx-auto mb-4 h-20 w-full" />
                 <h3 className="text-lg text-deep">{when}</h3>
                 <p className="mt-1 text-sm font-semibold">{where}</p>
                 <p className="mt-2 text-sm text-slate-600">{note}</p>

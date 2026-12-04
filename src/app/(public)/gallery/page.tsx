@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PageBanner } from "@/components/public/PageBanner";
+import { getSettings } from "@/lib/queries";
+import { sitePhoto } from "@/data/site-photos";
 import { ImageGallery } from "@/components/public/ImageGallery";
 import { db } from "@/lib/db";
 
@@ -7,10 +9,13 @@ export const metadata: Metadata = { title: "Gallery" };
 export const dynamic = "force-dynamic"; // show new admin uploads straight away
 
 export default async function GalleryPage() {
-  const images = await db.galleryImage.findMany({ orderBy: [{ featured: "desc" }, { createdAt: "desc" }] });
+  const [images, settings] = await Promise.all([
+    db.galleryImage.findMany({ orderBy: [{ featured: "desc" }, { createdAt: "desc" }] }),
+    getSettings(),
+  ]);
   return (
     <>
-      <PageBanner script="Moments from the island" title="Gallery" subtitle="A look at the places waiting for you across Sri Lanka." image="/Tourist_Places/TP-12.jpg" />
+      <PageBanner script="Moments from the island" title="Gallery" subtitle="A look at the places waiting for you across Sri Lanka." image={sitePhoto(settings, "bannerGallery")} />
       <section className="section">
         <div className="container-page">
           {images.length === 0 ? (

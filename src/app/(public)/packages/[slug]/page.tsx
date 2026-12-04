@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, X, MapPin, Info, MessageCircle } from "lucide-react";
+import { Check, X, Info } from "lucide-react";
+import { MapPin } from "@/components/ui/ContactIcons";
 import { ImageGallery } from "@/components/public/ImageGallery";
 import { InquiryForm } from "@/components/public/InquiryForm";
+import { ContactOptions } from "@/components/public/ContactOptions";
 import { PackageCard } from "@/components/public/PackageCard";
 import { ReviewCard } from "@/components/public/ReviewCard";
 import { PageBanner } from "@/components/public/PageBanner";
 import { getPackageBySlug, getSettings, relatedPackages } from "@/lib/queries";
-import { formatDuration, formatPrice, toList, whatsappLink } from "@/lib/utils";
+import { formatDuration, toList, whatsappLink } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -50,11 +52,10 @@ export default async function PackageDetailPage({ params }: Props) {
       </PageBanner>
 
       <div className="container-page relative z-10 -mt-6">
-        <dl className="grid divide-y divide-ocean/30 overflow-hidden rounded-2xl border border-ocean/30 bg-white text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <dl className="grid divide-y divide-ocean/30 overflow-hidden rounded-2xl border border-ocean/30 bg-white text-center sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           {[
             ["Duration", formatDuration(pkg.durationDays, pkg.durationNights)],
             ["Destination", [pkg.destination.name, pkg.destination.country].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")],
-            ["From, per person", formatPrice(pkg.price, pkg.currency)],
           ].map(([k, v]) => (
             <div key={k} className="px-4 py-5">
               <dt className="text-xs uppercase tracking-widest text-slate-500">{k}</dt>
@@ -145,17 +146,9 @@ export default async function PackageDetailPage({ params }: Props) {
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <div className="card p-6">
-              <p className="text-sm uppercase tracking-wide text-slate-500">Starting from</p>
-              <p className="font-heading text-4xl font-semibold text-sunset">{formatPrice(pkg.price, pkg.currency)}</p>
-              <p className="text-sm text-slate-500">per person · {formatDuration(pkg.durationDays, pkg.durationNights)}</p>
-              <hr className="my-5 border-slate-100" />
               <h2 id="inquire" className="h-detail mb-4 !text-2xl scroll-mt-6">Request this package</h2>
               <InquiryForm compact packageId={pkg.id} defaultMessage={`Hi, I'd like more information about "${pkg.title}".`} />
-              {wa && (
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="btn mt-4 w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]">
-                  <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
-                </a>
-              )}
+              <ContactOptions whatsapp={wa} email={settings.email} phone={settings.phone} className="mt-4" />
             </div>
           </aside>
         </div>

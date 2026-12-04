@@ -56,22 +56,14 @@
   .label { @apply mb-1.5 block text-sm font-medium text-ink; }
   .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
 
-  /* Scalloped wave edge: stack several of these (see <WaveBand />) to get the striped section dividers. */
-  .wave-layer {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 28' preserveAspectRatio='none'%3E%3Cpath d='M0 14C18 0 37 0 55 14S92 28 110 14V28H0Z'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 28' preserveAspectRatio='none'%3E%3Cpath d='M0 14C18 0 37 0 55 14S92 28 110 14V28H0Z'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
-    -webkit-mask-size: 110px 28px, 100% calc(100% - 27px);
-    mask-size: 110px 28px, 100% calc(100% - 27px);
-    -webkit-mask-position: var(--wave-x, 0) 0, 0 100%;
-    mask-position: var(--wave-x, 0) 0, 0 100%;
-    -webkit-mask-repeat: repeat-x, no-repeat;
-    mask-repeat: repeat-x, no-repeat;
-  }
 }
+
+/* admin panel: same flat, rounded, thin-bordered cards as the public site */
+.admin .card { border: 1px solid rgb(9 104 152 / 0.18); }
+.admin ul.card > li { transition: background-color 0.2s; }
+.admin ul.card > li:hover { background-color: var(--color-mist); }
+.admin ul.card > li:first-child { border-radius: 1rem 1rem 0 0; }
+.admin ul.card > li:last-child { border-radius: 0 0 1rem 1rem; }
 
 /* hide native scrollbars on the carousels */
 .no-scrollbar { scrollbar-width: none; }
@@ -87,7 +79,22 @@
   100% { transform: scale(2.6); opacity: 0; }
 }
 .map-pin-pulse { animation: map-pin-pulse 2.2s ease-out infinite; }
+/* ...the pin hops above it, squashing a little as it lands */
+@keyframes map-pin-bounce {
+  0%, 55%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(-9px) scale(1); }
+  38% { transform: translateY(0) scale(1.12, 0.88); }
+  46% { transform: translateY(-3px) scale(1); }
+}
+.map-pin-bounce { animation: map-pin-bounce 2.2s ease-in-out infinite; transform-origin: bottom; }
+/* ...and each pin drops into place when the map first comes into view */
+@keyframes map-pin-drop {
+  from { opacity: 0; transform: translateY(-28px); }
+  60% { opacity: 1; transform: translateY(3px); }
+}
+.map-pin-drop { animation: map-pin-drop 0.5s ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
+  .map-pin-drop, .map-pin-bounce { animation: none; }
   .map-pin-pulse { animation: none; opacity: 0; }
 }
 
@@ -164,3 +171,44 @@
 }
 @keyframes tb-progress { from { transform: scaleX(0); } }
 @keyframes tb-reveal { from { opacity: 0; transform: translateY(36px); } }
+
+/* brochure page turns (FlipBook) */
+@keyframes leaf-next { to { transform: rotateY(-180deg); } }
+@keyframes leaf-prev { to { transform: rotateY(180deg); } }
+@keyframes page-out { to { transform: rotateY(-110deg); } }
+@keyframes page-in { from { transform: rotateY(-110deg); } }
+/* the strips of a turning page; no overflow, opacity or filter on them, which would flatten the 3D */
+.leaf-strip { position: absolute; top: 0; bottom: 0; transform-style: preserve-3d; }
+.leaf-face { position: absolute; inset: 0 -0.6px 0 0; background-color: #fff; backface-visibility: hidden; }
+.leaf-face::after { content: ""; position: absolute; inset: 0 0.6px 0 0; background: #000; opacity: 0; animation: leaf-shade 0.9s ease-in-out; }
+/* the free edge lags behind the spine, which curls the paper */
+.leaf-bend { animation: leaf-curl 0.9s ease-in-out; }
+.origin-right.leaf-bend { animation-name: leaf-curl-back; }
+@keyframes leaf-curl { 45% { transform: rotateY(7deg); } }
+@keyframes leaf-curl-back { 45% { transform: rotateY(-7deg); } }
+@keyframes leaf-shade { 50% { opacity: 0.16; } }
+
+/* home page: the brochure as a closed book that opens a little on hover or keyboard focus */
+.book3d { perspective: 1400px; }
+.book3d-body { position: relative; transform-style: preserve-3d; transform: rotateY(-22deg) rotateX(4deg); transition: transform 0.6s ease; }
+.book3d-cover { transform-origin: left; transform-style: preserve-3d; transform: translateZ(14px); transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1); }
+/* mouse only: on touch screens a tap leaves :hover stuck and the open cover runs off the screen */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .book3d:hover .book3d-body, .book3d:focus-visible .book3d-body { transform: rotateY(-8deg) rotateX(3deg) translateX(14%); }
+  .book3d:hover .book3d-cover, .book3d:focus-visible .book3d-cover { transform: translateZ(14px) rotateY(-135deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book3d-body, .book3d-cover { transition: none; }
+}
+
+/* phones: the floating WhatsApp and scroll buttons would cover the brochure controls */
+@media (max-width: 767px) {
+  body:has(.book-toolbar) :is(.wa-float, .scroll-btn) { display: none; }
+}
+
+/* two rings spreading out from the floating WhatsApp button */
+@keyframes wa-wave { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wa-float::before, .wa-float::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 9999px; background: #25d366; pointer-events: none; animation: wa-wave 2s ease-out infinite; }
+  .wa-float::after { animation-delay: 1s; }
+}

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   title: { default: "TravelBeast Tourism | Discover Sri Lanka, One Adventure at a Time", template: "%s | TravelBeast Tourism" },
   description:
     "Carefully planned Sri Lanka travel packages: ancient cities, hill country, safaris and beaches. Plan your next adventure with TravelBeast Tourism.",
-  icons: { icon: "/logo.jpg" },
+  icons: { icon: "/images/brand/logo.jpg" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

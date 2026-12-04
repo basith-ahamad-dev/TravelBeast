@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { Facebook, Instagram, Youtube, TikTok } from "@/components/ui/BrandIcons";
+import { Mail, MapPin, Phone } from "@/components/ui/ContactIcons";
+import { Facebook, Instagram, Youtube, TikTok, WhatsApp } from "@/components/ui/BrandIcons";
 import { Watermark } from "@/components/ui/DisplayHeading";
 import { NewsletterForm } from "@/components/public/NewsletterForm";
 import type { WebsiteSettings } from "@prisma/client";
@@ -10,7 +10,7 @@ import { whatsappLink } from "@/lib/utils";
 type Dest = { id: string; name: string; slug: string };
 
 const links: [string, string][] = [["/", "Home"], ["/about", "About Us"], ["/packages", "Sri Lanka Tour Packages"], ["/destinations", "Destinations"], ["/contact", "Contact"]];
-const other: [string, string][] = [["/activities", "Activities"], ["/gallery", "Gallery"], ["/#reviews", "Reviews"], ["/contact", "Send an Inquiry"], ["/packages", "All Packages"]];
+const other: [string, string][] = [["/travel-guide", "Tour Advice"], ["/brochure", "Brochure"], ["/activities", "Activities"], ["/gallery", "Gallery"], ["/#reviews", "Reviews"], ["/contact", "Send an Inquiry"], ["/packages", "All Packages"]];
 
 export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinations?: Dest[] }) {
   const wa = whatsappLink(s.whatsapp);
@@ -19,10 +19,10 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
     { href: s.instagramUrl, label: "Instagram", Icon: Instagram, cls: "bg-gradient-to-r from-[#f9a03f] via-[#e1306c] to-[#8a3ab9]" },
     { href: s.youtubeUrl, label: "YouTube", Icon: Youtube, cls: "bg-[#ff0000]" },
     { href: s.tiktokUrl, label: "TikTok", Icon: TikTok, cls: "bg-black" },
-    { href: wa, label: "WhatsApp", Icon: MessageCircle, cls: "bg-[#25D366]" },
+    { href: wa, label: "WhatsApp", Icon: WhatsApp, cls: "bg-[#25D366]" },
   ].filter((x) => x.href);
 
-  const col = "border-white/20 md:border-l md:pl-10 lg:pl-12";
+  const col = "border-white/20 lg:border-l lg:pl-12";
   return (
     <footer className="relative overflow-hidden bg-deep text-white">
       {/* newsletter row */}
@@ -37,10 +37,10 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
 
       {/* link columns */}
       <div className="container-page max-w-[1300px]">
-        <div className="grid md:grid-cols-[1.5fr_1fr_1.1fr_1fr]">
-          <div className="py-10 pr-8">
+        <div className="grid grid-cols-2 gap-x-6 md:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1.1fr_1fr] lg:gap-x-0">
+          <div className="col-span-full py-10 lg:col-span-1 lg:pr-8">
             <Link href="/" className="inline-block rounded-2xl bg-white p-3 shadow-lg" aria-label={s.companyName}>
-              <Image src="/logo-full.png" alt={s.companyName} width={832} height={1000} className="h-32 w-auto object-contain" />
+              <Image src="/images/brand/logo-full.png" alt={s.companyName} width={832} height={1000} className="h-32 w-auto object-contain" />
             </Link>
             <h3 className="mt-3 text-2xl font-normal text-white">Book your Trip</h3>
             <div className="mt-5 max-w-sm">
@@ -69,7 +69,7 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
             </ul>
           </nav>
 
-          <nav className={`${col} border-r-0 py-10 md:border-r md:border-white/20`} aria-label="Other links">
+          <nav className={`${col} py-10 lg:border-r`} aria-label="Other links">
             <h3 className="text-2xl font-normal text-white">Other Links</h3>
             <ul className="mt-6 space-y-3 text-sm text-white/85">
               {other.map(([href, label]) => <li key={label}><Link href={href} className="transition hover:text-gold">{label}</Link></li>)}

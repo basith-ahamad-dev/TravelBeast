@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ChevronDown, ChevronRight, MapPin, Navigation, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Languages, Navigation, Users, X } from "lucide-react";
+import { CalendarClock, Crescent, Dining, DoubleBed, FinishFlag, RouteMap, StartFlag, Van } from "@/components/tours/FactIcons";
+import { MapPin } from "@/components/ui/ContactIcons";
 import { ReviewCard } from "@/components/public/ReviewCard";
 import { PageBanner } from "@/components/public/PageBanner";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -12,7 +14,6 @@ import { directions, faqs } from "@/components/tours/content";
 import { jsonLd } from "@/components/tours/Sections";
 import { getSettings } from "@/lib/queries";
 import { formatDuration, toList } from "@/lib/utils";
-import { lowestTier, usd } from "@/lib/tour-pricing";
 import { getTour, listTours, pricingConfig } from "@/server/tours";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -31,13 +32,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const h2 = "h-detail";
+const factIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  Duration: CalendarClock, Nights: Crescent, Travellers: Users, Accommodation: DoubleBed, Transport: Van,
+  "Meal plan": Dining, "Tour type": RouteMap, Starts: StartFlag, Ends: FinishFlag, "Guide languages": Languages,
+};
 
 export default async function TourPage({ params }: Props) {
   const t = await getTour((await params).slug);
   if (!t) notFound();
   const [settings, all] = await Promise.all([getSettings(), listTours()]);
   const config = pricingConfig(t);
-  const low = lowestTier(config.tiers);
   const related = all
     .filter((o) => o.id !== t.id)
     .sort((a, b) => Number(b.categoryId === t.categoryId) - Number(a.categoryId === t.categoryId) || Math.abs(a.durationDays - t.durationDays) - Math.abs(b.durationDays - t.durationDays))
@@ -89,7 +93,6 @@ export default async function TourPage({ params }: Props) {
       >
         <p className="flex flex-wrap justify-center gap-x-6 gap-y-1 font-semibold">
           <span>{formatDuration(t.durationDays, t.durationNights)}</span>
-          {low && <span>From {usd(low.pricePerPerson)} per person (group of {low.travellers})</span>}
           {rating !== null && <span>★ {rating.toFixed(1)} from {t.reviews.length} review{t.reviews.length === 1 ? "" : "s"}</span>}
         </p>
         <a href="#enquire" className="btn-primary">Enquire about this tour</a>
@@ -98,14 +101,23 @@ export default async function TourPage({ params }: Props) {
       <div className="container-page space-y-14 py-12">
         <section>
           <h2 className={h2}>Package overview</h2>
-          {t.overview && <p className="mt-3 max-w-3xl whitespace-pre-line">{t.overview}</p>}
-          <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {facts.filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="rounded-2xl border border-ocean/30 bg-mist p-4">
-                <dt className="text-xs uppercase tracking-wide text-slate-500">{k}</dt>
-                <dd className="mt-1 font-semibold">{v}</dd>
-              </div>
-            ))}
+          <span className="mt-3 block h-1 w-16 rounded-full bg-sunset" aria-hidden />
+          {t.overview && <p className="mt-5 whitespace-pre-line text-[17px] leading-8 text-slate-600">{t.overview}</p>}
+          <dl className="mt-7 grid gap-x-10 rounded-3xl border border-ocean/20 bg-mist px-5 py-3 sm:grid-cols-2 sm:px-8">
+            {facts.filter(([, v]) => v).map(([k, v]) => {
+              const Icon = factIcons[k] ?? Check;
+              return (
+                <div key={k} className="relative flex min-h-[84px] flex-col justify-center border-b border-ocean/15 py-4 pl-16">
+                  <dt className="text-xs uppercase tracking-widest text-slate-500">
+                    <span className="absolute left-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ocean shadow-sm" aria-hidden>
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    {k}
+                  </dt>
+                  <dd className="mt-1 font-semibold leading-snug text-ink">{v}</dd>
+                </div>
+              );
+            })}
           </dl>
           {t.images.length > 0 && (
             <ul className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -206,10 +218,10 @@ export default async function TourPage({ params }: Props) {
         </section>
 
         <section id="enquire" className="scroll-mt-6">
-          <h2 className={h2}>Price your trip and enquire</h2>
-          <p className="mt-2 text-sm text-slate-600">Per-person group rates: {config.tiers.map((x) => `${x.travellers} travellers ${usd(x.pricePerPerson)}`).join(" · ")}.</p>
+          <h2 className={h2}>Enquire about this trip</h2>
+          <p className="mt-2 text-sm text-slate-600">Send the form, or reach us on WhatsApp, by email or by phone.</p>
           <div className="mt-6">
-            <TourEnquiry whatsapp={settings.whatsapp} tour={{ id: t.id, title: t.title, days: t.durationDays, nights: t.durationNights, pricing: config, notes: t.pricingNotes }} />
+            <TourEnquiry whatsapp={settings.whatsapp} email={settings.email} phone={settings.phone} tour={{ id: t.id, title: t.title, days: t.durationDays, nights: t.durationNights, accommodationOptions: config.accommodationOptions.map(({ id, label }) => ({ id, label })), roomOptions: config.roomOptions.map(({ id, label }) => ({ id, label })), extras: config.extras.map(({ id, label }) => ({ id, label })) }} />
           </div>
         </section>
 
@@ -222,7 +234,7 @@ export default async function TourPage({ params }: Props) {
 
         <section>
           <h2 className={h2}>Questions about this tour</h2>
-          <div className="mt-4 max-w-3xl space-y-3">
+          <div className="mt-6 space-y-3">
             {faqs.slice(0, 4).map(([q, a]) => (
               <details key={q} className="card p-5">
                 <summary className="cursor-pointer font-semibold">{q}</summary>

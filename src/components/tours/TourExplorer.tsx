@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils";
 type Sorter = (a: TourCardData, b: TourCardData) => number;
 const sorts: Record<string, [string, Sorter]> = {
   popular: ["Most popular", (a, b) => b.popularity - a.popularity],
-  priceLow: ["Price: low to high", (a, b) => (a.from ?? Infinity) - (b.from ?? Infinity)],
-  priceHigh: ["Price: high to low", (a, b) => (b.from ?? 0) - (a.from ?? 0)],
   short: ["Duration: shortest first", (a, b) => a.days - b.days],
   long: ["Duration: longest first", (a, b) => b.days - a.days],
 };

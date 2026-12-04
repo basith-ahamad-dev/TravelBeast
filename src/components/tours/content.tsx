@@ -2,7 +2,7 @@ export const directions = (lat: number, lng: number) => `https://www.google.com/
 
 export const why = [
   ["Plans built around you", "Every package is a starting point. Tell us your pace, interests and budget and we will adjust the route."],
-  ["Clear estimates", "See what is included, what is not, and how your group size changes the price before you enquire."],
+  ["Clear details", "See what is included and what is not before you enquire."],
   ["No surprise bookings", "An enquiry never books or charges you. Your trip is confirmed only after you and our team agree the details."],
   ["Talk to a person", "Follow up any enquiry by WhatsApp or email and ask questions before you decide."],
 ];
@@ -24,8 +24,8 @@ export const tips = [
 ];
 
 export const faqs = [
-  ["Is an enquiry a confirmed booking?", "No. We first check availability and confirm the price. A booking is confirmed only after our team approves it."],
-  ["Are the prices final?", "Prices shown are estimates and can change with travel dates, hotel availability, group size and entrance fees. The final price is subject to confirmation."],
+  ["Is an enquiry a confirmed booking?", "No. We first check availability and confirm the details with you. A booking is confirmed only after our team approves it."],
+  ["How do I get a quote?", "Send an enquiry, or contact us on WhatsApp, by email or by phone."],
   ["Are international flights included?", "No. International flights, visa or ETA fees and travel insurance are not included."],
   ["Can I change the itinerary?", "Yes. Add your requests to the enquiry or use the custom tour request."],
   ["Which hotels will we stay in?", "Packages list an accommodation category. Hotel names are given only once they have been confirmed."],

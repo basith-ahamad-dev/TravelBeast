@@ -1,13 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { Art } from "@/components/ui/Art";
+import { WhatsApp } from "@/components/ui/BrandIcons";
+import { whatsappLink } from "@/lib/utils";
 
 const DEFAULT_IMAGE =
-  "/Tourist_Places/TP-9.jpg";
+  "/images/tours/TP-9.jpg";
 
 /** Full-bleed photo banner with a call to action (sits between content sections). */
 export function CtaSection({ whatsapp, image }: { whatsapp?: string | null; image?: string | null }) {
+  const wa = whatsappLink(whatsapp, "Hello TravelBeast, I would like to know more about your packages.");
   return (
     <section className="relative isolate overflow-hidden bg-deep">
       <SmartImage src={image || DEFAULT_IMAGE} alt="" sizes="100vw" />
@@ -22,8 +25,8 @@ export function CtaSection({ whatsapp, image }: { whatsapp?: string | null; imag
             <Link href="/packages" className="btn-primary">
               Explore Packages <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/contact" className="btn-ghost">
-              <MessageCircle className="h-4 w-4" /> Contact Us
+            <Link href={wa || "/contact"} target={wa ? "_blank" : undefined} rel="noopener noreferrer" className="btn-ghost">
+              <WhatsApp className="h-4 w-4" /> Contact Us
             </Link>
           </div>
         </div>

@@ -14,7 +14,7 @@ export function Preloader({ logoSrc }: { logoSrc: string }) {
         </span>
         <span className="tb-drive">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="tb-van" src="/van.png" alt="" />
+          <img className="tb-van" src="/images/map/van.png" alt="" />
         </span>
       </div>
     </div>

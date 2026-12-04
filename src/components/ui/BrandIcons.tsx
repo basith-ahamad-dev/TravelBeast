@@ -16,9 +16,6 @@ export const Instagram = (p: SVGProps<SVGSVGElement>) => (
 export const Youtube = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z" /></svg>
 );
-export const XTwitter = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base(p)} viewBox="0 0 512 512"><path fillRule="evenodd" d="M7 0h148l129 188L446 0h44L304 216l202 296H357L221 313 50 512H6l195-228zm59 33 312 447h68L134 33z" /></svg>
-);
 export const LinkedIn = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z" /></svg>
 );

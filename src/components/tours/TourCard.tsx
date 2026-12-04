@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, Users } from "lucide-react";
+import { MapPin } from "@/components/ui/ContactIcons";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { formatDuration } from "@/lib/utils";
-import { lowestTier, usd, type Tier } from "@/lib/tour-pricing";
+import type { Tier } from "@/lib/tour-pricing";
 
 export type TourCardData = {
   slug: string; title: string; shortDescription: string; days: number; nights: number;
-  category: { slug: string; name: string }; places: string[]; from: number | null; fromGroup: number | null;
+  category: { slug: string; name: string }; places: string[];
   min: number; max: number; cover: string | null; coverAlt: string; popularity: number;
 };
 
@@ -16,19 +17,17 @@ export function toCard(t: {
   minTravellers: number; maxTravellers: number; coverUrl: string | null; coverAlt: string | null;
   popularity: number; _count?: { enquiries: number };
 }): TourCardData {
-  const low = lowestTier(t.pricing);
   return {
     slug: t.slug, title: t.title, shortDescription: t.shortDescription, days: t.durationDays, nights: t.durationNights,
     category: { slug: t.category.slug, name: t.category.name },
     places: t.stops.map((s) => s.destination.name),
-    from: low?.pricePerPerson ?? null, fromGroup: low?.travellers ?? null,
     min: t.minTravellers, max: t.maxTravellers, cover: t.coverUrl, coverAlt: t.coverAlt || t.title,
     // the admin's ranking first, then number of enquiries
     popularity: t.popularity * 1000 + (t._count?.enquiries ?? 0),
   };
 }
 
-/** Same card as PackageCard: photo with badge, trip facts, price and the blue / yellow button pair. */
+/** Same card as PackageCard: photo with badge, trip facts and the blue / yellow button pair. */
 export function TourCard({ t }: { t: TourCardData; index?: number }) {
   const href = `/sri-lanka-tour-packages/${t.slug}`;
   return (
@@ -46,20 +45,9 @@ export function TourCard({ t }: { t: TourCardData; index?: number }) {
           <li className="flex gap-2"><Users className="mt-0.5 h-4 w-4 shrink-0 text-ocean" aria-hidden />{t.min}–{t.max} travellers</li>
         </ul>
         <div className="mt-auto pt-4">
-          <p className="border-t border-slate-100 pt-3">
-            {t.from ? (
-              <>
-                <span className="text-xs text-slate-500">From </span>
-                <span className="font-heading text-2xl font-bold text-deep">{usd(t.from)}</span>
-                <span className="text-xs text-slate-500"> per person, group of {t.fromGroup}</span>
-              </>
-            ) : (
-              <span className="font-semibold text-deep">Price on request</span>
-            )}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Link href={href} className="btn-blue btn-sm flex-1">View Package Details</Link>
-            <Link href={`${href}#enquire`} className="btn-primary btn-sm">Enquire Now</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={href} className="btn-blue btn-sm flex-1 whitespace-nowrap">View Package Details</Link>
+            <Link href={`${href}#enquire`} className="btn-primary btn-sm whitespace-nowrap max-sm:flex-1">Enquire Now</Link>
           </div>
         </div>
       </div>

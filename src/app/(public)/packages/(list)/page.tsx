@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, MapPin } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { MapPin } from "@/components/ui/ContactIcons";
 import { PackageCard } from "@/components/public/PackageCard";
 import { PageBanner } from "@/components/public/PageBanner";
+import { sitePhoto } from "@/data/site-photos";
 import { ReviewCard } from "@/components/public/ReviewCard";
 import { DisplayHeading } from "@/components/ui/DisplayHeading";
 import { SmartImage } from "@/components/ui/SmartImage";
@@ -15,13 +17,13 @@ import { getSettings, listPackages } from "@/lib/queries";
 import { listTours } from "@/server/tours";
 
 const title = "Sri Lanka Tour Packages";
-const description = "Sri Lanka tour packages from 4 to 10 days: ancient cities, hill country trains, safaris and beaches. Estimate your group price and enquire with TravelBeast Tourism.";
+const description = "Sri Lanka tour packages from 4 to 10 days: ancient cities, hill country trains, safaris and beaches. Enquire with TravelBeast Tourism.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/packages" },
-  openGraph: { title, description, url: "/packages", images: ["/Tourist_Places/TP-4.jpg"] },
+  openGraph: { title, description, url: "/packages", images: ["/images/tours/TP-4.jpg"] },
 };
 
 export default async function PackagesPage() {
@@ -46,7 +48,7 @@ export default async function PackagesPage() {
         script="Experience the island"
         title={title}
         subtitle="From ancient kingdoms and misty mountains to golden beaches and unforgettable wildlife adventures, experience the beauty of Sri Lanka with TravelBeast Tourism."
-        image="/Tourist_Places/TP-4.jpg"
+        image={sitePhoto(settings, "bannerPackages")}
       >
         <a href="#packages" className="btn-primary">Explore Packages</a>
       </PageBanner>
@@ -112,7 +114,7 @@ export default async function PackagesPage() {
       <section id="custom" className="section scroll-mt-4 bg-mist">
         <div className="container-page">
           <DisplayHeading script="Made for you" title="Custom Tour" accent="Request">Cannot find the right fit? Tell us what you have in mind.</DisplayHeading>
-          <div className="mt-8"><TourEnquiry whatsapp={settings.whatsapp} /></div>
+          <div className="mt-8"><TourEnquiry whatsapp={settings.whatsapp} email={settings.email} phone={settings.phone} /></div>
         </div>
       </section>
     </>
