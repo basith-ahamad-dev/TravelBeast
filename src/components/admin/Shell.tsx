@@ -5,22 +5,30 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, Package, MapPin, Route, Map, Star, Images, Inbox, Settings, LogOut, Menu, X, ExternalLink,
+  LayoutDashboard, Package, MapPin, Map, Star, Images, ImageUp, Inbox, Settings, HardDrive, LogOut, Menu, X, ExternalLink,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
-const nav = [
-  { href: "/admin/dashboard", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/admin/packages", label: "Packages", Icon: Package },
-  { href: "/admin/destinations", label: "Destinations", Icon: MapPin },
-  { href: "/admin/tours", label: "Sri Lanka Tours", Icon: Route },
-  { href: "/admin/tour-places", label: "Tour Places", Icon: Map },
-  { href: "/admin/reviews", label: "Reviews", Icon: Star },
-  { href: "/admin/gallery", label: "Gallery", Icon: Images },
-  { href: "/admin/inquiries", label: "Inquiries", Icon: Inbox },
-  { href: "/admin/settings", label: "Settings", Icon: Settings },
+const groups = [
+  { title: "Overview", items: [
+    { href: "/admin/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+    { href: "/admin/inquiries", label: "Inquiries", Icon: Inbox },
+    { href: "/admin/reviews", label: "Reviews", Icon: Star },
+  ] },
+  { title: "Tours", items: [
+    { href: "/admin/tours", label: "Packages", Icon: Package },
+    { href: "/admin/destinations", label: "Destinations", Icon: MapPin },
+    { href: "/admin/tour-places", label: "Tour Places", Icon: Map },
+  ] },
+  { title: "Website", items: [
+    { href: "/admin/gallery", label: "Gallery", Icon: Images },
+    { href: "/admin/site-photos", label: "Site Photos", Icon: ImageUp },
+    { href: "/admin/storage", label: "Storage", Icon: HardDrive },
+    { href: "/admin/settings", label: "Settings", Icon: Settings },
+  ] },
 ];
+const isActive = (path: string, href: string) => path === href || path.startsWith(href + "/");
 
 export function AdminShell({ user, children }: { user: { name: string; email: string }; children: React.ReactNode }) {
   const path = usePathname();
@@ -34,42 +42,47 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
     router.refresh();
   }
 
+  const current = groups.flatMap((g) => g.items).find((i) => isActive(path, i.href));
+
   const sidebar = (
-    <div className="flex h-full flex-col bg-deep text-white/85">
-      <div className="flex items-center gap-3 border-b border-white/10 p-4">
-        <span className="rounded-xl bg-white p-1"><Image src="/logo.jpg" alt="TravelBeast" width={44} height={44} className="h-11 w-11 object-contain" /></span>
-        <div className="leading-tight">
-          <p className="font-heading font-semibold text-white">TravelBeast</p>
-          <p className="text-xs text-white/60">Admin Dashboard</p>
-        </div>
+    <div className="flex h-full flex-col bg-gradient-to-b from-deep to-[#06344f] text-white/85">
+      <div className="flex justify-center bg-white px-4 py-3">
+        <Image src="/images/brand/logo-full.png" alt="TravelBeast Tourism" width={832} height={1000} priority className="h-24 w-auto object-contain" />
       </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin">
-        {nav.map(({ href, label, Icon }) => {
-          const active = path === href || path.startsWith(href + "/");
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition",
-                active ? "bg-white text-deep shadow" : "hover:bg-white/10",
-              )}
-            >
-              <Icon className="h-5 w-5" /> {label}
-            </Link>
-          );
-        })}
+      <div className="h-1 shrink-0 bg-gradient-to-r from-sunset via-gold to-ocean" />
+      <nav className="flex-1 overflow-y-auto px-3 py-2" aria-label="Admin">
+        {groups.map((g) => (
+          <div key={g.title} className="mt-3">
+            <p className="mb-1 px-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">{g.title}</p>
+            {g.items.map(({ href, label, Icon }) => {
+              const active = isActive(path, href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "mb-0.5 flex items-center gap-3 rounded-full px-3.5 py-2 text-[15px] font-medium transition",
+                    active ? "bg-gold font-semibold text-deep shadow-md" : "hover:bg-white/10 hover:text-white",
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" /> {label}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
       <div className="border-t border-white/10 p-3">
-        <Link href="/" target="_blank" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm hover:bg-white/10">
-          <ExternalLink className="h-4 w-4" /> View website
-        </Link>
+        <button onClick={logout} className="flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-sm transition hover:bg-white/10">
+          <LogOut className="h-4 w-4" /> Logout
+        </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-mist">
+    <div className="admin min-h-screen bg-mist">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{sidebar}</aside>
 
       {open && (
@@ -80,19 +93,22 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
       )}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <button className="grid h-10 w-10 place-items-center rounded-lg hover:bg-mist lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
-            {open ? <X /> : <Menu />}
-          </button>
-          <p className="hidden text-sm text-slate-500 lg:block">Manage your website content</p>
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <button className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-mist lg:hidden" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
+              {open ? <X /> : <Menu />}
+            </button>
+            <p className="truncate font-heading text-lg font-semibold">{current?.label ?? "Admin"}</p>
+          </div>
           <div className="flex items-center gap-3">
-            <div className="hidden text-right leading-tight sm:block">
+            <Link href="/" target="_blank" aria-label="View website" className="flex h-10 items-center gap-2 rounded-full border-2 border-sunset bg-sunset px-3 text-sm font-semibold text-white transition hover:bg-white hover:text-sunset sm:px-5">
+              <ExternalLink className="h-4 w-4" /> <span className="hidden sm:inline">View website</span>
+            </Link>
+            <div className="hidden text-right leading-tight md:block">
               <p className="text-sm font-semibold">{user.name}</p>
               <p className="text-xs text-slate-500">{user.email}</p>
             </div>
-            <button onClick={logout} className="btn-outline btn-sm">
-              <LogOut className="h-4 w-4" /> Logout
-            </button>
+            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ocean font-heading font-semibold uppercase text-white">{user.name.charAt(0)}</span>
           </div>
         </header>
         <main className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">{children}</main>

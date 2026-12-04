@@ -73,13 +73,13 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
         <Field label="Link to the original Google review *" error={fields.sourceUrl}><input className="input" type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://maps.app.goo.gl/…" /></Field>
       )}
       <Switch checked={verified} onChange={setVerified} label="Verified traveller (I have checked their confirmed booking)" />
-      <Field label="Related package (optional)">
+      {packages.length > 0 && <Field label="Related package (optional)">
         <select className="input" value={packageId} onChange={(e) => setPackageId(e.target.value)}>
           <option value="">None</option>
           {packages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
         </select>
-      </Field>
-      <Field label="Related Sri Lanka tour (optional)">
+      </Field>}
+      <Field label="Related package (optional)">
         <select className="input" value={tourId} onChange={(e) => setTourId(e.target.value)}>
           <option value="">None</option>
           {tours.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}

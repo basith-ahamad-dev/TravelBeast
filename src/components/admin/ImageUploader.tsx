@@ -123,7 +123,7 @@ export function ImageUploader({
                   <button
                     type="button"
                     onClick={() => makeFirst(img)}
-                    className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white opacity-0 transition hover:bg-ocean group-hover:opacity-100 focus:opacity-100"
+                    className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white opacity-0 transition hover:bg-ocean group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
                   >
                     <Star className="h-3 w-3" /> Make first
                   </button>

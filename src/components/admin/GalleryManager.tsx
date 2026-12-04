@@ -44,11 +44,11 @@ function UploadPanel({ destinations, packages }: { destinations: Opt[]; packages
             <option value="">None</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
         </Field>
-        <Field label="Organise under package (optional)">
+        {packages.length > 0 && <Field label="Organise under package (optional)">
           <select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}>
             <option value="">None</option>{packages.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
-        </Field>
+        </Field>}
       </div>
       {error && <Notice kind="error">{error}</Notice>}
       {done && <Notice kind="success">{done}</Notice>}
@@ -85,7 +85,7 @@ function EditForm({ row, destinations, packages, onClose }: { row: GalleryRow; d
       <Field label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Destination"><select className="input" value={destinationId} onChange={(e) => setDest(e.target.value)}><option value="">None</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
-        <Field label="Package"><select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}><option value="">None</option>{packages.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
+        {packages.length > 0 && <Field label="Package"><select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}><option value="">None</option>{packages.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>}
       </div>
       <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="h-4 w-4" /> Featured image</label>
       <div className="flex justify-end gap-2">

@@ -13,7 +13,7 @@ export default async function EditTourPage({ params }: { params: Promise<{ id: s
   const { slug: _s, createdAt: _c, updatedAt: _u, category: _cat, stops, pricing: _p, days, inclusions, exclusions, images, ...rest } = t;
   return (
     <>
-      <PageHeader title="Edit tour" subtitle={t.title} />
+      <PageHeader title="Edit package" subtitle={t.title} />
       <TourForm
         {...await tourFormOptions()}
         initial={{

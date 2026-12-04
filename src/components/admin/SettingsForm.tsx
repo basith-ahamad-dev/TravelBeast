@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2, Save } from "lucide-react";
@@ -10,14 +11,13 @@ import { Field, Notice } from "@/components/admin/ui";
 export type SettingsData = {
   companyName: string; email: string; phone: string; whatsapp: string; address: string;
   facebookUrl: string; instagramUrl: string; tiktokUrl: string; youtubeUrl: string;
-  heroTitle: string; heroSubtitle: string; heroImageUrl: string; logoUrl: string;
+  heroTitle: string; heroSubtitle: string; logoUrl: string;
   aboutText: string; mission: string; vision: string; footerText: string;
 };
 
 export function SettingsForm({ initial }: { initial: SettingsData }) {
   const router = useRouter();
   const [s, setS] = useState(initial);
-  const [hero, setHero] = useState<UploadedImage[]>(initial.heroImageUrl ? [{ url: initial.heroImageUrl }] : []);
   const [logo, setLogo] = useState<UploadedImage[]>(initial.logoUrl ? [{ url: initial.logoUrl }] : []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -28,7 +28,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
     setBusy(true); setError(""); setFields({}); setOk(false);
-    const r = await api("/api/settings", "PUT", { ...s, heroImageUrl: hero[0]?.url ?? "", logoUrl: logo[0]?.url ?? "" });
+    const r = await api("/api/settings", "PUT", { ...s, logoUrl: logo[0]?.url ?? "" });
     setBusy(false);
     if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
     setOk(true);
@@ -71,7 +71,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
         <h2 className="text-lg">Homepage hero</h2>
         {text("heroTitle", "Heading *")}
         <Field label="Supporting text *" error={fields.heroSubtitle}><textarea className="input" rows={2} value={s.heroSubtitle} onChange={set("heroSubtitle")} /></Field>
-        <ImageUploader label="Hero background image" value={hero} onChange={setHero} hint="Use a wide, high-quality landscape photo (at least 1920px)." />
+        <p className="text-xs text-slate-500">To change the homepage photos, go to <Link href="/admin/site-photos" className="font-semibold text-ocean">Site Photos</Link>.</p>
       </section>
 
       <section className="card space-y-4 p-6">

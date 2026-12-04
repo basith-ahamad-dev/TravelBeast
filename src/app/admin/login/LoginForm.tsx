@@ -29,8 +29,8 @@ export function LoginForm() {
     <form onSubmit={submit} className="mt-6 space-y-4">
       {error && <Notice kind="error">{error}</Notice>}
       <div>
-        <label htmlFor="email" className="label">Email</label>
-        <input id="email" name="email" type="email" required autoComplete="username" className="input" />
+        <label htmlFor="email" className="label">Username or email</label>
+        <input id="email" name="email" type="text" autoCapitalize="none" required autoComplete="username" className="input" />
       </div>
       <div>
         <label htmlFor="password" className="label">Password</label>

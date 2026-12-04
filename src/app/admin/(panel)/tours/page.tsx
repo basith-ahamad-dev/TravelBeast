@@ -9,9 +9,9 @@ export default async function AdminToursPage() {
   const tours = await db.tourPackage.findMany({ include: { category: true, pricing: true, _count: { select: { enquiries: true } } }, orderBy: { title: "asc" } });
   return (
     <>
-      <PageHeader title="Sri Lanka tours" subtitle="Packages, itineraries and group pricing." action={<Link href="/admin/tours/new" className="btn-primary btn-sm"><Plus className="h-4 w-4" /> New tour</Link>} />
+      <PageHeader title="Packages" subtitle="Packages, itineraries and group pricing." action={<Link href="/admin/tours/new" className="btn-primary btn-sm"><Plus className="h-4 w-4" /> New package</Link>} />
       {tours.length === 0 ? (
-        <EmptyState title="No tours yet" text="Create a tour, or run npm run db:seed:tours to load the sample packages." />
+        <EmptyState title="No packages yet" text="Create a package, or run npm run db:seed:tours to load the sample packages." />
       ) : (
         <ul className="card divide-y divide-slate-100">
           {tours.map((t) => (

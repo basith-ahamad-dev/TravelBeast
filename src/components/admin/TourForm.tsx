@@ -66,14 +66,14 @@ export function TourForm({
     const r = await api(f.id ? `/api/tours/${f.id}` : "/api/tours", f.id ? "PUT" : "POST", {
       ...f, id: undefined, inclusions: lines(inclusions), exclusions: lines(exclusions),
     });
-    setBusy(false);
     if (!r.ok) {
+      setBusy(false);
       setError([r.data.error ?? "Could not save", ...Object.entries(r.data.fields ?? {}).map(([k, v]) => `${k}: ${v}`)].join(" · "));
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    router.push("/admin/tours");
-    router.refresh();
+    // full load: push + refresh together sometimes left the form on screen after saving
+    window.location.assign("/admin/tours");
   }
 
   const text = (k: TextKey, label: string, hint?: string) => (
@@ -231,7 +231,7 @@ export function TourForm({
       <div className="sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
         <button type="button" className="btn btn-sm border border-slate-300" onClick={() => router.push("/admin/tours")}>Cancel</button>
         <button type="submit" disabled={busy} className="btn-primary btn-sm">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {f.id ? "Save changes" : "Create tour"}
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} {f.id ? "Save changes" : "Create package"}
         </button>
       </div>
     </form>
