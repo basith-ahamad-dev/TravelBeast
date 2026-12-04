@@ -19,8 +19,6 @@ import { foods } from "@/data/travel-guide";
 import { PhotoTiles } from "@/components/public/PhotoTiles";
 import { HeroSlider } from "@/components/public/HeroSlider";
 import { BrochureBanner } from "@/components/public/BrochureBanner";
-// imported so that replacing the file changes its address and phones do not keep an old cached copy
-import aboutPoster from "../../../public/images/hero/section-2.jpeg";
 
 const fallbackAbout = [
   "We plan every TravelBeast trip around the traveller: clean, well-kept stays, smooth transfers and itineraries designed so the whole experience flows seamlessly.",
@@ -129,7 +127,7 @@ export default async function HomePage() {
       <section id="about" className="relative scroll-mt-10 overflow-hidden pb-24 pt-20">
         <div className="container-page relative grid max-w-[1330px] items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
           <div className="relative aspect-square overflow-hidden rounded-3xl">
-            <SmartImage src={customPhotos(settings.sitePhotos).homeAboutLarge ?? aboutPoster.src} alt="Sri Lanka, it's time to explore: beaches, wildlife, hill country trains and adventures" sizes="(min-width:1024px) 50vw, 90vw" />
+            <SmartImage src={customPhotos(settings.sitePhotos).homeAboutLarge ?? "/images/hero/section-2.jpeg"} alt="Sri Lanka, it's time to explore: beaches, wildlife, hill country trains and adventures" sizes="(min-width:1024px) 50vw, 90vw" />
           </div>
 
           <div>

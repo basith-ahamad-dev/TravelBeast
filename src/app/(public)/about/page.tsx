@@ -5,8 +5,6 @@ import { CtaSection } from "@/components/public/CtaSection";
 import { Art } from "@/components/ui/Art";
 import { getSettings } from "@/lib/queries";
 import { sitePhoto } from "@/data/site-photos";
-// imported so that replacing the file changes its address and no old cached copy is shown
-import poster from "../../../../public/images/hero/section-2.jpeg";
 
 export const metadata: Metadata = { title: "About Us" };
 
@@ -25,7 +23,7 @@ export default async function AboutPage() {
       <section className="section">
         <div className="container-page grid items-center gap-10 lg:grid-cols-2">
           <div className="relative mx-auto aspect-square w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-black/5">
-            <Image src={poster} alt="Sri Lanka, it's time to explore: beaches, wildlife, hill country trains and adventures" fill sizes="(min-width:640px) 576px, 100vw" className="object-contain" />
+            <Image src="/images/hero/section-2.jpeg" alt="Sri Lanka, it's time to explore: beaches, wildlife, hill country trains and adventures" fill sizes="(min-width:640px) 576px, 100vw" className="object-contain" />
           </div>
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-sunset">Who we are</p>

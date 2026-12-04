@@ -20,6 +20,18 @@ const nextConfig = {
       { source: "/admin/packages/:path*", destination: "/admin/tours", permanent: false },
     ];
   },
+  async rewrites() {
+    // photos an admin can change live in the database (scripts/import-photos.ts); used only when no file is in public/
+    const folders = ["images/hero", "images/tours", "brochure/guests", "brochure/places"];
+    return {
+      fallback: folders.flatMap((folder) =>
+        ["jpg", "jpeg", "png", "webp"].map((ext) => ({
+          source: `/${folder}/:name.${ext}`,
+          destination: `/media/site-${folder.replace("/", "-")}-:name.${ext.replace("jpeg", "jpg")}`,
+        })),
+      ),
+    };
+  },
   async headers() {
     return [
       {

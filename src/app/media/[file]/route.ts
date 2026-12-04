@@ -12,7 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
   try {
     const row = await db.mediaFile.findUnique({ where: { name: file }, select: { data: true } });
     const data = row?.data ?? (await fs.readFile(path.join(UPLOAD_DIR, file)));
-    return new Response(new Uint8Array(data), {
+    return new Response(new Blob([new Uint8Array(data)]).stream(), {
       headers: {
         "Content-Type": TYPES[file.split(".")[1]],
         "Cache-Control": "public, max-age=31536000, immutable",

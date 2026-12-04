@@ -72,12 +72,38 @@ export async function saveImage(file: File): Promise<StoredImage> {
   return { url: `/media/${name}`, publicId: `db:${name}`, width: null, height: null, bytes: buf.length };
 }
 
+/** Photos the code itself points to (see scripts/import-photos.ts); never removed automatically. */
+export function isBuiltIn(name: string) {
+  return /^site-images-|^site-brochure-places-.+-1\.jpg$/.test(name);
+}
+
+/** Every /media/ file name that some record still points to. */
+export async function referencedNames() {
+  const rows = await Promise.all([
+    db.destination.findMany({ select: { coverUrl: true } }),
+    db.package.findMany({ select: { coverUrl: true } }),
+    db.packageImage.findMany({ select: { url: true } }),
+    db.review.findMany({ select: { avatarUrl: true } }),
+    db.reviewImage.findMany({ select: { url: true } }),
+    db.galleryImage.findMany({ select: { url: true } }),
+    db.websiteSettings.findMany({ select: { logoUrl: true, heroImageUrl: true, sitePhotos: true } }),
+    db.tourDestination.findMany({ select: { imageUrl: true } }),
+    db.tourPackage.findMany({ select: { coverUrl: true } }),
+    db.tourItineraryDay.findMany({ select: { imageUrl: true } }),
+    db.tourImage.findMany({ select: { url: true } }),
+  ]);
+  return new Set([...JSON.stringify(rows).matchAll(/\/media\/([A-Za-z0-9-]+\.(?:jpg|png|webp))/g)].map((m) => m[1]));
+}
+
 /** Removes the stored file. Safe to call with null / unknown ids. */
 export async function deleteImage(publicId?: string | null) {
   if (!publicId) return;
   try {
     if (publicId.startsWith("db:")) {
-      await db.mediaFile.deleteMany({ where: { name: publicId.slice(3) } });
+      const name = publicId.slice(3);
+      // one photo can be used in several places (a cover is often in the gallery too)
+      if (isBuiltIn(name) || (await referencedNames()).has(name)) return;
+      await db.mediaFile.deleteMany({ where: { name } });
     } else if (publicId.startsWith("local:")) {
       // files uploaded before photos moved into the database
       const name = path.basename(publicId.slice(6));

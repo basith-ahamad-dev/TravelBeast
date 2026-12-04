@@ -1,34 +1,17 @@
 import { db } from "@/lib/db";
+import { isBuiltIn, referencedNames } from "@/lib/storage";
 
 /** Turso free plan allowance. Set STORAGE_LIMIT_GB if the plan changes. */
 const LIMIT_BYTES = (Number(process.env.STORAGE_LIMIT_GB) || 5) * 1024 ** 3;
 /** Uploads younger than this may belong to a form that has not been saved yet. */
 const GRACE_MS = 24 * 60 * 60 * 1000;
 
-/** Every /media/ file name that some record still points to. */
-async function referencedNames() {
-  const rows = await Promise.all([
-    db.destination.findMany({ select: { coverUrl: true } }),
-    db.package.findMany({ select: { coverUrl: true } }),
-    db.packageImage.findMany({ select: { url: true } }),
-    db.review.findMany({ select: { avatarUrl: true } }),
-    db.reviewImage.findMany({ select: { url: true } }),
-    db.galleryImage.findMany({ select: { url: true } }),
-    db.websiteSettings.findMany({ select: { logoUrl: true, heroImageUrl: true, sitePhotos: true } }),
-    db.tourDestination.findMany({ select: { imageUrl: true } }),
-    db.tourPackage.findMany({ select: { coverUrl: true } }),
-    db.tourItineraryDay.findMany({ select: { imageUrl: true } }),
-    db.tourImage.findMany({ select: { url: true } }),
-  ]);
-  return new Set([...JSON.stringify(rows).matchAll(/\/media\/([A-Za-z0-9-]+\.(?:jpg|png|webp))/g)].map((m) => m[1]));
-}
-
 async function unusedFiles() {
   const [files, used] = await Promise.all([
     db.mediaFile.findMany({ where: { createdAt: { lt: new Date(Date.now() - GRACE_MS) } }, select: { name: true, bytes: true } }),
     referencedNames(),
   ]);
-  return files.filter((f) => !used.has(f.name));
+  return files.filter((f) => !used.has(f.name) && !isBuiltIn(f.name));
 }
 
 /** Size of the whole database file; falls back to the photo total if the server refuses the PRAGMA. */
