@@ -8,7 +8,8 @@ import { effectForMonth, type SeasonEffect, type SeasonMode } from "@/data/seaso
  * It sits behind the header content, ignores the pointer, pauses when hidden and is skipped for reduced motion.
  */
 
-const EXTRA = 130; // px the effect falls below the header bar
+const EXTRA = 130; // minimum px the effect falls below the header bar
+const END_SELECTOR = "[data-season-end]"; // the effect runs down to the bottom of this element (the hero)
 
 type P = { x: number; y: number; r: number; v: number; o: number; ph: number; sw: number; rot: number; vr: number; c: string; k: number };
 
@@ -21,9 +22,9 @@ const PALETTE: Record<SeasonEffect, string[]> = {
 };
 
 /** Pre-rendered frost: icy rim along the header bottom, feathery ice, corner frost and hanging icicles. */
-function buildFrost(w: number, hh: number, dpr: number): HTMLCanvasElement {
+function buildFrost(w: number, hh: number, extra: number, dpr: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
-  c.width = Math.round(w * dpr); c.height = Math.round((hh + EXTRA) * dpr);
+  c.width = Math.round(w * dpr); c.height = Math.round((hh + extra) * dpr);
   const g = c.getContext("2d")!;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const rnd = Math.random;
@@ -35,7 +36,7 @@ function buildFrost(w: number, hh: number, dpr: number): HTMLCanvasElement {
   for (const cx of [0, w]) {
     const cg = g.createRadialGradient(cx, hh, 0, cx, hh, Math.min(150, w * 0.3));
     cg.addColorStop(0, "rgba(200,232,252,0.7)"); cg.addColorStop(1, "rgba(200,232,252,0)");
-    g.fillStyle = cg; g.fillRect(0, 0, w, hh + EXTRA);
+    g.fillStyle = cg; g.fillRect(0, 0, w, hh + extra);
   }
   // feathery ice growing up from the rim
   g.lineCap = "round";
@@ -179,17 +180,20 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, frost: HTMLCanvasElement | null = null, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    let w = 0, h = 0, extra = EXTRA, frost: HTMLCanvasElement | null = null, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = host.clientWidth;
-      h = host.clientHeight + EXTRA;
+      const hero = document.querySelector<HTMLElement>(END_SELECTOR);
+      extra = Math.max(EXTRA, hero ? hero.offsetHeight + hero.offsetTop + 8 : window.innerHeight - host.clientHeight);
+      h = host.clientHeight + extra;
+      canvas.style.height = `calc(100% + ${extra}px)`;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (effect === "snow") {
-        frost = buildFrost(w, h - EXTRA, dpr);
-        glints = Array.from({ length: Math.round(Math.min(1, w / 1000) * 14) + 4 }, () => ({ x: Math.random() * w, y: (h - EXTRA) * (0.2 + Math.random() * 0.8), r: 2 + Math.random() * 3, ph: Math.random() * 6.28 }));
+        frost = buildFrost(w, h - extra, extra, dpr);
+        glints = Array.from({ length: Math.round(Math.min(1, w / 1000) * 14) + 4 }, () => ({ x: Math.random() * w, y: (h - extra) * (0.2 + Math.random() * 0.8), r: 2 + Math.random() * 3, ph: Math.random() * 6.28 }));
       }
       const n = count(effect, w);
       parts = Array.from({ length: n }, () => spawn(effect, w, h, true));
@@ -204,6 +208,12 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now; t += dt;
       ctx.clearRect(0, 0, w, h);
+      // keep the effect inside the hero: stop at its bottom edge, also while the page scrolls
+      const heroEl = document.querySelector<HTMLElement>(END_SELECTOR);
+      const clipH = heroEl ? Math.min(h, Math.max(0, heroEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top)) : h;
+      if (clipH <= 0) { raf = requestAnimationFrame(frame); return; }
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, w, clipH); ctx.clip();
       if (frost) {
         ctx.globalAlpha = 1;
         ctx.drawImage(frost, 0, 0, w, h);
@@ -224,6 +234,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
         draw(ctx, effect, p, x, t);
         if (p.v > 0 ? p.y > h + 20 : p.y < -20) parts[i] = spawn(effect, w, h, false);
       }
+      ctx.restore();
       raf = requestAnimationFrame(frame);
     };
     const start = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -242,5 +253,5 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
 
   if (!effect || still) return null;
   // sits behind the header content; pointer events pass straight through
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full" style={{ height: "calc(100% + 130px)" }} />;
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full" style={{ height: `calc(100% + ${EXTRA}px)` }} />;
 }
