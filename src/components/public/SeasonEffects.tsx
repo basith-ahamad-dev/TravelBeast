@@ -213,7 +213,17 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       const clipH = heroEl ? Math.min(h, Math.max(0, heroEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top)) : h;
       if (clipH <= 0) { raf = requestAnimationFrame(frame); return; }
       ctx.save();
-      ctx.beginPath(); ctx.rect(0, 0, w, clipH); ctx.clip();
+      ctx.beginPath(); ctx.rect(0, 0, w, clipH);
+      // keep the logo and its white curve clear: nothing is drawn around them
+      const hr = host.getBoundingClientRect();
+      for (const im of host.querySelectorAll("img")) {
+        const lr = im.getBoundingClientRect();
+        if (lr.width < 1) continue;
+        const ex = Math.max(0, lr.left - hr.left - 12), ex2 = Math.min(w, lr.right - hr.left + 12);
+        ctx.rect(ex, 0, ex2 - ex, Math.min(clipH, hr.height + 34));
+        break;
+      }
+      ctx.clip("evenodd");
       if (frost) {
         ctx.globalAlpha = 1;
         ctx.drawImage(frost, 0, 0, w, h);
