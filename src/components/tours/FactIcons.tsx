@@ -77,7 +77,73 @@ export const DoubleBed = (props: Props) => (
   </Icon>
 );
 
-export const Dining = (props: Props) => (
+export const Group = (props: Props) => (
+  <Icon {...props}>
+    <circle cx="150" cy="170" r="85" />
+    <circle cx="341" cy="170" r="85" />
+    <path d="M22 395Q22 290 120 277H160Q184 277 200 285C170 320 150 370 152 427H54Q22 427 22 395Z" />
+    <path d="M192 395Q192 277 341 277Q490 277 490 395Q490 427 458 427H224Q192 427 192 395Z" />
+  </Icon>
+);
+
+export const Guide = (props: Props) => (
+  <Icon {...props}>
+    <mask id="fact-guide">
+      <rect width="512" height="512" fill="#fff" />
+      <path fill="none" stroke="#000" strokeWidth="14" strokeLinejoin="round" d="M118 285L212 360L306 285M118 100C150 120 200 100 245 70C270 85 285 90 300 95M173 365H251V455H173Z" />
+      <path stroke="#000" strokeWidth="14" strokeLinecap="round" d="M198 395H226M198 415H226M198 435H226M92 400V490M345 400V490" />
+    </mask>
+    <path d="M375 22Q375 10 382 10Q390 10 390 22V265Q390 277 382 277Q375 277 375 265Z" />
+    <path d="M388 55L492 135L388 138Z" />
+    <g mask="url(#fact-guide)">
+      <path d="M120 100C125 45 190 20 250 38C290 48 305 80 300 120V215C300 255 260 285 212 285C165 285 125 255 125 215Z" />
+      <path d="M20 440Q22 335 112 292L212 362L312 292Q402 335 412 440V500H20Z" />
+    </g>
+  </Icon>
+);
+
+export const Tickets = (props: Props) => (
+  <Icon {...props}>
+    <mask id="fact-ticket">
+      <rect width="512" height="512" fill="#fff" />
+      <path stroke="#000" strokeWidth="28" d="M392 190V512M215 230L480 -20" />
+      <path stroke="#000" strokeWidth="26" d="M105 290H330M105 345H330M105 400H330" />
+    </mask>
+    <g mask="url(#fact-ticket)">
+      <path d="M45 215H465Q512 215 512 262V300Q480 305 480 345Q480 385 512 390V455Q512 500 465 500H45Q0 500 0 455V390Q32 385 32 345Q32 305 0 300V262Q0 215 45 215Z" />
+      <path d="M90 185L182 90L275 185Z" />
+      <path d="M205 80L265 20Q282 4 300 20L350 68Q362 82 380 84Q395 88 410 102L482 185H300Z" />
+    </g>
+  </Icon>
+);
+
+export const WifiFree = (props: Props) => (
+  <Icon {...props}>
+    <g fill="none" stroke="currentColor">
+      <path strokeWidth="88" d="M69 128A244 244 0 0 1 443 128" />
+      <path strokeWidth="72" d="M156 201A131 131 0 0 1 356 201" />
+      <g strokeWidth="28">
+        <path d="M62 366V492M62 380H130M62 429H118" />
+        <path d="M165 366V492M165 380H205Q232 380 232 404.500Q232 429 205 429H165M205 429L238 492" />
+        <path d="M292 366V492M292 380H352M292 429H345M292 478H352" />
+        <path d="M400 366V492M400 380H460M400 429H453M400 478H460" />
+      </g>
+    </g>
+    <circle cx="256" cy="285" r="45" />
+  </Icon>
+);
+
+export const HeartPulse = (props: Props) => (
+  <Icon {...props}>
+    <mask id="fact-heart">
+      <rect width="512" height="512" fill="#fff" />
+      <path fill="none" stroke="#000" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" d="M-20 272H140L165 232L225 322L297 162L345 272H532" />
+    </mask>
+    <path mask="url(#fact-heart)" d="M256 68C225 25 180 5 130 5C55 5 0 65 0 150C0 185 10 225 30 258L50 287L256 487L462 287L482 258C502 225 512 185 512 150C512 65 457 5 382 5C332 5 287 25 256 68Z" />
+  </Icon>
+);
+
+export const Dining =(props: Props) => (
   <Icon {...props}>
     <path d="M0 15a15 15 0 0 1 30 0V120H60V15a15 15 0 0 1 30 0V120H120V15a15 15 0 0 1 30 0V165C150 190 130 211 105 211H45C20 211 0 190 0 165ZM45 241H105V482a30 30 0 0 1-60 0Z" />
     <path d="M512 15C512 2 498-4 488 3C425 45 392 100 392 170V316Q392 331 407 331H452V482a30 30 0 0 0 60 0Z" />

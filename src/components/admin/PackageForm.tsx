@@ -1,8 +1,10 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
+import { Plus, Save, Trash2 } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { Field, Notice, Switch } from "@/components/admin/ui";
@@ -65,11 +67,11 @@ export function PackageForm({ initial, destinations }: { initial: PackageFormDat
   };
 
   return (
-    <form onSubmit={save} className="space-y-8" noValidate>
+    <form onSubmit={save} className="space-y-4" noValidate>
       {error && <Notice kind="error">{error}</Notice>}
 
-      <section className="card space-y-4 p-6">
-        <h2 className="text-lg">Basic details</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Basic details</h2>
         <Field label="Package title *" error={e("title")}>
           <input className="input" value={f.title} onChange={(x) => set("title", x.target.value)} maxLength={120} />
         </Field>
@@ -81,10 +83,10 @@ export function PackageForm({ initial, destinations }: { initial: PackageFormDat
         </Field>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Destination *" error={e("destinationId")}>
-            <select className="input" value={f.destinationId} onChange={(x) => set("destinationId", x.target.value)}>
+            <Select className="input" value={f.destinationId} onChange={(x) => set("destinationId", x.target.value)}>
               <option value="">Select…</option>
               {destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
+            </Select>
           </Field>
           <Field label="Days *" error={e("durationDays")}>
             <input type="number" min={1} className="input" value={f.durationDays} onChange={(x) => set("durationDays", Number(x.target.value))} />
@@ -94,9 +96,9 @@ export function PackageForm({ initial, destinations }: { initial: PackageFormDat
           </Field>
           <Field label="Starting price *" error={e("price")}>
             <div className="flex gap-2">
-              <select className="input !w-24" value={f.currency} onChange={(x) => set("currency", x.target.value)} aria-label="Currency">
+              <Select className="input !w-24" value={f.currency} onChange={(x) => set("currency", x.target.value)} aria-label="Currency">
                 {["USD", "EUR", "GBP", "AUD", "AED", "INR", "LKR", "MVR", "THB"].map((c) => <option key={c}>{c}</option>)}
-              </select>
+              </Select>
               <input type="number" min={0} className="input" value={f.price} onChange={(x) => set("price", Number(x.target.value))} />
             </div>
           </Field>
@@ -107,15 +109,15 @@ export function PackageForm({ initial, destinations }: { initial: PackageFormDat
         </div>
       </section>
 
-      <section className="card space-y-5 p-6">
-        <h2 className="text-lg">Images</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Images</h2>
         <ImageUploader label="Cover image" value={f.cover ? [f.cover] : []} onChange={(v) => set("cover", v[0] ?? null)} hint="Shown on cards and at the top of the package page." />
         <ImageUploader label="Gallery images" multiple max={20} value={f.images} onChange={(v) => set("images", v)} />
       </section>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-3 p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg">Itinerary</h2>
+          <h2 className="text-base">Itinerary</h2>
           <button type="button" className="btn-outline btn-sm" onClick={() => set("itinerary", [...f.itinerary, { title: "", description: "" }])}>
             <Plus className="h-4 w-4" /> Add day
           </button>
@@ -145,8 +147,8 @@ export function PackageForm({ initial, destinations }: { initial: PackageFormDat
         ))}
       </section>
 
-      <section className="card space-y-4 p-6">
-        <h2 className="text-lg">Services & information</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Services & information</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Included services (one per line)">
             <textarea className="input" rows={7} value={included} onChange={(x) => setIncluded(x.target.value)} />

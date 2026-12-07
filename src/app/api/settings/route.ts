@@ -3,6 +3,7 @@ import { handle, parseBody, ok } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { settingsSchema } from "@/lib/validation";
 import { getSettings } from "@/lib/queries";
+import { homeKeys } from "@/data/home-content";
 
 export const GET = handle(async () => {
   await requireAdmin();
@@ -17,5 +18,6 @@ export const PUT = handle(async (req) => {
   for (const [k, v] of Object.entries(raw)) data[k] = v === "" ? null : v;
   for (const k of ["companyName", "heroTitle", "heroSubtitle", "aboutText", "mission", "vision", "footerText"] as const)
     data[k] = raw[k];
+  data.homeContent = Object.fromEntries(Object.entries(raw.homeContent).filter(([k, v]) => homeKeys.includes(k) && v));
   return ok(await db.websiteSettings.upsert({ where: { id: "main" }, update: data, create: { id: "main", ...data } }));
 });

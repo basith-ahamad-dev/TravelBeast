@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, ChevronRight, ImageUp, Images, Inbox, Map, MapPin, Plus, Route, Settings, Star } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronRight, ImageUp, Images, Inbox, Map, MapPin, Route, Settings, Star } from "lucide-react";
+import { Plus } from "@/components/admin/AdminIcons";
 import { cn, formatDate } from "@/lib/utils";
 import { StorageMeter } from "@/components/admin/StorageMeter";
 

@@ -39,6 +39,8 @@
   .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
   .section { @apply py-16 sm:py-20; }
   .h-hero { @apply text-4xl font-extrabold uppercase leading-[1.08] sm:text-5xl lg:text-[64px]; }
+  /* script line above a heading: the font's long tails need room so they never touch the title */
+  .script-line { @apply font-script; line-height: 1.1; padding-bottom: 0.16em; word-spacing: 0.12em; }
   .h-section { @apply font-display text-4xl font-extrabold uppercase leading-none sm:text-5xl; }
   .h-detail { @apply font-display text-3xl font-extrabold uppercase leading-none text-ink sm:text-4xl; }
   /* public pages: every .card takes the flat, rounded, thin-bordered look of the listing cards */
@@ -53,10 +55,22 @@
   .input {
     @apply w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-[15px] text-ink placeholder:text-slate-400 focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean/25;
   }
+  /* native arrow hugs the right edge; draw our own with proper breathing room */
+  select.input {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-size: 1rem;
+  }
   .label { @apply mb-1.5 block text-sm font-medium text-ink; }
   .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
 
 }
+
+/* admin forms: tighter fields and labels so more fits on screen */
+.admin .input { border-radius: 0.75rem; padding: 0.4rem 0.75rem; font-size: 14px; line-height: 1.35; }
+.admin .label { margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; color: rgb(71 85 105); }
+.admin textarea.input { padding-block: 0.45rem; }
 
 /* admin panel: same flat, rounded, thin-bordered cards as the public site */
 .admin .card { border: 1px solid rgb(9 104 152 / 0.18); }
@@ -161,8 +175,9 @@
       animation: tb-progress linear both;
       animation-timeline: scroll(root);
     }
-    /* headings and cards rise into place as they enter the screen */
-    .public h2, .public .card:not(aside .card) {
+    /* headings and cards rise into place as they enter the screen.
+       The accent bar under a heading rises too, or the heading slides over it. */
+    .public h2, .public h2 + span[aria-hidden], .public .card:not(aside .card) {
       animation: tb-reveal ease-out both;
       animation-timeline: view();
       animation-range: entry 0px entry 180px;
@@ -177,17 +192,6 @@
 @keyframes leaf-prev { to { transform: rotateY(180deg); } }
 @keyframes page-out { to { transform: rotateY(-110deg); } }
 @keyframes page-in { from { transform: rotateY(-110deg); } }
-/* the strips of a turning page; no overflow, opacity or filter on them, which would flatten the 3D */
-.leaf-strip { position: absolute; top: 0; bottom: 0; transform-style: preserve-3d; }
-.leaf-face { position: absolute; inset: 0 -0.6px 0 0; background-color: #fff; backface-visibility: hidden; }
-.leaf-face::after { content: ""; position: absolute; inset: 0 0.6px 0 0; background: #000; opacity: 0; animation: leaf-shade 0.9s ease-in-out; }
-/* the free edge lags behind the spine, which curls the paper */
-.leaf-bend { animation: leaf-curl 0.9s ease-in-out; }
-.origin-right.leaf-bend { animation-name: leaf-curl-back; }
-@keyframes leaf-curl { 45% { transform: rotateY(7deg); } }
-@keyframes leaf-curl-back { 45% { transform: rotateY(-7deg); } }
-@keyframes leaf-shade { 50% { opacity: 0.16; } }
-
 /* home page: the brochure as a closed book that opens a little on hover or keyboard focus */
 .book3d { perspective: 1400px; }
 .book3d-body { position: relative; transform-style: preserve-3d; transform: rotateY(-22deg) rotateX(4deg); transition: transform 0.6s ease; }
@@ -212,3 +216,8 @@
   .wa-float::before, .wa-float::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 9999px; background: #25d366; pointer-events: none; animation: wa-wave 2s ease-out infinite; }
   .wa-float::after { animation-delay: 1s; }
 }
+
+/* dot cursor (public site, mouse only); text fields keep the normal caret cursor */
+html.custom-cursor, html.custom-cursor * { cursor: none !important; }
+html.custom-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]),
+html.custom-cursor textarea { cursor: text !important; }

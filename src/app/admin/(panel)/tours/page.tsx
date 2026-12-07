@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus } from "@/components/admin/AdminIcons";
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { DeleteButton, EmptyState, ToggleButton } from "@/components/admin/ui";

@@ -1,16 +1,20 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ImageIcon, Loader2, Pencil, Plus, Save } from "lucide-react";
+import { ImageIcon, Loader2 } from "lucide-react";
+import { Pencil, Plus, Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { DeleteButton, EmptyState, Field, Notice, Switch, ToggleButton } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/Modal";
+import { placeBySlug, provinces } from "@/data/places";
 
 export type DestRow = {
-  id: string; name: string; country: string | null; shortDescription: string; description: string;
+  id: string; name: string; country: string | null; distanceKm: number | null; shortDescription: string; description: string;
+  location: string; history: string; bestTime: string; tips: string; attractions: string[]; activities: string[];
   coverUrl: string | null; coverPublicId: string | null; published: boolean; featured: boolean; packageCount: number;
 };
 
@@ -18,8 +22,16 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
   const router = useRouter();
   const [name, setName] = useState(initial?.name ?? "");
   const [country, setCountry] = useState(initial?.country ?? "");
+  const [km, setKm] = useState(initial?.distanceKm?.toString() ?? "");
   const [shortDescription, setShort] = useState(initial?.shortDescription ?? "");
   const [description, setDesc] = useState(initial?.description ?? "");
+  const [location, setLocation] = useState(initial?.location ?? "");
+  const [history, setHistory] = useState(initial?.history ?? "");
+  const [bestTime, setBestTime] = useState(initial?.bestTime ?? "");
+  const [tips, setTips] = useState(initial?.tips ?? "");
+  const [attractions, setAttractions] = useState(initial?.attractions.join("\n") ?? "");
+  const [activities, setActivities] = useState(initial?.activities.join("\n") ?? "");
+  const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   const [published, setPublished] = useState(initial?.published ?? true);
   const [featured, setFeatured] = useState(initial?.featured ?? false);
   const [cover, setCover] = useState<UploadedImage[]>(initial?.coverUrl ? [{ url: initial.coverUrl, publicId: initial.coverPublicId }] : []);
@@ -31,7 +43,7 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
     ev.preventDefault();
     setBusy(true); setError(""); setFields({});
     const r = await api(initial ? `/api/destinations/${initial.id}` : "/api/destinations", initial ? "PUT" : "POST", {
-      name, country, shortDescription, description, published, featured, cover: cover[0] ?? null,
+      name, country, distanceKm: km.trim() === "" ? null : Number(km), shortDescription, description, location, history, bestTime, tips, attractions: lines(attractions), activities: lines(activities), published, featured, cover: cover[0] ?? null,
     });
     setBusy(false);
     if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
@@ -44,10 +56,26 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
       {error && <Notice kind="error">{error}</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name *" error={fields.name}><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Country" error={fields.country}><input className="input" value={country} onChange={(e) => setCountry(e.target.value)} /></Field>
+        <Field label="Province" error={fields.country}>
+          <Select className="input" value={country} onChange={(e) => setCountry(e.target.value)}>
+            <option value="">Select a province</option>
+            {/* keeps a value typed before this was a list */}
+            {country && !provinces.includes(country) && <option>{country}</option>}
+            {provinces.map((p) => <option key={p}>{p}</option>)}
+          </Select>
+        </Field>
+        <Field label="Distance from Colombo (km)" error={fields.distanceKm}><input type="number" min={0} max={1000} className="input" value={km} onChange={(e) => setKm(e.target.value)} /></Field>
       </div>
       <Field label="Short description *" error={fields.shortDescription}><textarea className="input" rows={2} value={shortDescription} onChange={(e) => setShort(e.target.value)} /></Field>
       <Field label="Full description"><textarea className="input" rows={5} value={description} onChange={(e) => setDesc(e.target.value)} /></Field>
+      <Field label="Location (district, province)" error={fields.location}><input className="input" value={location} onChange={(e) => setLocation(e.target.value)} /></Field>
+      <Field label="History and heritage of the place" error={fields.history}><textarea className="input" rows={7} value={history} onChange={(e) => setHistory(e.target.value)} /></Field>
+      <Field label="Best time to visit (e.g. December to April)" error={fields.bestTime}><input className="input" value={bestTime} onChange={(e) => setBestTime(e.target.value)} /></Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Main attractions (one per line)"><textarea className="input" rows={5} value={attractions} onChange={(e) => setAttractions(e.target.value)} /></Field>
+        <Field label="Things to do (one per line)"><textarea className="input" rows={5} value={activities} onChange={(e) => setActivities(e.target.value)} /></Field>
+      </div>
+      <Field label="Visitor tips" error={fields.tips}><textarea className="input" rows={3} value={tips} onChange={(e) => setTips(e.target.value)} /></Field>
       <ImageUploader label="Cover image" value={cover} onChange={setCover} />
       <div className="flex flex-wrap gap-8">
         <Switch checked={published} onChange={setPublished} label="Published" />

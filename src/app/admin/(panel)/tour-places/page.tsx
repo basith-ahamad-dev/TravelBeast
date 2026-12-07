@@ -12,6 +12,7 @@ export default async function AdminTourPlacesPage() {
         rows={rows.map((r) => ({
           id: r.id, name: r.name, intro: r.intro, location: r.location, lat: r.lat, lng: r.lng,
           imageUrl: r.imageUrl, imageAlt: r.imageAlt ?? "", attractions: toList(r.attractions), activities: toList(r.activities),
+          history: r.history, bestTime: r.bestTime, tips: r.tips,
         }))}
       />
     </>

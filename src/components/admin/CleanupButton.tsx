@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Trash2 } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { Notice } from "@/components/admin/ui";
 

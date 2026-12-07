@@ -33,7 +33,7 @@ export function ExploreNavigationCards() {
   return (
     <div className="container-page max-w-[1330px]">
       <div className="mx-auto max-w-3xl text-center">
-        <p className="text-[13px] font-bold uppercase tracking-[0.3em] text-[#F04418]">Explore Sri Lanka</p>
+        <p className="script-line text-[38px] text-[#F04418] sm:text-[50px]">Explore Sri Lanka</p>
         <h2 className="mt-3 font-display text-[clamp(36px,4.8vw,64px)] font-extrabold uppercase leading-[0.95] tracking-tight text-ink">
           Find Your Next <span className="text-[#12649A]">Adventure</span>
         </h2>

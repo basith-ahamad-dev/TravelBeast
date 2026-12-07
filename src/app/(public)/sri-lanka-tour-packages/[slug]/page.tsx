@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ChevronDown, ChevronRight, Languages, Navigation, Users, X } from "lucide-react";
-import { CalendarClock, Crescent, Dining, DoubleBed, FinishFlag, RouteMap, StartFlag, Van } from "@/components/tours/FactIcons";
+import { Check, ChevronDown, ChevronRight, Navigation, X } from "lucide-react";
+import { CalendarClock, DoubleBed, Group, Guide, HeartPulse, StartFlag, Tickets, Van, WifiFree } from "@/components/tours/FactIcons";
 import { MapPin } from "@/components/ui/ContactIcons";
 import { ReviewCard } from "@/components/public/ReviewCard";
 import { PageBanner } from "@/components/public/PageBanner";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { TourCard, toCard } from "@/components/tours/TourCard";
-import { TourEnquiry } from "@/components/tours/TourEnquiry";
+import { TourEnquiryModal } from "@/components/tours/TourEnquiryModal";
 import { TourMap } from "@/components/tours/TourMap";
+import { ShowMoreGrid } from "@/components/tours/ShowMoreGrid";
 import { directions, faqs } from "@/components/tours/content";
 import { jsonLd } from "@/components/tours/Sections";
 import { getSettings } from "@/lib/queries";
@@ -33,8 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const h2 = "h-detail";
 const factIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-  Duration: CalendarClock, Nights: Crescent, Travellers: Users, Accommodation: DoubleBed, Transport: Van,
-  "Meal plan": Dining, "Tour type": RouteMap, Starts: StartFlag, Ends: FinishFlag, "Guide languages": Languages,
+  Duration: CalendarClock, Travellers: Group, Accommodation: DoubleBed, Vehicle: Van, "Travel support": Guide, "Tour start and end": StartFlag,
+  "Internet connection": WifiFree, Medical: HeartPulse, Other: Tickets,
 };
 
 export default async function TourPage({ params }: Props) {
@@ -53,15 +54,14 @@ export default async function TourPage({ params }: Props) {
 
   const facts: [string, string][] = [
     ["Duration", formatDuration(t.durationDays, t.durationNights)],
-    ["Nights", String(t.durationNights)],
-    ["Travellers", `${t.minTravellers} to ${t.maxTravellers}`],
+    ["Travellers", `${t.minTravellers}-${t.maxTravellers} People`],
     ["Accommodation", t.accommodation],
-    ["Transport", t.transport],
-    ["Meal plan", t.mealPlan],
-    ["Tour type", t.tourType],
-    ["Starts", t.startLocation],
-    ["Ends", t.endLocation],
-    ["Guide languages", t.languages],
+    ["Vehicle", t.transport],
+    ["Travel support", t.travelSupport],
+    ["Tour start and end", t.startEnd],
+    ["Internet connection", t.internet],
+    ["Medical", t.medical],
+    ["Other", t.other],
   ];
 
   return (
@@ -79,7 +79,7 @@ export default async function TourPage({ params }: Props) {
           },
           {
             "@type": "BreadcrumbList",
-            itemListElement: [["Home", "/"], ["Sri Lanka Tour Packages", "/packages"], [t.title, `/sri-lanka-tour-packages/${t.slug}`]].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(path) })),
+            itemListElement: [["Home", "/"], ["Packages", "/packages"], [t.title, `/sri-lanka-tour-packages/${t.slug}`]].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(path) })),
           },
         ],
       })}
@@ -89,7 +89,7 @@ export default async function TourPage({ params }: Props) {
         title={t.title}
         subtitle={t.shortDescription}
         image={t.coverUrl}
-        crumbs={[["Home", "/"], ["Sri Lanka Tour Packages", "/packages"]]}
+        crumbs={[["Home", "/"], ["Packages", "/packages"]]}
       >
         <p className="flex flex-wrap justify-center gap-x-6 gap-y-1 font-semibold">
           <span>{formatDuration(t.durationDays, t.durationNights)}</span>
@@ -168,7 +168,7 @@ export default async function TourPage({ params }: Props) {
           <h2 className={h2}>Destinations covered</h2>
           <div className="mt-6"><TourMap stops={places.map(({ name, lat, lng }) => ({ name, lat, lng }))} /></div>
           <p className="mt-2 text-xs text-slate-500">Pins are numbered in visiting order. The dashed line is not the driving route.</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ShowMoreGrid className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {places.map((p) => (
               <li key={p.id} id={`place-${p.slug}`} className="card scroll-mt-6 overflow-hidden">
                 <div className="relative aspect-[16/10]"><SmartImage src={p.imageUrl} alt={p.imageAlt || `${p.name}, Sri Lanka`} /></div>
@@ -176,6 +176,13 @@ export default async function TourPage({ params }: Props) {
                   <h3 className="text-xl">{p.name}</h3>
                   <p className="flex items-center gap-1 text-sm text-slate-500"><MapPin className="h-4 w-4" aria-hidden />{p.location}</p>
                   <p className="mt-2 text-sm">{p.intro}</p>
+                  {p.history && (
+                    <div className="mt-3 text-sm">
+                      <h4 className="text-sm">History</h4>
+                      <p className="whitespace-pre-line text-slate-600">{p.history}</p>
+                    </div>
+                  )}
+                  {p.bestTime && <p className="mt-3 text-sm"><strong>Best time to visit:</strong> <span className="text-slate-600">{p.bestTime}</span></p>}
                   {([["Main attractions", toList(p.attractions)], ["Things to do", toList(p.activities)]] as const).map(([label, items]) =>
                     items.length ? (
                       <div key={label} className="mt-3 text-sm">
@@ -184,26 +191,14 @@ export default async function TourPage({ params }: Props) {
                       </div>
                     ) : null,
                   )}
+                  {p.tips && <p className="mt-3 text-sm"><strong>Tip:</strong> <span className="text-slate-600">{p.tips}</span></p>}
                   <a className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ocean hover:underline" href={directions(p.lat, p.lng)} target="_blank" rel="noopener noreferrer">
                     <Navigation className="h-4 w-4" aria-hidden /> Google Maps directions
                   </a>
                 </div>
               </li>
             ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2 className={h2}>Accommodation</h2>
-          <dl className="card mt-4 grid gap-4 p-6 sm:grid-cols-3">
-            <div><dt className="text-xs uppercase text-slate-500">Category</dt><dd className="font-semibold">{t.accommodation || "To be confirmed"}</dd></div>
-            <div><dt className="text-xs uppercase text-slate-500">Room sharing</dt><dd className="font-semibold">{t.roomSharing || "To be confirmed"}</dd></div>
-            <div><dt className="text-xs uppercase text-slate-500">Meal plan</dt><dd className="font-semibold">{t.mealPlan || "To be confirmed"}</dd></div>
-            <div className="sm:col-span-3">
-              <dt className="text-xs uppercase text-slate-500">Hotels</dt>
-              <dd className="whitespace-pre-line">{t.hotelInfo || "Hotels are selected and confirmed for your travel dates in the category above."}</dd>
-            </div>
-          </dl>
+          </ShowMoreGrid>
         </section>
 
         <section className="grid gap-5 md:grid-cols-2">
@@ -219,9 +214,9 @@ export default async function TourPage({ params }: Props) {
 
         <section id="enquire" className="scroll-mt-6">
           <h2 className={h2}>Enquire about this trip</h2>
-          <p className="mt-2 text-sm text-slate-600">Send the form, or reach us on WhatsApp, by email or by phone.</p>
-          <div className="mt-6">
-            <TourEnquiry whatsapp={settings.whatsapp} email={settings.email} phone={settings.phone} tour={{ id: t.id, title: t.title, days: t.durationDays, nights: t.durationNights, accommodationOptions: config.accommodationOptions.map(({ id, label }) => ({ id, label })), roomOptions: config.roomOptions.map(({ id, label }) => ({ id, label })), extras: config.extras.map(({ id, label }) => ({ id, label })) }} />
+          <p className="mt-2 text-sm text-slate-600">Send an enquiry, or reach us on WhatsApp, by email or by phone.</p>
+          <div className="mt-5">
+            <TourEnquiryModal label="Enquire about this trip" whatsapp={settings.whatsapp} email={settings.email} phone={settings.phone} tour={{ id: t.id, title: t.title, days: t.durationDays, nights: t.durationNights, accommodationOptions: config.accommodationOptions.map(({ id, label }) => ({ id, label })), roomOptions: config.roomOptions.map(({ id, label }) => ({ id, label })), extras: config.extras.map(({ id, label }) => ({ id, label })) }} />
           </div>
         </section>
 

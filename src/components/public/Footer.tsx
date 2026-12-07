@@ -86,9 +86,9 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
             <p className="font-display text-4xl font-extrabold uppercase leading-none">{s.companyName}</p>
           </div>
           {socials.length > 0 && (
-            <div className="flex flex-wrap gap-3">
+            <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap">
               {socials.map(({ href, label, Icon, cls }) => (
-                <a key={label} href={href!} target="_blank" rel="noopener noreferrer" className={`flex min-w-[150px] items-center justify-center gap-2.5 rounded-full px-5 py-3.5 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:ring-2 hover:ring-white ${cls}`}>
+                <a key={label} href={href!} target="_blank" rel="noopener noreferrer" className={`flex items-center justify-center gap-2.5 rounded-full px-3 py-3.5 text-sm font-medium text-white transition last:odd:col-span-2 hover:-translate-y-0.5 hover:ring-2 hover:ring-white sm:min-w-[150px] sm:px-5 sm:last:odd:col-span-1 ${cls}`}>
                   <Icon className="h-5 w-5" /> {label}
                 </a>
               ))}

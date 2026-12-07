@@ -200,7 +200,8 @@ async function main() {
   }
 
   let created = 0;
-  for (const t of tours) {
+  // the old sample packages were removed on request; places above are still seeded
+  for (const t of [] as Tour[]) {
     if (await db.tourPackage.findUnique({ where: { slug: t.slug } })) continue;
     const [two, four, six] = rates[t.days];
     await db.tourPackage.create({
@@ -208,11 +209,8 @@ async function main() {
         title: t.title, slug: t.slug, shortDescription: t.short, overview: t.overview, categoryId: cat[t.category],
         durationDays: t.days, durationNights: t.nights, minTravellers: 1, maxTravellers: 6,
         accommodation: "Standard hotels and guesthouses (3-star level)",
-        roomSharing: "Twin or double sharing; single rooms on request",
         transport: "Private air-conditioned vehicle",
-        mealPlan: "Bed and breakfast",
-        tourType: t.type, startLocation: t.start, endLocation: t.end,
-        languages: "English, subject to availability",
+        startEnd: t.start,
         coverUrl: photo(t.cover), coverAlt: t.alt, popularity: t.popularity, published: true,
         accommodationOptions: [
           { id: "standard", label: "Standard (3-star level)", perNight: 0 },

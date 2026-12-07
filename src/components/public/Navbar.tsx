@@ -73,40 +73,40 @@ export function Navbar({ logoUrl }: Props) {
   // an admin-uploaded logo still overrides the default brand mark
   const src = !logoUrl || logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : logoUrl;
   const logo = (img: string, className: string) => (
-    <Link href="/" aria-label="TravelBeast Tourism home" className={cn("grid place-items-center", className)}>
+    <Link href="/" aria-label="TravelBeast Tourism home" className={cn("grid grid-rows-[minmax(0,1fr)] place-items-center", className)}>
       <Image src={src} alt="TravelBeast Tourism" width={832} height={1000} priority className={cn("w-auto max-w-none object-contain", img)} />
     </Link>
   );
 
   // the white curve under the bar that holds the lower half of the logo
   const dip = (className: string) => (
-    <svg aria-hidden viewBox="0 0 200 40" preserveAspectRatio="none" className={cn("pointer-events-none absolute left-1/2 top-[calc(100%-2px)] origin-top -translate-x-1/2 fill-white transition-[scale] duration-300", scrolled && "scale-y-0", className)}>
+    <svg aria-hidden viewBox="0 0 200 40" preserveAspectRatio="none" className={cn("pointer-events-none absolute left-1/2 top-[calc(100%-2px)] origin-top -translate-x-1/2 fill-white", scrolled && "hidden", className)}>
       <path d="M0 0C36 0 30 40 100 40S164 0 200 0Z" />
     </svg>
   );
 
   // one white surface edge to edge; the logo sits in a curve that dips into the page below
   return (
-    <header className={cn("sticky top-0 z-40 bg-white text-ink transition-[box-shadow,margin] duration-300", scrolled && "mb-4 lg:mb-9 shadow-[0_12px_28px_-16px_rgba(7,54,90,0.55)]")}>
+    <header className={cn("sticky top-0 z-40 bg-white text-ink transition-[box-shadow,margin] duration-300", scrolled && "mb-4 lg:mb-9")}>
         <div className="relative mx-auto max-w-[1240px] px-4">
         <div className={cn("relative hidden items-center transition-[height] duration-300 lg:grid lg:grid-cols-[1fr_180px_1fr] xl:grid-cols-[1fr_220px_1fr]", scrolled ? "h-[60px]" : "h-[96px]")}>
           <nav className="flex items-center justify-evenly" aria-label="Main">{left.map(link)}</nav>
           <div aria-hidden />
-          {dip("h-9 w-[200px] xl:w-[220px]")}
+          {dip("h-7 w-[176px] xl:w-[190px]")}
           <nav className="flex items-center justify-evenly" aria-label="More">{right.map(link)}</nav>
         </div>
-        <div className={cn("absolute left-1/2 top-0 z-10 hidden -translate-x-1/2 transition-all duration-300 lg:block", scrolled ? "h-[60px]" : "h-[122px]")}>
-          {logo(cn("relative transition-[height] duration-300", scrolled ? "h-[52px]" : "h-[104px]"), "h-full w-[150px]")}
+        <div className={cn("absolute left-1/2 top-0 z-10 hidden -translate-x-1/2 transition-all duration-300 lg:block", scrolled ? "h-[60px]" : "top-[6px] h-[110px]")}>
+          {logo(cn("relative h-[92px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.52]"), "h-full w-[134px]")}
         </div>
 
         {/* mobile / tablet */}
-        <div className={cn("relative flex items-center justify-between transition-[height] duration-300 lg:hidden", scrolled ? "h-14" : "h-[72px]")}>
+        <div className={cn("relative flex items-center justify-between transition-[height] duration-300 lg:hidden", scrolled ? "h-14" : "h-[66px]")}>
           <Link href="/contact" aria-label="Contact us" className="grid h-11 w-11 place-items-center rounded-full bg-sunset text-white shadow hover-colorful">
             {callIcon("h-6 w-6")}
           </Link>
-          {dip("h-7 w-[136px] md:w-[160px]")}
-          <div className={cn("absolute left-1/2 top-0 z-10 -translate-x-1/2 transition-all duration-300", scrolled ? "h-14" : "h-[92px]")}>
-            {logo(cn("relative transition-[height] duration-300", scrolled ? "h-12" : "h-[80px]"), "h-full w-[96px]")}
+          {dip("h-3 w-[110px] md:w-[130px]")}
+          <div className={cn("absolute left-1/2 top-0 z-10 -translate-x-1/2 transition-all duration-300", scrolled ? "h-14" : "h-[78px]")}>
+            {logo(cn("relative h-[68px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.65]"), "h-full w-[88px]")}
           </div>
           <button
             className="grid h-11 w-11 place-items-center rounded-full hover-colorful bg-sunset text-white shadow"
@@ -122,7 +122,7 @@ export function Navbar({ logoUrl }: Props) {
             <nav
               className={cn(
                 "absolute inset-x-3 z-20 mx-auto max-w-md overflow-y-auto rounded-3xl border border-mist bg-white p-3 text-ink shadow-2xl lg:hidden",
-                scrolled ? "top-[calc(100%+8px)] max-h-[calc(100dvh-80px)]" : "top-[calc(100%+34px)] max-h-[calc(100dvh-124px)]",
+                scrolled ? "top-[calc(100%+8px)] max-h-[calc(100dvh-80px)]" : "top-[calc(100%+22px)] max-h-[calc(100dvh-124px)]",
               )}
               aria-label="Mobile"
             >

@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/admin/PageHeader";
 import { SettingsForm } from "@/components/admin/SettingsForm";
 import { getSettings } from "@/lib/queries";
+import { customHome } from "@/data/home-content";
 
 export default async function AdminSettingsPage() {
   const s = await getSettings();
@@ -13,6 +14,7 @@ export default async function AdminSettingsPage() {
           facebookUrl: s.facebookUrl ?? "", instagramUrl: s.instagramUrl ?? "", tiktokUrl: s.tiktokUrl ?? "", youtubeUrl: s.youtubeUrl ?? "",
           heroTitle: s.heroTitle, heroSubtitle: s.heroSubtitle, logoUrl: s.logoUrl ?? "",
           aboutText: s.aboutText, mission: s.mission, vision: s.vision, footerText: s.footerText,
+          homeContent: customHome(s.homeContent),
         }}
       />
     </>

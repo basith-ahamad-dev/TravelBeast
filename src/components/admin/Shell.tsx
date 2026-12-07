@@ -4,28 +4,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  LayoutDashboard, Package, MapPin, Map, Star, Images, ImageUp, Inbox, Settings, HardDrive, LogOut, Menu, X, ExternalLink,
-} from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { Dashboard, Inbox, StarSolid, Package, Pin, MapSolid, Photos, AddPhoto, Drive, Gear, SignOut, OpenSite } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
 const groups = [
   { title: "Overview", items: [
-    { href: "/admin/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+    { href: "/admin/dashboard", label: "Dashboard", Icon: Dashboard },
     { href: "/admin/inquiries", label: "Inquiries", Icon: Inbox },
-    { href: "/admin/reviews", label: "Reviews", Icon: Star },
+    { href: "/admin/reviews", label: "Reviews", Icon: StarSolid },
   ] },
   { title: "Tours", items: [
     { href: "/admin/tours", label: "Packages", Icon: Package },
-    { href: "/admin/destinations", label: "Destinations", Icon: MapPin },
-    { href: "/admin/tour-places", label: "Tour Places", Icon: Map },
+    { href: "/admin/destinations", label: "Destinations", Icon: Pin },
+    { href: "/admin/tour-places", label: "Tour Places", Icon: MapSolid },
   ] },
   { title: "Website", items: [
-    { href: "/admin/gallery", label: "Gallery", Icon: Images },
-    { href: "/admin/site-photos", label: "Site Photos", Icon: ImageUp },
-    { href: "/admin/storage", label: "Storage", Icon: HardDrive },
-    { href: "/admin/settings", label: "Settings", Icon: Settings },
+    { href: "/admin/gallery", label: "Gallery", Icon: Photos },
+    { href: "/admin/site-photos", label: "Site Photos", Icon: AddPhoto },
+    { href: "/admin/storage", label: "Storage", Icon: Drive },
+    { href: "/admin/settings", label: "Settings", Icon: Gear },
   ] },
 ];
 const isActive = (path: string, href: string) => path === href || path.startsWith(href + "/");
@@ -66,7 +65,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
                     active ? "bg-gold font-semibold text-deep shadow-md" : "hover:bg-white/10 hover:text-white",
                   )}
                 >
-                  <Icon className="h-[18px] w-[18px]" /> {label}
+                  <Icon className="h-5 w-5" /> {label}
                 </Link>
               );
             })}
@@ -75,7 +74,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
       </nav>
       <div className="border-t border-white/10 p-3">
         <button onClick={logout} className="flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-sm transition hover:bg-white/10">
-          <LogOut className="h-4 w-4" /> Logout
+          <SignOut className="h-4 w-4" /> Logout
         </button>
       </div>
     </div>
@@ -102,7 +101,7 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
           </div>
           <div className="flex items-center gap-3">
             <Link href="/" target="_blank" aria-label="View website" className="flex h-10 items-center gap-2 rounded-full border-2 border-sunset bg-sunset px-3 text-sm font-semibold text-white transition hover:bg-white hover:text-sunset sm:px-5">
-              <ExternalLink className="h-4 w-4" /> <span className="hidden sm:inline">View website</span>
+              <OpenSite className="h-4 w-4" /> <span className="hidden sm:inline">View website</span>
             </Link>
             <div className="hidden text-right leading-tight md:block">
               <p className="text-sm font-semibold">{user.name}</p>

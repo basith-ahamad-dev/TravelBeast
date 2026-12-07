@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 export function SectionTitle({ script, title }: { script: string; title: string }) {
   return (
     <div className="text-center">
-      <p className="font-script text-[34px] leading-none text-ocean sm:text-[44px]">{script}</p>
-      <h2 className="h-section mt-1">{title}</h2>
+      <p className="script-line text-[34px] text-ocean sm:text-[44px]">{script}</p>
+      <h2 className="h-section">{title}</h2>
     </div>
   );
 }

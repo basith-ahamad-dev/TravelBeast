@@ -11,44 +11,7 @@ const exists = (i: number) => i >= 0 && i < pages;
 
 type Turn = { dir: 1 | -1; from: number };
 
-// a turning page is a chain of narrow strips, each hinged on the one before, so the paper can bend
-const STRIPS = 10;
 const MUTE_KEY = "tb-brochure-muted";
-
-type LeafProps = {
-  front: number;
-  back?: number; // left out on phones, where the page just swings out of sight
-  side: "right" | "left"; // which side of its hinge the page lies on
-  className: string;
-  onDone: () => void;
-};
-
-function Leaf({ front, back, side, className, onDone }: LeafProps) {
-  const face = (page: number, slice: number, flipped: boolean) =>
-    exists(page) ? (
-      <span
-        className={`leaf-face ${flipped ? "[transform:rotateY(180deg)]" : ""}`}
-        style={{ backgroundImage: `url(${brochure.page(page)})`, backgroundPositionX: `${(slice / (STRIPS - 1)) * 100}%`, backgroundSize: `${STRIPS * 100}% 100%` }}
-      />
-    ) : null;
-
-  // i counts outwards from the spine
-  const strip = (i: number): React.ReactNode => {
-    const out = side === "right" ? i : STRIPS - 1 - i;
-    return (
-      <div
-        className={`leaf-strip ${side === "right" ? "origin-left" : "origin-right"} ${i ? "leaf-bend" : className}`}
-        style={i ? { [side === "right" ? "left" : "right"]: "100%", width: "100%" } : { [side === "right" ? "left" : "right"]: 0, width: `${100 / STRIPS}%` }}
-        onAnimationEnd={i ? undefined : (e) => e.target === e.currentTarget && onDone()}
-      >
-        {face(front, out, false)}
-        {back !== undefined && face(back, STRIPS - 1 - out, true)}
-        {i < STRIPS - 1 && strip(i + 1)}
-      </div>
-    );
-  };
-  return strip(0);
-}
 
 /**
  * The brochure as a book. `page` is the page being read (0-based).
@@ -63,6 +26,8 @@ export function FlipBook() {
   const [menu, setMenu] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const startX = useRef<number | null>(null);
+  const loaded = useRef(new Map<number, { image: HTMLImageElement; ready: Promise<unknown> }>());
+  const waiting = useRef<object | null>(null); // the turn that is waiting for its pictures
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -94,19 +59,40 @@ export function FlipBook() {
   const view = double ? Math.ceil(page / 2) : page;
   const pageOfView = (v: number) => (double ? Math.max(0, v * 2 - 1) : v);
 
+  // downloads and decodes a page, so that it can be drawn without a blank flash
+  const load = useCallback((i: number) => {
+    if (!exists(i)) return;
+    let entry = loaded.current.get(i);
+    if (!entry) {
+      const image = new window.Image();
+      image.src = brochure.page(i);
+      entry = { image, ready: image.decode().catch(() => loaded.current.delete(i)) };
+      loaded.current.set(i, entry);
+    }
+    return entry.ready;
+  }, []);
+
   const go = useCallback(
-    (dir: 1 | -1) => {
-      if (turn) return;
+    async (dir: 1 | -1) => {
+      if (turn || waiting.current) return;
       const next = view + dir;
       if (next < 0 || next > last) return;
+      const me = {};
+      waiting.current = me;
+      const needed = [view, next].flatMap((v) => (double ? [v * 2 - 1, v * 2] : [v]));
+      // on a very slow connection turn anyway rather than seem stuck
+      await Promise.race([Promise.all(needed.map(load)), new Promise((done) => setTimeout(done, 1500))]);
+      if (waiting.current !== me) return; // the reader jumped elsewhere meanwhile
+      waiting.current = null;
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTurn({ dir, from: view });
       setPage(double ? Math.max(0, next * 2 - 1) : next);
       if (!muted) playPageTurn();
     },
-    [turn, view, last, double, muted],
+    [turn, view, last, double, muted, load],
   );
 
   const jump = (p: number) => {
+    waiting.current = null;
     setTurn(null);
     setPage(Math.min(pages - 1, Math.max(0, p)));
   };
@@ -124,12 +110,12 @@ export function FlipBook() {
 
   // fetch the neighbouring pages before they are turned to
   useEffect(() => {
-    for (let i = page - 3; i <= page + 4; i++) if (exists(i)) new window.Image().src = brochure.page(i);
-  }, [page]);
+    for (let i = page - 3; i <= page + 4; i++) load(i);
+  }, [page, load]);
 
   const img = (i: number) =>
     exists(i) ? (
-      <img src={brochure.page(i)} alt={`Brochure page ${i + 1} of ${pages}`} width={width} height={height} draggable={false} className="h-full w-full bg-white object-cover" />
+      <img key={i} decoding="sync" src={brochure.page(i)} alt={`Brochure page ${i + 1} of ${pages}`} width={width} height={height} draggable={false} className="h-full w-full bg-white object-cover" />
     ) : null;
 
   // pages lying flat, plus the one leaf in the air while turning
@@ -177,14 +163,13 @@ export function FlipBook() {
                 <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-black/20 to-transparent" />
               </div>
               {turn && (
-                <div key={`${turn.from}${turn.dir}`} className={`pointer-events-none absolute inset-y-0 w-1/2 [transform-style:preserve-3d] ${forward ? "left-1/2" : "left-0"}`}>
-                    <Leaf
-                      front={forward ? right(from) : left(from)}
-                      back={forward ? left(view) : right(view)}
-                      side={forward ? "right" : "left"}
-                      className={forward ? "animate-[leaf-next_.9s_ease-in-out_forwards]" : "animate-[leaf-prev_.9s_ease-in-out_forwards]"}
-                      onDone={() => setTurn(null)}
-                    />
+                <div
+                  key={`${turn.from}${turn.dir}`}
+                  className={`pointer-events-none absolute inset-y-0 w-1/2 [transform-style:preserve-3d] ${forward ? "left-1/2 origin-left animate-[leaf-next_.75s_ease-in-out_forwards]" : "left-0 origin-right animate-[leaf-prev_.75s_ease-in-out_forwards]"}`}
+                  onAnimationEnd={() => setTurn(null)}
+                >
+                  <div className="absolute inset-0 shadow-2xl [backface-visibility:hidden]">{img(forward ? right(from) : left(from))}</div>
+                  <div className="absolute inset-0 shadow-2xl [backface-visibility:hidden] [transform:rotateY(180deg)]">{img(forward ? left(view) : right(view))}</div>
                 </div>
               )}
             </>
@@ -192,13 +177,12 @@ export function FlipBook() {
             <>
               <div className="absolute inset-0 overflow-hidden rounded-lg shadow-2xl">{img(turn && !forward ? from : view)}</div>
               {turn && (
-                <div key={`${turn.from}${turn.dir}`} className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
-                  <Leaf
-                    front={forward ? from : view}
-                    side="right"
-                    className={forward ? "animate-[page-out_.7s_ease-in-out_forwards]" : "animate-[page-in_.7s_ease-in-out_forwards]"}
-                    onDone={() => setTurn(null)}
-                  />
+                <div
+                  key={`${turn.from}${turn.dir}`}
+                  className={`pointer-events-none absolute inset-0 origin-left overflow-hidden rounded-lg [backface-visibility:hidden] ${forward ? "animate-[page-out_.55s_ease-in_forwards]" : "animate-[page-in_.55s_ease-out_forwards]"}`}
+                  onAnimationEnd={() => setTurn(null)}
+                >
+                  {img(forward ? from : view)}
                 </div>
               )}
             </>

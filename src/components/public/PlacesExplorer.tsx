@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -48,15 +49,15 @@ export function PlacesExplorer({ places, initialTheme = "" }: { places: Explorer
           <Search aria-hidden className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input type="search" className="input pl-11!" placeholder="Search a place…" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <select className="input" aria-label="Province" value={province} onChange={(e) => setProvince(e.target.value)}>
+        <Select className="input" aria-label="Province" value={province} onChange={(e) => setProvince(e.target.value)}>
           <option value="">All provinces</option>
           {provinces.map((p) => <option key={p}>{p}</option>)}
-        </select>
-        <select className="input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
+        </Select>
+        <Select className="input" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="featured">Featured first</option>
           <option value="near">Nearest to Colombo</option>
           <option value="name">Name A–Z</option>
-        </select>
+        </Select>
       </div>
       <p className="mt-5 text-center text-sm text-slate-500" role="status">{found.length} destination{found.length === 1 ? "" : "s"}</p>
 

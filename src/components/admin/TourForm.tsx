@@ -1,8 +1,10 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
+import { Plus, Save, Trash2 } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { Field, Notice, Switch } from "@/components/admin/ui";
@@ -17,8 +19,7 @@ export type TourFormData = {
   id?: string;
   title: string; shortDescription: string; overview: string; categoryId: string;
   durationDays: number; durationNights: number; minTravellers: number; maxTravellers: number;
-  accommodation: string; roomSharing: string; hotelInfo: string; transport: string; mealPlan: string;
-  tourType: string; startLocation: string; endLocation: string; languages: string;
+  accommodation: string; transport: string; travelSupport: string; startEnd: string; internet: string; medical: string; other: string;
   coverUrl: string | null; coverAlt: string; childPercent: number; pricingNotes: string; popularity: number; published: boolean;
   accommodationOptions: Option[]; roomOptions: Option[]; extras: Extra[]; pricing: Tier[];
   destinationIds: string[]; days: TourDay[]; inclusions: string[]; exclusions: string[];
@@ -29,7 +30,7 @@ const emptyDay: TourDay = { title: "", destination: "", activities: "", distance
 const newId = () => Math.random().toString(36).slice(2, 10);
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
-type TextKey = "title" | "accommodation" | "roomSharing" | "transport" | "mealPlan" | "tourType" | "startLocation" | "endLocation" | "languages" | "coverAlt";
+type TextKey = "title" | "accommodation" | "transport" | "travelSupport" | "startEnd" | "internet" | "medical" | "other" | "coverAlt";
 type NumberKey = "durationDays" | "durationNights" | "minTravellers" | "maxTravellers" | "childPercent" | "popularity";
 
 export function TourForm({
@@ -83,59 +84,55 @@ export function TourForm({
     <Field label={label} hint={hint}><input type="number" min={0} className="input" value={f[k]} onChange={(e) => set(k, Number(e.target.value))} /></Field>
   );
   const remove = (onClick: () => void, label: string) => (
-    <button type="button" onClick={onClick} aria-label={label} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+    <button type="button" onClick={onClick} aria-label={label} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-red-600 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
   );
   const addButton = (onClick: () => void, label: string) => (
     <button type="button" className="btn-outline btn-sm" onClick={onClick}><Plus className="h-4 w-4" /> {label}</button>
   );
 
   return (
-    <form onSubmit={save} className="space-y-8" noValidate>
+    <form onSubmit={save} className="space-y-4" noValidate>
       {error && <Notice kind="error">{error}</Notice>}
 
-      <section className="card space-y-4 p-6">
-        <h2 className="text-lg">Basic details</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Basic details</h2>
         {text("title", "Package title *")}
         <Field label="Short description * (cards, hero and search results)">
           <textarea className="input" rows={2} maxLength={300} value={f.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} />
         </Field>
         <Field label="Overview"><textarea className="input" rows={5} value={f.overview} onChange={(e) => set("overview", e.target.value)} /></Field>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Category *">
-            <select className="input" value={f.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
+            <Select className="input" value={f.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
               <option value="">Select…</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </Select>
           </Field>
           {num("durationDays", "Days *")}
           {num("durationNights", "Nights *")}
           {num("minTravellers", "Minimum travellers *")}
           {num("maxTravellers", "Maximum travellers *")}
           {num("popularity", "Popularity rank", "Higher shows first under “Most popular”.")}
-          {text("accommodation", "Accommodation category")}
-          {text("roomSharing", "Room sharing")}
-          {text("transport", "Transport")}
-          {text("mealPlan", "Meal plan")}
-          {text("tourType", "Tour type")}
-          {text("languages", "Guide languages", "Only list languages you can really provide.")}
-          {text("startLocation", "Starts at")}
-          {text("endLocation", "Ends at")}
+          {text("accommodation", "Accommodation", "e.g. Hotels / Guesthouse (3 Star Level)")}
+          {text("transport", "Vehicle", "e.g. Semi-Luxury Private Vehicle")}
+          {text("travelSupport", "Travel support", "e.g. Private Tour Advisor / Driver")}
+          {text("startEnd", "Tour start and end", "One line, e.g. Colombo • Airport Pickup-Drop")}
+          {text("internet", "Internet connection", "e.g. Unlimited Free Pocket Wi-Fi (no SIM required)")}
+          {text("medical", "Medical", "e.g. Basic Medical Care")}
+          {text("other", "Other", "e.g. Parking and Highway Tickets")}
         </div>
-        <Field label="Confirmed hotels" hint="Leave blank until hotels are confirmed; the page then shows only the category.">
-          <textarea className="input" rows={2} value={f.hotelInfo} onChange={(e) => set("hotelInfo", e.target.value)} />
-        </Field>
         <Switch checked={f.published} onChange={(v) => set("published", v)} label="Published" />
       </section>
 
-      <section className="card space-y-5 p-6">
-        <h2 className="text-lg">Images</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Images</h2>
         <ImageUploader label="Cover image" value={f.coverUrl ? [{ url: f.coverUrl }] : []} onChange={(v) => set("coverUrl", v[0]?.url ?? null)} />
         {text("coverAlt", "Cover image description (alt text)")}
         <ImageUploader label="Gallery images" multiple max={12} value={f.images} onChange={(v) => set("images", v.map((i) => ({ url: i.url, alt: i.alt })))} />
       </section>
 
-      <section className="card space-y-3 p-6">
-        <h2 className="text-lg">Destinations, in visiting order *</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Destinations, in visiting order *</h2>
         <ol className="space-y-2">
           {f.destinationIds.map((id, i) => (
             <li key={id} className="flex items-center gap-1 rounded-xl bg-mist px-3">
@@ -146,14 +143,14 @@ export function TourForm({
             </li>
           ))}
         </ol>
-        <select className="input" aria-label="Add destination" value="" onChange={(e) => e.target.value && set("destinationIds", [...f.destinationIds, e.target.value])}>
+        <Select className="input" aria-label="Add destination" value="" onChange={(e) => e.target.value && set("destinationIds", [...f.destinationIds, e.target.value])}>
           <option value="">Add a destination…</option>
           {places.filter((p) => !f.destinationIds.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
+        </Select>
       </section>
 
-      <section className="card space-y-5 p-6">
-        <h2 className="text-lg">Pricing (USD)</h2>
+      <section className="card space-y-3 p-4">
+        <h2 className="text-base">Pricing (USD)</h2>
         <div className="space-y-2">
           <p className="label">Per-person price by group size *</p>
           {f.pricing.map((t, i) => (
@@ -185,10 +182,10 @@ export function TourForm({
             <div key={x.id} className="flex flex-wrap gap-2 sm:flex-nowrap">
               <input className="input" aria-label="Activity" value={x.label} onChange={(e) => patch("extras", i, { label: e.target.value })} />
               <input type="number" min={0} className="input !w-32" aria-label="Price" value={x.price} onChange={(e) => patch("extras", i, { price: Number(e.target.value) })} />
-              <select className="input !w-36" aria-label="Charged per" value={x.per} onChange={(e) => patch("extras", i, { per: e.target.value })}>
+              <Select className="input !w-36" aria-label="Charged per" value={x.per} onChange={(e) => patch("extras", i, { per: e.target.value })}>
                 <option value="person">per person</option>
                 <option value="group">per group</option>
-              </select>
+              </Select>
               {remove(() => drop("extras", i), "Remove activity")}
             </div>
           ))}
@@ -198,13 +195,13 @@ export function TourForm({
         <Field label="Pricing conditions"><textarea className="input" rows={3} value={f.pricingNotes} onChange={(e) => set("pricingNotes", e.target.value)} /></Field>
       </section>
 
-      <section className="card space-y-4 p-6">
+      <section className="card space-y-3 p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg">Itinerary</h2>
+          <h2 className="text-base">Itinerary</h2>
           {addButton(() => add("days", emptyDay), "Add day")}
         </div>
         {f.days.map((d, i) => (
-          <div key={i} className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <div key={i} className="space-y-2 rounded-xl border border-slate-200 p-3">
             <div className="flex items-center gap-1">
               <p className="flex-1 font-heading text-sm font-semibold text-ocean">Day {i + 1}</p>
               <button type="button" aria-label="Move day up" className="grid h-9 w-9 place-items-center" onClick={() => set("days", move(f.days, i, -1))}><ArrowUp className="h-4 w-4" /></button>
@@ -223,7 +220,7 @@ export function TourForm({
         ))}
       </section>
 
-      <section className="card grid gap-4 p-6 md:grid-cols-2">
+      <section className="card grid gap-3 p-4 md:grid-cols-2">
         <Field label="Inclusions (one per line)"><textarea className="input" rows={9} value={inclusions} onChange={(e) => setInclusions(e.target.value)} /></Field>
         <Field label="Exclusions (one per line)"><textarea className="input" rows={9} value={exclusions} onChange={(e) => setExclusions(e.target.value)} /></Field>
       </section>

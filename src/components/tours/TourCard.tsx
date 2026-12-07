@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Users } from "lucide-react";
-import { MapPin } from "@/components/ui/ContactIcons";
+import { CalendarClock, RouteMap, Group } from "./FactIcons";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { formatDuration } from "@/lib/utils";
 import type { Tier } from "@/lib/tour-pricing";
@@ -40,9 +39,9 @@ export function TourCard({ t }: { t: TourCardData; index?: number }) {
         <h3 className="line-clamp-2 text-xl leading-snug"><Link href={href} className="hover:text-ocean">{t.title}</Link></h3>
         <p className="mt-2 line-clamp-2 min-h-[2lh] text-sm text-slate-600">{t.shortDescription}</p>
         <ul className="mt-3 space-y-1.5 text-sm">
-          <li className="flex gap-2"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-ocean" aria-hidden />{formatDuration(t.days, t.nights)}</li>
-          <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sunset" aria-hidden />{t.places.join(" · ")}</li>
-          <li className="flex gap-2"><Users className="mt-0.5 h-4 w-4 shrink-0 text-ocean" aria-hidden />{t.min}–{t.max} travellers</li>
+          <li className="flex gap-2"><CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-ocean" />{formatDuration(t.days, t.nights)}</li>
+          <li className="flex gap-2"><RouteMap className="mt-0.5 h-4 w-4 shrink-0 text-sunset" />{t.places.join(" · ")}</li>
+          <li className="flex gap-2"><Group className="mt-0.5 h-4 w-4 shrink-0 text-ocean" />{t.min}–{t.max} travellers</li>
         </ul>
         <div className="mt-auto pt-4">
           <div className="flex flex-wrap gap-2">

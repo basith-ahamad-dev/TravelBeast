@@ -49,8 +49,15 @@ export type PackageInput = z.infer<typeof packageSchema>;
 export const destinationSchema = z.object({
   name: required(100, "Name"),
   country: text(100).nullish(),
+  distanceKm: z.number().int("Whole kilometres only").min(0, "0 or more").max(1000, "Maximum 1000").nullish(),
   shortDescription: required(300, "Short description"),
   description: text(10000).default(""),
+  location: text(200).default(""),
+  history: text(10000).default(""),
+  bestTime: text(300).default(""),
+  tips: text(2000).default(""),
+  attractions: z.array(z.string().trim().min(1).max(200)).max(40).default([]),
+  activities: z.array(z.string().trim().min(1).max(200)).max(40).default([]),
   published: z.boolean().default(true),
   featured: z.boolean().default(false),
   cover: imageRef.nullish(),
@@ -131,6 +138,7 @@ export const settingsSchema = z.object({
   mission: text(1500).default(""),
   vision: text(1500).default(""),
   footerText: text(500).default(""),
+  homeContent: z.record(z.string(), z.string().trim().max(600)).default({}),
 });
 
 // "" resets a photo to the built-in default

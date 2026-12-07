@@ -13,7 +13,7 @@ export const sitePhotoSlots = [
 
 export type SitePhotoKey = (typeof sitePhotoSlots)[number]["key"];
 
-export const HERO_MAX = 10;
+export const HERO_MAX = 20;
 
 // className keeps each photo's subject in view when a narrow screen crops the sides
 const defaultHeroSlides = [
@@ -23,6 +23,19 @@ const defaultHeroSlides = [
   { src: "/images/hero/slide-04-sigiriya.png", alt: "Sigiriya rock fortress above the forest at sunset", className: "object-[62%_50%] lg:object-center" },
   { src: "/images/hero/slide-05-elephant.png", alt: "An elephant on a rock overlooking forested hills at sunset", className: "object-[25%_50%] lg:object-center" },
   { src: "/images/hero/slide-06-beach.png", alt: "A sandbar beach with fishing boats and turquoise water", className: "object-[52%_50%] lg:object-center" },
+  { src: "/images/hero/slide-07-kandy-heritage.png", alt: "A white colonial building in Kandy glowing at sunset", className: "object-[50%_50%] lg:object-center" },
+  { src: "/images/hero/slide-08-white-water-rafting.png", alt: "A raft of adventurers running white water above the coast", className: "object-[30%_50%] lg:object-center" },
+  { src: "/images/hero/slide-09-hill-country-sunset.png", alt: "A traveller on a rock watching the sun set over green hills", className: "object-[42%_50%] lg:object-center" },
+  { src: "/images/hero/slide-10-waterfall-trek.png", alt: "A hiker looking at a jungle waterfall", className: "object-[65%_50%] lg:object-center" },
+  { src: "/images/hero/slide-11-beach-resort.png", alt: "A rooftop infinity pool above the sea at sunset", className: "object-[40%_50%] lg:object-center" },
+  { src: "/images/hero/slide-12-colombo-red-mosque.png", alt: "A couple walking past the Red Mosque in Colombo at sunset", className: "object-[60%_50%] lg:object-center" },
+  { src: "/images/hero/slide-13-tea-plantation.png", alt: "Tea pickers working a hillside plantation at sunset", className: "object-[70%_50%] lg:object-center" },
+];
+
+/** Tall photos for phones (below the md breakpoint); larger screens use the list above. */
+export const mobileHeroSlides = [
+  { src: "/images/hero/mobile-01-beach-resort-sunset.png", alt: "A rooftop infinity pool above the sea at sunset", className: "object-center" },
+  { src: "/images/hero/mobile-02-tea-picker.png", alt: "A tea picker working a hillside plantation at sunset", className: "object-center" },
 ];
 
 const stored_ = (stored: unknown) => (stored && typeof stored === "object" ? (stored as Record<string, unknown>) : {});

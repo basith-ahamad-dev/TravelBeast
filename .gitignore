@@ -25,3 +25,11 @@ Thumbs.db
 
 # too large for GitHub
 design-source/TravelBeast_Tourism_4Kv3.pdf
+
+# photos live in the database (import with scripts/import-photos.ts); never commit them
+/public/images/hero/
+/public/images/tours/
+/public/images/gallery/
+/public/brochure/guests/
+/public/brochure/places/
+*.bak

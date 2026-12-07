@@ -66,6 +66,8 @@ export const places: Place[] = rows.map(([slug, name, province, km, t, photos, t
   slug, name, province: `${province} Province`, km, themes: t.split(",") as Theme[], photos, text,
 }));
 
+export const provinces = ["Central", "Eastern", "North Central", "North Western", "Northern", "Sabaragamuwa", "Southern", "Uva", "Western"].map((p) => `${p} Province`);
+
 export const placeBySlug = new Map(places.map((p) => [p.slug, p]));
 
 export const placePhoto = (slug: string, n: number) => `/brochure/places/${slug}-${n}.jpg`;

@@ -15,8 +15,8 @@ export function PageBanner({ title, subtitle, image, script = "TravelBeast Touri
       {image && <SmartImage src={image} alt="" sizes="100vw" priority />}
       <div className="absolute inset-0 bg-gradient-to-b from-deep/85 via-deep/55 to-deep/70" />
       <div className="container-page relative pb-24 pt-14 text-center sm:pb-28 text-white">
-        <p className="font-script text-[36px] leading-none text-gold sm:text-[50px]">{script}</p>
-        <h1 className="mx-auto mt-1 max-w-[1150px] text-balance font-display text-[clamp(38px,5.4vw,76px)] font-extrabold uppercase leading-[0.95] tracking-tight text-white">{title}</h1>
+        <p className="script-line text-[36px] text-gold sm:text-[50px]">{script}</p>
+        <h1 className="mx-auto max-w-[1150px] text-balance font-display text-[clamp(38px,5.4vw,76px)] font-extrabold uppercase leading-[0.95] tracking-tight text-white">{title}</h1>
         {subtitle && <p className="mx-auto mt-4 max-w-2xl text-[16px] text-white/90">{subtitle}</p>}
         {children && <div className="mt-6 flex flex-col items-center gap-5">{children}</div>}
         {crumbs && (

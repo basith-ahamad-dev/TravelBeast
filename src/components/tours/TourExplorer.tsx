@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { useState } from "react";
 import { TourCard, type TourCardData } from "@/components/tours/TourCard";
 import { cn } from "@/lib/utils";
@@ -36,9 +37,9 @@ export function TourExplorer({ tours, categories }: { tours: TourCardData[]; cat
         <p className="text-sm text-slate-600" role="status">{shown.length} package{shown.length === 1 ? "" : "s"}</p>
         <label className="flex items-center gap-2 text-sm font-medium">
           Sort by
-          <select className="input !w-auto !py-2" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <Select className="input !w-auto !py-2" value={sort} onChange={(e) => setSort(e.target.value)}>
             {Object.entries(sorts).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
       </div>

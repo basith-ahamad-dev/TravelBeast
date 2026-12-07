@@ -12,6 +12,7 @@
     "db:seed:tours": "tsx prisma/seed-tours.ts",
     "db:photos": "tsx scripts/import-photos.ts",
     "db:seed:brochure": "tsx prisma/seed-brochure.ts",
+    "db:seed:gallery": "tsx prisma/seed-gallery.ts",
     "test:e2e": "tsx scripts/e2e.ts",
     "postinstall": "prisma generate",
     "db:setup": "tsx scripts/migrate.ts && tsx prisma/seed.ts"

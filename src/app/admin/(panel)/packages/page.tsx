@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ImageIcon, Pencil, Plus, Search } from "lucide-react";
+import { ImageIcon, Search } from "lucide-react";
+import { Pencil, Plus } from "@/components/admin/AdminIcons";
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { AdminPagination, ADMIN_PAGE_SIZE, pageNum } from "@/components/admin/AdminPagination";

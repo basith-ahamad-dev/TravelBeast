@@ -9,7 +9,7 @@ import path from "node:path";
 import { createClient } from "@libsql/client";
 
 const FOLDERS = [
-  "images/hero", "images/tours", "brochure/guests", "brochure/places",
+  "images/hero", "images/tours", "images/gallery", "brochure/guests", "brochure/places",
 ];
 
 // [table, address column, public id column]

@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { Trash2 } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 

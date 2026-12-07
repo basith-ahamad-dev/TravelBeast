@@ -9,7 +9,7 @@ import { ReviewCard } from "@/components/public/ReviewCard";
 import { DisplayHeading } from "@/components/ui/DisplayHeading";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { TourExplorer } from "@/components/tours/TourExplorer";
-import { TourEnquiry } from "@/components/tours/TourEnquiry";
+import { TourEnquiryModal } from "@/components/tours/TourEnquiryModal";
 import { toCard } from "@/components/tours/TourCard";
 import { GuideSections, jsonLd } from "@/components/tours/Sections";
 import { db } from "@/lib/db";
@@ -72,25 +72,25 @@ export default async function PackagesPage() {
         <section className="section bg-mist">
           <div className="container-page">
             <DisplayHeading script="Where you will go" title="Tour" accent="Destinations" />
-            <ul className="mt-10 flex flex-wrap justify-center gap-5">
+            <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
               {places.map((d) => (
-                <li key={d.id} className="card flex w-full flex-col overflow-hidden sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]">
-                  <div className="relative aspect-[16/10] bg-gradient-to-br from-ocean to-deep">
+                <li key={d.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-ocean/20 bg-white shadow-sm">
+                  <div className="relative aspect-[16/9] bg-gradient-to-br from-ocean to-deep">
                     {d.imageUrl ? (
                       <SmartImage src={d.imageUrl} alt={d.imageAlt || `${d.name}, Sri Lanka`} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" />
                     ) : (
                       <MapPin className="absolute right-4 top-4 h-10 w-10 text-white/30" aria-hidden />
                     )}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/90 to-transparent px-4 pb-3 pt-10">
-                      <h3 className="text-xl text-white">{d.name}</h3>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/90 to-transparent px-2.5 pb-1.5 pt-6">
+                      <h3 className="truncate text-sm font-bold text-white">{d.name}</h3>
                     </div>
                   </div>
-                  <ul className="flex-1 divide-y divide-slate-100 px-4 py-1 text-sm">
+                  <ul className="flex-1 divide-y divide-slate-100 px-2.5 py-0.5 text-xs">
                     {tours.filter((t) => t.stops.some((s) => s.destinationId === d.id)).map((t) => (
                       <li key={t.id}>
-                        <Link className="flex items-center justify-between gap-2 py-2.5 text-ink hover:text-ocean" href={`/sri-lanka-tour-packages/${t.slug}#place-${d.slug}`}>
-                          {t.title}
-                          <ChevronRight className="h-4 w-4 shrink-0 text-sunset" aria-hidden />
+                        <Link className="flex items-center justify-between gap-2 py-1.5 text-slate-600 hover:text-ocean" href={`/sri-lanka-tour-packages/${t.slug}#place-${d.slug}`}>
+                          <span className="min-w-0 truncate">{t.title}</span>
+                          <ChevronRight className="h-3 w-3 shrink-0 text-sunset" aria-hidden />
                         </Link>
                       </li>
                     ))}
@@ -114,7 +114,7 @@ export default async function PackagesPage() {
       <section id="custom" className="section scroll-mt-4 bg-mist">
         <div className="container-page">
           <DisplayHeading script="Made for you" title="Custom Tour" accent="Request">Cannot find the right fit? Tell us what you have in mind.</DisplayHeading>
-          <div className="mt-8"><TourEnquiry whatsapp={settings.whatsapp} email={settings.email} phone={settings.phone} /></div>
+          <div className="mt-8 flex justify-center"><TourEnquiryModal label="Request a custom tour" whatsapp={settings.whatsapp} email={settings.email} phone={settings.phone} /></div>
         </div>
       </section>
     </>

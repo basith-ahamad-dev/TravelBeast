@@ -25,7 +25,7 @@ export default async function DestinationsPage({ searchParams }: { searchParams:
                 slug: d.slug,
                 name: d.name,
                 province: d.country,
-                km: placeBySlug.get(d.slug)?.km ?? null,
+                km: d.distanceKm ?? placeBySlug.get(d.slug)?.km ?? null,
                 themes: placeBySlug.get(d.slug)?.themes ?? [],
                 text: d.shortDescription,
                 image: d.coverUrl,

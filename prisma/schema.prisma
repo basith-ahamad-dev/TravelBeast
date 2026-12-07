@@ -36,9 +36,16 @@ model Destination {
   id               String         @id @default(cuid())
   name             String
   slug             String         @unique
-  country          String?
+  country          String? // holds the province
+  distanceKm       Int? // road distance from Colombo
   shortDescription String
   description      String         @default("")
+  location         String         @default("") // district and province, shown on the page
+  history          String         @default("")
+  bestTime         String         @default("")
+  tips             String         @default("")
+  attractions      Json           @default("[]") // string[]
+  activities       Json           @default("[]") // string[]
   coverUrl         String?
   coverPublicId    String?
   published        Boolean        @default(true)
@@ -200,7 +207,7 @@ model WebsiteSettings {
   tiktokUrl    String?
   youtubeUrl   String?
   logoUrl      String?
-  heroTitle    String   @default("Discover the World, One Adventure at a Time.")
+  heroTitle    String   @default("It's Time to Explore Sri Lanka")
   heroSubtitle String   @default("TravelBeast Tourism crafts carefully planned journeys to unforgettable destinations.")
   heroImageUrl String?
   aboutText    String   @default("")
@@ -208,6 +215,7 @@ model WebsiteSettings {
   vision       String   @default("")
   footerText   String   @default("")
   sitePhotos   Json     @default("{}") // {slot: url} overrides, see src/data/site-photos.ts
+  homeContent  Json     @default("{}") // {field: text} overrides, see src/data/home-content.ts
   updatedAt    DateTime @updatedAt
 }
 
@@ -232,6 +240,9 @@ model TourDestination {
   imageAlt    String?
   attractions Json       @default("[]") // string[]
   activities  Json       @default("[]") // string[]
+  history     String     @default("") // history and heritage of the place
+  bestTime    String     @default("") // best time to visit
+  tips        String     @default("") // visitor tips
   stops       TourStop[]
 }
 
@@ -248,14 +259,12 @@ model TourPackage {
   minTravellers        Int                @default(2)
   maxTravellers        Int                @default(6)
   accommodation        String             @default("")
-  roomSharing          String             @default("")
-  hotelInfo            String             @default("") // only confirmed hotels
-  transport            String             @default("")
-  mealPlan             String             @default("")
-  tourType             String             @default("")
-  startLocation        String             @default("")
-  endLocation          String             @default("")
-  languages            String             @default("")
+  transport            String             @default("") // vehicle
+  travelSupport        String             @default("")
+  startEnd             String             @default("") // one line: where the tour starts and ends
+  internet             String             @default("")
+  medical              String             @default("")
+  other                String             @default("")
   coverUrl             String?
   coverAlt             String?
   childPercent         Int                @default(100) // child price as % of adult price

@@ -74,7 +74,7 @@ async function main() {
       heroImageUrl: "/images/hero/Hero-Image.PNG",
       aboutText:
         "TravelBeast Tourism designs carefully planned journeys for travellers who want to experience the best of Sri Lanka without the stress. From first inquiry to final farewell, our team looks after the details so you can focus on the adventure.",
-      heroTitle: "Discover Sri Lanka, One Adventure at a Time.",
+      heroTitle: "It's Time to Explore Sri Lanka",
       heroSubtitle: "TravelBeast Tourism crafts carefully planned journeys across Sri Lanka.",
       mission: "To make remarkable travel simple, affordable and personal for everyone, by crafting well-planned experiences backed by honest, professional support.",
       vision: "To be the most trusted name in Sri Lankan travel, known for memorable journeys and happy travellers who come back again.",

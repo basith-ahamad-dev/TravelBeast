@@ -1,8 +1,11 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, Pencil, Plus, Save, Star } from "lucide-react";
+import { Loader2, Star } from "lucide-react";
+import { Pencil, Plus, Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { DeleteButton, EmptyState, Field, Notice, Switch, ToggleButton } from "@/components/admin/ui";
@@ -53,6 +56,7 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
         <Field label="Customer name *" error={fields.customerName}><input className="input" value={customerName} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label="Location"><input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="City, Country" /></Field>
       </div>
+      <ImageUploader label="Customer photo (optional)" value={avatar} onChange={setAvatar} />
       <Field label="Star rating *">
         <div className="flex gap-1" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -64,28 +68,27 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
       </Field>
       <Field label="Review *" error={fields.text}><textarea className="input" rows={4} value={text} onChange={(e) => setText(e.target.value)} /></Field>
       <Field label="Source">
-        <select className="input" value={source} onChange={(e) => setSource(e.target.value)}>
+        <Select className="input" value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="SITE">Collected by us</option>
           <option value="GOOGLE">From Google</option>
-        </select>
+        </Select>
       </Field>
       {source === "GOOGLE" && (
         <Field label="Link to the original Google review *" error={fields.sourceUrl}><input className="input" type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://maps.app.goo.gl/…" /></Field>
       )}
       <Switch checked={verified} onChange={setVerified} label="Verified traveller (I have checked their confirmed booking)" />
       {packages.length > 0 && <Field label="Related package (optional)">
-        <select className="input" value={packageId} onChange={(e) => setPackageId(e.target.value)}>
+        <Select className="input" value={packageId} onChange={(e) => setPackageId(e.target.value)}>
           <option value="">None</option>
           {packages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-        </select>
+        </Select>
       </Field>}
       <Field label="Related package (optional)">
-        <select className="input" value={tourId} onChange={(e) => setTourId(e.target.value)}>
+        <Select className="input" value={tourId} onChange={(e) => setTourId(e.target.value)}>
           <option value="">None</option>
           {tours.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-        </select>
+        </Select>
       </Field>
-      <ImageUploader label="Customer photo (optional)" value={avatar} onChange={setAvatar} />
       <ImageUploader label="Travel photos (optional)" multiple max={6} value={images} onChange={setImages} />
       <Switch checked={published} onChange={setPublished} label="Published on website" />
       <div className="flex justify-end gap-2 pt-2">
@@ -116,7 +119,16 @@ export function ReviewsManager({ rows, packages, tours }: { rows: ReviewRow[]; p
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-slate-50 align-top last:border-0">
-                  <td className="p-4"><p className="font-semibold">{r.customerName}</p><p className="text-xs text-slate-500">{r.location}</p></td>
+                  <td className="p-4">
+                    <div className="flex items-center gap-3">
+                      {r.avatarUrl ? (
+                        <Image src={r.avatarUrl} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-deep font-semibold text-white">{r.customerName.charAt(0).toUpperCase()}</span>
+                      )}
+                      <div><p className="font-semibold">{r.customerName}</p><p className="text-xs text-slate-500">{r.location}</p></div>
+                    </div>
+                  </td>
                   <td className="p-4"><Stars rating={r.rating} size={14} /></td>
                   <td className="max-w-sm p-4 text-slate-600"><p className="line-clamp-2">{r.text}</p>{r.images.length > 0 && <p className="mt-1 text-xs text-slate-400">{r.images.length} photo(s)</p>}</td>
                   <td className="p-4"><ToggleButton url={`/api/reviews/${r.id}`} field="published" value={r.published} onLabel="Published" offLabel="Hidden" /></td>

@@ -17,15 +17,15 @@ const MARKS = Array.from({ length: PERIOD / STEP }, (_, i) => {
   return `translate(${x} ${waveY(x).toFixed(2)}) rotate(${angle.toFixed(2)})`;
 });
 
-export function TravelRouteDivider() {
+export function TravelRouteDivider({ marks = true }: { marks?: boolean }) {
   return (
     <svg aria-hidden width="100%" height={HEIGHT} className="pointer-events-none absolute inset-x-0 -bottom-px">
       <defs>
         <pattern id="tb-tyre-route" width={PERIOD} height={HEIGHT} patternUnits="userSpaceOnUse">
           <path d={EDGE} fill="#fff" />
-          {MARKS.map((transform) => (
+          {marks && MARKS.map((transform) => (
             // a pair of slanted blocks: one for each half of the tyre
-            <path key={transform} transform={transform} d="M-5 -11h5l5 9H0ZM0 2h5l-5 9h-5Z" className="fill-ocean/60" />
+            <path key={transform} transform={transform} d="M-5 -11h5l5 9H0ZM0 2h5l-5 9h-5Z" fill="#096898" fillOpacity="0.6" />
           ))}
         </pattern>
       </defs>

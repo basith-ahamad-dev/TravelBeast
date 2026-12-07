@@ -1,17 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, X, Expand } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, X, Expand } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type GalleryItem = { url: string; alt: string };
 
 /** Hero image + thumbnails + fullscreen lightbox. */
-export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[]; layout?: "hero" | "grid" }) {
+export function ImageGallery({ items, layout = "hero", initial = 48 }: { items: GalleryItem[]; layout?: "hero" | "grid"; initial?: number }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
-  const [shown, setShown] = useState(48); // large galleries load in batches
+  const [shown, setShown] = useState(initial); // large galleries load in batches
+  const touchX = useRef<number | null>(null);
 
   const next = useCallback(() => setActive((i) => (i + 1) % items.length), [items.length]);
   const prev = useCallback(() => setActive((i) => (i - 1 + items.length) % items.length), [items.length]);
@@ -88,9 +89,17 @@ export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[];
             </button>
           ))}
         </div>
-        {items.length > shown && (
+        {items.length > initial && (
           <div className="mt-8 text-center">
-            <button type="button" className="btn-blue" onClick={() => setShown((n) => n + 48)}>Show more photos</button>
+            {items.length > shown ? (
+              <button type="button" className="btn btn-primary" onClick={() => setShown((n) => n + (initial < 48 ? items.length : 48))}>
+                View {items.length - shown} more <ChevronDown className="h-4 w-4" aria-hidden />
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary" onClick={() => setShown(initial)}>
+                Show fewer <ChevronDown className="h-4 w-4 rotate-180" aria-hidden />
+              </button>
+            )}
           </div>
         )}
         </>
@@ -103,15 +112,28 @@ export function ImageGallery({ items, layout = "hero" }: { items: GalleryItem[];
           </button>
           {items.length > 1 && (
             <>
-              <button className="absolute left-3 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/30" aria-label="Previous" onClick={(e) => { e.stopPropagation(); prev(); }}>
-                <ChevronLeft />
+              <button className="absolute left-2 top-1/2 z-20 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/40 hover:bg-black/80 sm:left-4" aria-label="Previous" onClick={(e) => { e.stopPropagation(); prev(); }}>
+                <ChevronLeft className="h-6 w-6" />
               </button>
-              <button className="absolute right-3 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/30" aria-label="Next" onClick={(e) => { e.stopPropagation(); next(); }}>
-                <ChevronRight />
+              <button className="absolute right-2 top-1/2 z-20 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/40 hover:bg-black/80 sm:right-4" aria-label="Next" onClick={(e) => { e.stopPropagation(); next(); }}>
+                <ChevronRight className="h-6 w-6" />
               </button>
+              <span className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white">
+                {active + 1} / {items.length}
+              </span>
             </>
           )}
-          <div className="relative h-[80vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative h-[80vh] w-full max-w-5xl"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              if (touchX.current == null) return;
+              const dx = e.changedTouches[0].clientX - touchX.current;
+              touchX.current = null;
+              if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
+            }}
+          >
             <Image src={items[active].url} alt={items[active].alt} fill sizes="100vw" className="object-contain" />
           </div>
         </div>

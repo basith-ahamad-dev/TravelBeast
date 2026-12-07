@@ -1,9 +1,11 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, Pencil, Save, Star, Upload } from "lucide-react";
+import { Loader2, Star, Upload } from "lucide-react";
+import { Pencil, Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { DeleteButton, EmptyState, Field, Notice } from "@/components/admin/ui";
@@ -40,14 +42,14 @@ function UploadPanel({ destinations, packages }: { destinations: Opt[]; packages
       <ImageUploader multiple max={20} value={imgs} onChange={(v) => { setImgs(v); setDone(""); }} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Organise under destination (optional)">
-          <select className="input" value={destinationId} onChange={(e) => setDest(e.target.value)}>
+          <Select className="input" value={destinationId} onChange={(e) => setDest(e.target.value)}>
             <option value="">None</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
+          </Select>
         </Field>
         {packages.length > 0 && <Field label="Organise under package (optional)">
-          <select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}>
+          <Select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}>
             <option value="">None</option>{packages.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
+          </Select>
         </Field>}
       </div>
       {error && <Notice kind="error">{error}</Notice>}
@@ -84,8 +86,8 @@ function EditForm({ row, destinations, packages, onClose }: { row: GalleryRow; d
       <Field label="Title *"><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
       <Field label="Description"><textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Destination"><select className="input" value={destinationId} onChange={(e) => setDest(e.target.value)}><option value="">None</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
-        {packages.length > 0 && <Field label="Package"><select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}><option value="">None</option>{packages.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>}
+        <Field label="Destination"><Select className="input" value={destinationId} onChange={(e) => setDest(e.target.value)}><option value="">None</option>{destinations.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>
+        {packages.length > 0 && <Field label="Package"><Select className="input" value={packageId} onChange={(e) => setPkg(e.target.value)}><option value="">None</option>{packages.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>}
       </div>
       <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="h-4 w-4" /> Featured image</label>
       <div className="flex justify-end gap-2">

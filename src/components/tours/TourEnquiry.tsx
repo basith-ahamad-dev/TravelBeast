@@ -1,11 +1,12 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import type { Selection } from "@/lib/tour-pricing";
 import { formatDuration, whatsappLink } from "@/lib/utils";
 import { WhatsApp } from "@/components/ui/BrandIcons";
-import { ContactOptions } from "@/components/public/ContactOptions";
 
 type Choice = { id: string; label: string };
 type Tour = { id: string; title: string; days: number; nights: number; accommodationOptions: Choice[]; roomOptions: Choice[]; extras: Choice[] };
@@ -13,7 +14,7 @@ type Tour = { id: string; title: string; days: number; nights: number; accommoda
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Enquiry form for a tour. Without `tour` it is the custom tour request form. */
-export function TourEnquiry({ tour, whatsapp, email, phone }: { tour?: Tour; whatsapp?: string | null; email?: string | null; phone?: string | null }) {
+export function TourEnquiry({ tour, whatsapp, email, phone, compact }: { tour?: Tour; whatsapp?: string | null; email?: string | null; phone?: string | null; compact?: boolean }) {
   const [sel, setSel] = useState<Selection>({
     adults: 2,
     children: 0,
@@ -81,8 +82,16 @@ export function TourEnquiry({ tour, whatsapp, email, phone }: { tour?: Tour; wha
     </div>
   );
 
+  const dateField = (label: string) => (
+    <div>
+      <label className="label" htmlFor="e-travelDate">{label}</label>
+      <DatePicker id="e-travelDate" value={form.travelDate} min={today()} onChange={(v) => setForm((f) => ({ ...f, travelDate: v }))} aria-invalid={!!fields.travelDate} />
+      {err("travelDate")}
+    </div>
+  );
+
   const travellers = (
-    <div className="grid grid-cols-2 gap-4">
+    <div className={compact ? "grid grid-cols-2 gap-3" : "grid grid-cols-2 gap-4"}>
       <div>
         <label className="label" htmlFor="e-adults">Adults *</label>
         <input id="e-adults" type="number" min={1} max={50} className="input" value={sel.adults} onChange={count("adults", 1)} />
@@ -98,14 +107,14 @@ export function TourEnquiry({ tour, whatsapp, email, phone }: { tour?: Tour; wha
 
   const options = tour && (
     <>
-      {field("travelDate", "Travel date", { type: "date", min: today() })}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {dateField("Travel date")}
+      <div className="grid gap-2.5 sm:grid-cols-2">
         {([["room", "Room arrangement", tour.roomOptions], ["accommodation", "Accommodation category", tour.accommodationOptions]] as const).map(([key, label, list]) => (
           <div key={key} className="min-w-0">
             <label className="label" htmlFor={`e-${key}`}>{label}</label>
-            <select id={`e-${key}`} className="input" value={sel[key]} onChange={(e) => setSel((s) => ({ ...s, [key]: e.target.value }))}>
+            <Select id={`e-${key}`} className="input" value={sel[key]} onChange={(e) => setSel((s) => ({ ...s, [key]: e.target.value }))}>
               {list.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
+            </Select>
           </div>
         ))}
       </div>
@@ -129,8 +138,8 @@ export function TourEnquiry({ tour, whatsapp, email, phone }: { tour?: Tour; wha
   );
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <section className="card min-w-0 p-5 sm:p-6">
+    <div className={compact ? "mx-auto max-w-xl" : "mx-auto max-w-2xl"}>
+      <section className={compact ? "card min-w-0 p-4" : "card min-w-0 p-4 sm:p-5"}>
         {reference ? (
           <div className="py-6 text-center" role="status">
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" />
@@ -141,30 +150,30 @@ export function TourEnquiry({ tour, whatsapp, email, phone }: { tour?: Tour; wha
             <button type="button" className="mx-auto mt-3 block text-sm font-semibold text-ocean hover:text-deep hover:underline" onClick={() => setReference("")}>Send another enquiry</button>
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="space-y-4">
-            <h3 className="text-2xl">{tour ? "Send a booking enquiry" : "Request a custom tour"}</h3>
+          <form onSubmit={submit} noValidate className={compact ? "space-y-2.5" : "space-y-3"}>
+            <h3 className={compact ? "pr-10 text-xl" : "text-2xl"}>{tour ? "Send a booking enquiry" : "Request a custom tour"}</h3>
             {field("name", "Full name *", { autoComplete: "name", maxLength: 100 })}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2.5 sm:grid-cols-2">
               {field("email", "Email address *", { type: "email", autoComplete: "email" })}
               {field("whatsapp", "WhatsApp number *", { type: "tel", autoComplete: "tel", placeholder: "+44 7700 900000" })}
             </div>
             {travellers}
-            {options || field("travelDate", "Preferred travel date", { type: "date", min: today() })}
+            {options || dateField("Preferred travel date")}
             {tour ? (
               <div>
                 <label className="label" htmlFor="e-duration">Preferred duration</label>
-                <select id="e-duration" className="input" value={duration} onChange={set("duration")}>
+                <Select id="e-duration" className="input" value={duration} onChange={set("duration")}>
                   <option value={standardDuration}>{standardDuration} (as listed)</option>
                   <option>A shorter trip</option>
                   <option>A longer trip</option>
-                </select>
+                </Select>
               </div>
             ) : (
               field("duration", "Preferred duration", { placeholder: "e.g. 8 days", maxLength: 80 })
             )}
             <div>
               <label className="label" htmlFor="e-message">{tour ? "Additional requirements" : "Tell us about your trip *"}</label>
-              <textarea id="e-message" rows={4} maxLength={2000} className="input resize-y" value={form.message} onChange={set("message")} placeholder="Interests, dietary needs, room requests, places you would love to see…" />
+              <textarea id="e-message" rows={2} maxLength={2000} className="input resize-y" value={form.message} onChange={set("message")} placeholder="Interests, dietary needs, room requests, places you would love to see…" />
               {err("message")}
             </div>
             <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden value={form.website} onChange={set("website")} />
@@ -174,9 +183,7 @@ export function TourEnquiry({ tour, whatsapp, email, phone }: { tour?: Tour; wha
             <button type="submit" className="btn-primary w-full" disabled={state === "sending"}>
               {state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {state === "sending" ? "Sending…" : "Send Enquiry"}
             </button>
-            {(wa || email || phone) && <p className="text-center text-sm text-slate-600">Or contact us directly</p>}
-            <ContactOptions whatsapp={wa} email={email} phone={phone} />
-            <p className="text-xs text-slate-500">Sending an enquiry does not book or charge anything.</p>
+            <p className="text-center text-xs text-slate-500">Sending an enquiry does not book or charge anything.</p>
           </form>
         )}
       </section>

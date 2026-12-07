@@ -1,4 +1,6 @@
 import { db } from "@/lib/db";
+import { placeBySlug } from "@/data/places";
+import { toList } from "@/lib/utils";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { AdminPagination, ADMIN_PAGE_SIZE, pageNum } from "@/components/admin/AdminPagination";
 import { DestinationsManager } from "@/components/admin/DestinationsManager";
@@ -19,7 +21,8 @@ export default async function AdminDestinationsPage({ searchParams }: { searchPa
       <PageHeader title="Destinations" subtitle="Places your packages travel to." />
       <DestinationsManager
         rows={rows.map((d) => ({
-          id: d.id, name: d.name, country: d.country, shortDescription: d.shortDescription, description: d.description,
+          id: d.id, name: d.name, country: d.country, distanceKm: d.distanceKm ?? placeBySlug.get(d.slug)?.km ?? null, shortDescription: d.shortDescription, description: d.description,
+          location: d.location, history: d.history, bestTime: d.bestTime, tips: d.tips, attractions: toList(d.attractions), activities: toList(d.activities),
           coverUrl: d.coverUrl, coverPublicId: d.coverPublicId, published: d.published, featured: d.featured, packageCount: d._count.packages,
         }))}
       />

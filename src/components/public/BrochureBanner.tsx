@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- pages are pre-sized webp files */
 import Link from "next/link";
-import { BookOpen, Download } from "lucide-react";
+import { DownloadTray, OpenBook } from "@/components/ui/BrandIcons";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { brochure } from "@/data/brochure";
 
@@ -11,14 +11,14 @@ export function BrochureBanner() {
       <SmartImage src="/brochure/banners/sunset-swing.jpg" alt="" sizes="100vw" />
       <div className="absolute inset-0 bg-gradient-to-r from-deep/95 via-deep/65 to-transparent" />
       <div className="container-page relative flex flex-col gap-12 py-16 sm:py-24 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-md text-white">
+        <div className="mx-auto max-w-md text-center text-white md:mx-0 md:text-left">
           <h2 className="text-3xl uppercase text-white sm:text-4xl">Read our island brochure</h2>
           <p className="mt-4 text-white/90">
             {brochure.pages} pages of places, food, hotels and guest stories. Turn through it like a book, or take it with you.
           </p>
-          <div className="mt-7 flex max-w-60 flex-col gap-3">
-            <Link href="/brochure" className="btn-primary"><BookOpen className="h-4 w-4" /> Read the brochure</Link>
-            <a href={brochure.pdf} download className="btn bg-white text-deep hover:bg-mist"><Download className="h-4 w-4" /> Download PDF</a>
+          <div className="mx-auto mt-7 flex max-w-60 flex-col gap-3 md:mx-0">
+            <Link href="/brochure" className="btn-primary"><OpenBook className="h-4 w-4" /> Read the brochure</Link>
+            <a href={brochure.pdf} download className="btn bg-white text-deep hover:bg-mist"><DownloadTray className="h-4 w-4" /> Download PDF</a>
           </div>
         </div>
         <Link href="/brochure" aria-label="Open the brochure" className="book3d mx-auto block w-48 shrink-0 sm:w-60 md:mx-0 md:mr-16 lg:w-72">

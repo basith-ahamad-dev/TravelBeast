@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, Save } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { Field, Notice } from "@/components/admin/ui";
+import { homeGroups } from "@/data/home-content";
 
 export type SettingsData = {
   companyName: string; email: string; phone: string; whatsapp: string; address: string;
   facebookUrl: string; instagramUrl: string; tiktokUrl: string; youtubeUrl: string;
   heroTitle: string; heroSubtitle: string; logoUrl: string;
   aboutText: string; mission: string; vision: string; footerText: string;
+  homeContent: Record<string, string>;
 };
 
 export function SettingsForm({ initial }: { initial: SettingsData }) {
@@ -23,7 +26,10 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
   const [error, setError] = useState("");
   const [ok, setOk] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
-  const set = (k: keyof SettingsData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setS({ ...s, [k]: e.target.value });
+  const set = (k: Exclude<keyof SettingsData, "homeContent">) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setS({ ...s, [k]: e.target.value });
+
+  const setHome = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setS((cur) => ({ ...cur, homeContent: { ...cur.homeContent, [k]: e.target.value } }));
 
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
@@ -35,7 +41,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
     router.refresh();
   }
 
-  const text = (k: keyof SettingsData, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+  const text = (k: Exclude<keyof SettingsData, "homeContent">, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <Field label={label} error={fields[k]}><input className="input" value={s[k]} onChange={set(k)} {...props} /></Field>
   );
 
@@ -82,6 +88,35 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
           <Field label="Vision"><textarea className="input" rows={3} value={s.vision} onChange={set("vision")} /></Field>
         </div>
         <Field label="Footer description"><textarea className="input" rows={2} value={s.footerText} onChange={set("footerText")} /></Field>
+      </section>
+
+      <section className="card space-y-5 p-6">
+        <div>
+          <h2 className="text-lg">Homepage sections</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Change the headings, texts and buttons of each homepage section. Leave a box empty to use the standard text (shown in the box).
+            <code className="mx-1">{"{brand}"}</code> is replaced by the company name and <code className="mx-1">{"{short}"}</code> by its first word and <code className="mx-1">{"{count}"}</code> by a number.
+            The hero heading and the About text are edited above.
+          </p>
+        </div>
+        {homeGroups.map((g) => (
+          <fieldset key={g.title} className="space-y-3 rounded-xl border border-slate-200 p-4">
+            <legend className="px-2 text-sm font-semibold text-ocean">{g.title}</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {g.fields.map((f) => (
+                <div key={f.key} className={f.long ? "sm:col-span-2" : ""}>
+                <Field label={f.label}>
+                  {f.long ? (
+                    <textarea className="input" rows={2} maxLength={600} placeholder={f.def} value={s.homeContent[f.key] ?? ""} onChange={setHome(f.key)} />
+                  ) : (
+                    <input className="input" maxLength={600} placeholder={f.def} value={s.homeContent[f.key] ?? ""} onChange={setHome(f.key)} />
+                  )}
+                </Field>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        ))}
       </section>
 
       <div className="flex justify-end">

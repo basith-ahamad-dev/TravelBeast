@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Eye, Mail, Phone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Eye, Mail, Phone } from "lucide-react";
 import { api } from "@/lib/client";
 import { DeleteButton, EmptyState, Notice } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/Modal";
@@ -21,31 +21,91 @@ const styles = {
   COMPLETED: "bg-emerald-100 text-emerald-700",
 } as const;
 
+const dots = { PENDING: "bg-amber-500", CONTACTED: "bg-sky", CONFIRMED: "bg-ocean", COMPLETED: "bg-emerald-500" } as const;
+const options = [["PENDING", "Pending"], ["CONTACTED", "Contacted"], ["CONFIRMED", "Confirmed"], ["COMPLETED", "Completed"]] as const;
+
 function StatusSelect({ row }: { row: InquiryRow }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+
+  // fixed positioning keeps the list from being clipped by the scrolling table card
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    const away = (e: MouseEvent) => {
+      if (!btn.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node)) close();
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && (close(), btn.current?.focus());
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", key);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
+
+  function toggle() {
+    if (pos) return setPos(null);
+    const r = btn.current!.getBoundingClientRect();
+    const flip = window.innerHeight - r.bottom < 190;
+    setPos({ top: flip ? r.top - 4 - 176 : r.bottom + 4, left: r.left });
+  }
+
   async function change(status: string) {
+    setPos(null);
+    if (status === row.status) return;
     setBusy(true); setError("");
     const r = await api(`/api/inquiries/${row.id}`, "PATCH", { status });
     setBusy(false);
     if (!r.ok) return setError(r.data.error ?? "Failed");
     router.refresh();
   }
+
   return (
     <>
-      <select
+      <button
+        ref={btn}
+        type="button"
         aria-label="Inquiry status"
-        value={row.status}
+        aria-haspopup="listbox"
+        aria-expanded={!!pos}
         disabled={busy}
-        onChange={(e) => change(e.target.value)}
-        className={cn("rounded-full border-0 px-3 py-1 text-xs font-semibold", styles[row.status])}
+        onClick={toggle}
+        className={cn("inline-flex cursor-pointer items-center gap-1.5 rounded-full py-1.5 pl-3.5 pr-2.5 text-xs font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-ocean/40 disabled:opacity-60", styles[row.status])}
       >
-        <option value="PENDING">Pending</option>
-        <option value="CONTACTED">Contacted</option>
-        <option value="CONFIRMED">Confirmed</option>
-        <option value="COMPLETED">Completed</option>
-      </select>
+        {options.find(([v]) => v === row.status)?.[1]}
+        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", pos && "rotate-180")} />
+      </button>
+      {pos && (
+        <ul
+          ref={menu}
+          role="listbox"
+          style={{ top: pos.top, left: pos.left }}
+          className="fixed z-50 w-44 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-slate-900/5"
+        >
+          {options.map(([v, l]) => (
+            <li key={v} role="option" aria-selected={v === row.status}>
+              <button
+                type="button"
+                onClick={() => change(v)}
+                className={cn("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-mist", v === row.status && "bg-mist text-deep")}
+              >
+                <span className={cn("h-2 w-2 rounded-full", dots[v])} />
+                <span className="flex-1">{l}</span>
+                {v === row.status && <Check className="h-4 w-4 text-ocean" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </>
   );

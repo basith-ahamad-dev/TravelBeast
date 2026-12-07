@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import { ExploreNavigationCards } from "@/components/public/ExploreNavigationCards";
 import { activities } from "@/data/activities";
-import { customPhotos, heroSlides, sitePhoto } from "@/data/site-photos";
+import { customPhotos, heroSlides, mobileHeroSlides, sitePhoto } from "@/data/site-photos";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { PillButton } from "@/components/ui/PillButton";
 import { Watermark } from "@/components/ui/DisplayHeading";
@@ -15,9 +15,12 @@ import { fromGoogle } from "@/components/public/ReviewBadges";
 import { whatsappLink } from "@/lib/utils";
 import { getSettings, listDestinations, publishedReviews } from "@/lib/queries";
 import { places, placePhoto, themes, type Theme } from "@/data/places";
+import { homeText } from "@/data/home-content";
 import { foods } from "@/data/travel-guide";
 import { PhotoTiles } from "@/components/public/PhotoTiles";
 import { HeroSlider } from "@/components/public/HeroSlider";
+import { LocalTime } from "@/components/public/LocalTime";
+import { HeroWaves } from "@/components/public/HeroWaves";
 import { BrochureBanner } from "@/components/public/BrochureBanner";
 
 const fallbackAbout = [
@@ -44,7 +47,7 @@ function timeAgo(d: Date) {
 function Heading({ script, title, accent, dark, stacked, children }: { script: string; title: string; accent: string; dark?: boolean; stacked?: boolean; children?: React.ReactNode }) {
   return (
     <div className="relative mx-auto max-w-4xl text-center">
-      <p className={cn("relative z-10 -mb-2 font-script text-[36px] leading-none sm:text-[52px]", dark ? "text-gold" : "text-ocean")}>{script}</p>
+      <p className={cn("script-line text-[36px] sm:text-[52px]", dark ? "text-gold" : "text-ocean")}>{script}</p>
       <h2 className={cn("font-display text-[clamp(34px,4.8vw,64px)] font-extrabold uppercase leading-[0.95] tracking-tight", dark ? "text-white" : "text-ink")}>
         {title} <span className={cn(stacked && "block", dark ? "text-gold" : "text-sunset")}>{accent}</span>
       </h2>
@@ -77,32 +80,47 @@ export default async function HomePage() {
   const aboutRest = aboutParas.length > 1 ? aboutParas.slice(1) : [settings.mission, settings.vision].filter(Boolean).length ? [settings.mission, settings.vision].filter(Boolean) : [fallbackAbout[1]];
 
   const featuredDest = allDest.slice(0, 6);
+  const t = homeText(settings.homeContent, { brand: name, count: allDest.length });
+  const tp = homeText(settings.homeContent, { brand: name, count: places.length });
 
   return (
     <>
       {/* ============ HERO ============ */}
       <div className="relative">
-        <section className="relative isolate flex h-[calc(100svh-108px)] max-h-[760px] min-h-[500px] flex-col items-center justify-center overflow-hidden bg-deep xl:h-[calc(100svh-128px)]">
-          <HeroSlider slides={heroSlides(settings)} />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-white" />
+        <section className="relative isolate flex h-[calc(100svh-108px)] max-h-[700px] min-h-[500px] flex-col md:max-h-[760px] items-center overflow-hidden bg-deep pt-[clamp(28px,4svh,40px)] md:pt-0 pb-[calc(clamp(26px,4.5vw,56px)+88px)] xl:h-[calc(100svh-128px)]">
+          <div className="md:hidden"><HeroSlider slides={[...mobileHeroSlides, ...heroSlides(settings).filter((s) => !/slide-(11-beach-resort|13-tea-plantation)/.test(s.src))]} /></div>
+          <div className="hidden md:block"><HeroSlider slides={heroSlides(settings)} /></div>
+          <HeroWaves />
+          <LocalTime className="relative z-20 mb-[clamp(16px,3svh,28px)] mt-auto w-full shrink-0 md:mb-0 md:mt-10" />
 
           {/* left progress tick */}
           <div aria-hidden className="absolute left-[88px] top-[130px] hidden h-[250px] w-[3px] bg-gradient-to-b from-gold from-0% via-gold via-50% to-white/40 to-50% xl:block" />
 
-          <div className="container-page relative z-10 text-center text-white">
-            <p className="font-script text-[clamp(36px,min(5.3vw,8svh),70px)] leading-none text-gold">Welcome to {name}</p>
-            <h1 className="mx-auto -mt-1 max-w-[1280px] text-balance font-display text-[clamp(44px,min(6.8vw,12.2svh),108px)] font-extrabold uppercase leading-[0.95] tracking-tight text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.35)]">
-              {settings.heroTitle}
+          <div className="container-page relative z-10 mb-auto py-0 text-center text-white md:my-auto md:py-3">
+            <p className="script-line mb-[clamp(4px,1.2svh,12px)] whitespace-nowrap text-[clamp(22px,min(7.4vw,7.5svh),48px)] text-gold md:text-[clamp(34px,min(5vw,7.5svh),66px)]">{t("heroWelcome")}</p>
+            <h1 className="mx-auto max-w-[1280px] text-balance font-display text-[clamp(34px,min(10.4vw,10svh),58px)] font-extrabold md:text-[clamp(42px,min(6.2vw,11svh),100px)] uppercase leading-[0.95] tracking-tight text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.35)]">
+              {(() => {
+                const m = settings.heroTitle.match(/^(.*?)[\s,]*(sri lanka)\W*$/i);
+                return m && m[1] ? (
+                  <>
+                    {m[1]}
+                    <br />
+                    <span className="inline-block bg-[linear-gradient(90deg,#FFD43B_0%,#FF9A1F_35%,#FF5E7A_68%,#3EE0A0_100%)] bg-clip-text text-[1.22em] leading-[0.95] text-transparent [filter:drop-shadow(0_2px_10px_rgba(0,0,0,0.45))] [text-shadow:none]">{m[2]}</span>
+                  </>
+                ) : (
+                  settings.heroTitle
+                );
+              })()}
             </h1>
             <p className="sr-only">{settings.heroSubtitle}</p>
-            <div className="mt-[clamp(14px,2.5svh,24px)] flex flex-wrap justify-center gap-4">
-              <PillButton href="/contact" variant="crimson">Book Your Trip</PillButton>
+            <div className="mt-[clamp(18px,3.4svh,34px)] flex flex-wrap justify-center gap-4">
+              <PillButton href="/contact" variant="crimson">{t("heroButton")}</PillButton>
             </div>
-            <ul className="mt-4 flex items-center justify-center gap-2.5 lg:hidden">
+            <ul className="mt-[clamp(14px,2.6svh,22px)] flex items-center justify-center gap-3 md:mt-4 lg:hidden">
               {socials.map(({ href, label, Icon }) => (
                 <li key={label}>
-                  <a href={href!} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-md transition hover:bg-gold">
-                    <Icon className="h-[18px] w-[18px]" />
+                  <a href={href!} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid h-11 w-11 place-items-center md:h-9 md:w-9 rounded-full bg-white text-ink shadow-md transition hover:bg-gold">
+                    <Icon className="h-[22px] w-[22px] md:h-[18px] md:w-[18px]" />
                   </a>
                 </li>
               ))}
@@ -131,9 +149,9 @@ export default async function HomePage() {
           </div>
 
           <div>
-            <p className="font-script text-[38px] leading-none text-ocean sm:text-[50px]">Who We Are</p>
-            <h2 className="mt-1 max-w-xl font-display text-[clamp(34px,4.6vw,64px)] font-extrabold uppercase leading-[0.95] tracking-tight text-ink">
-              Explore adventure with <span className="block text-sunset">{name}</span>
+            <p className="script-line text-[38px] text-ocean sm:text-[50px]">{t("aboutScript")}</p>
+            <h2 className="max-w-xl font-display text-[clamp(34px,4.6vw,64px)] font-extrabold uppercase leading-[0.95] tracking-tight text-ink">
+              {t("aboutTitle")} <span className="block text-sunset">{name}</span>
             </h2>
             <div className="mt-7 flex gap-6">
               <span className="w-1 shrink-0 bg-gradient-to-b from-sunset from-35% to-sunset/20 to-35%" aria-hidden />
@@ -142,7 +160,7 @@ export default async function HomePage() {
             <div className="mt-7 space-y-5 text-[14px] leading-7 text-slate-500">
               {aboutRest.slice(0, 2).map((p, i) => <p key={i}>{p}</p>)}
             </div>
-            <div className="mt-8"><PillButton href="/about" variant="green">Read More About Us</PillButton></div>
+            <div className="mt-8"><PillButton href="/about" variant="green">{t("aboutButton")}</PillButton></div>
           </div>
         </div>
       </section>
@@ -165,8 +183,8 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-deep py-20 text-white">
         <Watermark text="Heaven" className="top-6 text-white/[0.07]" />
         <div className="container-page relative max-w-[1330px]">
-          <Heading script="It's Time to Explore" title="The journey to" accent="Sri Lanka" dark>
-            {places.length} places to discover across the island. Pick what moves you.
+          <Heading script={tp("themesScript")} title={tp("themesTitle")} accent={tp("themesAccent")} dark>
+            {tp("themesText")}
           </Heading>
           <ul className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
             {themes.map((t) => (
@@ -189,7 +207,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden pb-24 pt-20">
         <Watermark text="Destinations" className="top-6 text-ocean/[0.08]" />
         <div className="container-page relative">
-          <Heading script="Explore the Experience" title="Featured destinations with" accent={name} stacked />
+          <Heading script={t("featuredScript")} title={t("featuredTitle")} accent={t("featuredAccent")} stacked />
 
           {featuredDest.length === 0 ? (
             <p className="mt-12 text-center text-slate-600">Destinations will appear here soon.</p>
@@ -227,7 +245,7 @@ export default async function HomePage() {
           )}
 
           <div className="mt-12 flex flex-wrap justify-center gap-4">
-            <PillButton href="/destinations" variant="green">See All {allDest.length} Destinations</PillButton>
+            <PillButton href="/destinations" variant="green">{t("featuredButton")}</PillButton>
           </div>
         </div>
       </section>
@@ -236,8 +254,8 @@ export default async function HomePage() {
       <section id="map" className="relative scroll-mt-10 overflow-x-clip bg-white pb-20 pt-20">
         <Watermark text="Sri Lanka" className="top-6 text-ocean/[0.08]" />
         <div className="container-page relative">
-          <Heading script="Find Your Way" title="Explore" accent="Sri Lanka">
-            Hover over a pin, or tap it on your phone, to meet the island&apos;s must-see places and start planning your trip.
+          <Heading script={t("mapScript")} title={t("mapTitle")} accent={t("mapAccent")}>
+            {t("mapText")}
           </Heading>
         </div>
         {/* wider than the page container: the map has a lot of detail */}
@@ -250,8 +268,8 @@ export default async function HomePage() {
       <section id="activities" className="relative scroll-mt-10 overflow-hidden bg-ocean pb-16 pt-24 text-white">
         <Watermark text="Activities" className="top-6 text-white/[0.09]" />
         <div className="container-page relative">
-          <Heading script="Travel Your Way" title="Explore the" accent={`${name.split(" ")[0]} activities`} dark>
-            We are dedicated to providing you a quality travel experience with lots of fun and personal service. You will find a team that enjoys what they do.
+          <Heading script={t("activitiesScript")} title={t("activitiesTitle")} accent={t("activitiesAccent")} dark>
+            {t("activitiesText")}
           </Heading>
         </div>
         <div className="relative mt-14 lg:pl-[calc((100vw-1330px)/2)]">
@@ -275,9 +293,9 @@ export default async function HomePage() {
       {/* ============ FOOD ============ */}
       <section className="bg-mist py-20">
         <div className="container-page max-w-[1330px]">
-          <Heading script="Taste the Island" title="Famous foods of" accent="Sri Lanka" />
+          <Heading script={t("foodScript")} title={t("foodTitle")} accent={t("foodAccent")} />
           <PhotoTiles items={foods.slice(0, 4)} aspect="aspect-[4/3]" />
-          <div className="mt-10 flex justify-center"><PillButton href="/travel-guide" variant="green">Open Tour Advice</PillButton></div>
+          <div className="mt-10 flex justify-center"><PillButton href="/travel-guide" variant="green">{t("foodButton")}</PillButton></div>
         </div>
       </section>
 
@@ -286,8 +304,8 @@ export default async function HomePage() {
       {/* ============ GUEST REVIEWS ============ */}
       <section id="reviews" className="relative scroll-mt-10 overflow-hidden pt-20">
         <div className="container-page relative z-10 max-w-[1330px]">
-          <Heading script="Client Reviews" title="What our" accent="guests say">
-            Hear from travellers who have explored with us.
+          <Heading script={t("reviewsScript")} title={t("reviewsTitle")} accent={t("reviewsAccent")}>
+            {t("reviewsText")}
           </Heading>
 
           {reviews.length === 0 ? (

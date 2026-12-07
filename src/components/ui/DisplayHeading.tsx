@@ -43,7 +43,7 @@ export function DisplayHeading({
   const dark = tone === "dark";
   return (
     <div className={cn("relative mx-auto max-w-4xl text-center", className)}>
-      <p className={cn("relative z-10 -mb-2 font-script text-[34px] leading-none sm:text-[46px]", dark ? "text-gold" : "text-ocean")}>{script}</p>
+      <p className={cn("script-line text-[34px] sm:text-[46px]", dark ? "text-gold" : "text-ocean")}>{script}</p>
       <h2
         className={cn(
           "font-display text-[clamp(34px,5.2vw,66px)] font-extrabold uppercase leading-[0.95] tracking-tight",
