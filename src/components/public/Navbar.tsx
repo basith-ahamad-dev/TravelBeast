@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SeasonEffects } from "@/components/public/SeasonEffects";
+import type { SeasonMode } from "@/data/season";
 
 const left = [
   { href: "/", label: "Home" },
@@ -38,9 +40,10 @@ const callIcon = (className: string) => (
 
 type Props = {
   logoUrl?: string | null;
+  seasonMode?: SeasonMode;
 };
 
-export function Navbar({ logoUrl }: Props) {
+export function Navbar({ logoUrl, seasonMode = "auto" }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -88,6 +91,7 @@ export function Navbar({ logoUrl }: Props) {
   // one white surface edge to edge; the logo sits in a curve that dips into the page below
   return (
     <header className={cn("sticky top-0 z-40 bg-white text-ink transition-[box-shadow,margin] duration-300", scrolled && "mb-4 lg:mb-9")}>
+      <SeasonEffects mode={seasonMode} />
         <div className="relative mx-auto max-w-[1240px] px-4">
         <div className={cn("relative hidden items-center transition-[height] duration-300 lg:grid lg:grid-cols-[1fr_180px_1fr] xl:grid-cols-[1fr_220px_1fr]", scrolled ? "h-[60px]" : "h-[96px]")}>
           <nav className="flex items-center justify-evenly" aria-label="Main">{left.map(link)}</nav>

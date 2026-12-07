@@ -2,6 +2,7 @@ import { Preloader } from "@/components/public/Preloader";
 import { ScrollButton } from "@/components/public/ScrollButton";
 import { CursorGlow } from "@/components/public/CursorGlow";
 import { Navbar } from "@/components/public/Navbar";
+import { isSeasonMode } from "@/data/season";
 import { Footer } from "@/components/public/Footer";
 import { getSettings, listDestinations } from "@/lib/queries";
 import { whatsappLink } from "@/lib/utils";
@@ -16,7 +17,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <Preloader logoSrc={!settings.logoUrl || settings.logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : settings.logoUrl} />
-      <Navbar logoUrl={settings.logoUrl} />
+      <Navbar logoUrl={settings.logoUrl} seasonMode={isSeasonMode(settings.seasonMode) ? settings.seasonMode : "auto"} />
       <main className="public relative">{children}</main>
       <Footer s={settings} destinations={destinations} />
       <ScrollButton />

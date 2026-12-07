@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Dashboard, Inbox, StarSolid, Package, Pin, MapSolid, Photos, AddPhoto, Drive, Gear, SignOut, OpenSite } from "@/components/admin/AdminIcons";
+import { Dashboard, Inbox, StarSolid, Package, Pin, MapSolid, Photos, AddPhoto, Drive, Gear, Sparkle, SignOut, OpenSite } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,7 @@ const groups = [
   { title: "Website", items: [
     { href: "/admin/gallery", label: "Gallery", Icon: Photos },
     { href: "/admin/site-photos", label: "Site Photos", Icon: AddPhoto },
+    { href: "/admin/season", label: "Seasonal Animation", Icon: Sparkle },
     { href: "/admin/storage", label: "Storage", Icon: Drive },
     { href: "/admin/settings", label: "Settings", Icon: Gear },
   ] },

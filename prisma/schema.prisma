@@ -216,6 +216,7 @@ model WebsiteSettings {
   footerText   String   @default("")
   sitePhotos   Json     @default("{}") // {slot: url} overrides, see src/data/site-photos.ts
   homeContent  Json     @default("{}") // {field: text} overrides, see src/data/home-content.ts
+  seasonMode   String   @default("auto") // header animation: auto | off | snow | sunshine | petals | rain | leaves
   updatedAt    DateTime @updatedAt
 }
 
