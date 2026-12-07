@@ -20,8 +20,48 @@ const PALETTE: Record<SeasonEffect, string[]> = {
   leaves: ["76,154,82", "118,170,72", "214,160,32", "226,176,60"],
 };
 
+/** Pre-rendered frost: icy rim along the header bottom, feathery ice, corner frost and hanging icicles. */
+function buildFrost(w: number, hh: number, dpr: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * dpr); c.height = Math.round((hh + EXTRA) * dpr);
+  const g = c.getContext("2d")!;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const rnd = Math.random;
+  // icy rim
+  const rim = g.createLinearGradient(0, hh - 22, 0, hh);
+  rim.addColorStop(0, "rgba(190,225,250,0)"); rim.addColorStop(1, "rgba(170,215,248,0.55)");
+  g.fillStyle = rim; g.fillRect(0, hh - 22, w, 22);
+  // frosted corners
+  for (const cx of [0, w]) {
+    const cg = g.createRadialGradient(cx, hh, 0, cx, hh, Math.min(150, w * 0.3));
+    cg.addColorStop(0, "rgba(200,232,252,0.7)"); cg.addColorStop(1, "rgba(200,232,252,0)");
+    g.fillStyle = cg; g.fillRect(0, 0, w, hh + EXTRA);
+  }
+  // feathery ice growing up from the rim
+  g.lineCap = "round";
+  for (let x = 0; x < w; x += 5 + rnd() * 9) {
+    const len = 4 + rnd() * rnd() * 20, lean = (rnd() - 0.5) * 7;
+    g.strokeStyle = `rgba(${rnd() < 0.5 ? "255,255,255" : "150,200,238"},${0.5 + rnd() * 0.4})`;
+    g.lineWidth = 0.7;
+    g.beginPath(); g.moveTo(x, hh); g.lineTo(x + lean, hh - len);
+    g.moveTo(x + lean * 0.5, hh - len * 0.5); g.lineTo(x + lean * 0.5 + 4, hh - len * 0.5 - 4);
+    g.moveTo(x + lean * 0.5, hh - len * 0.5); g.lineTo(x + lean * 0.5 - 4, hh - len * 0.5 - 4);
+    g.stroke();
+  }
+  // icicles hanging just below the bar
+  for (let x = 6; x < w; x += 14 + rnd() * 34) {
+    const len = 6 + rnd() * rnd() * 30, bw = 2 + rnd() * 2.5;
+    const ig = g.createLinearGradient(0, hh, 0, hh + len);
+    ig.addColorStop(0, "rgba(205,234,252,0.9)"); ig.addColorStop(1, "rgba(235,248,255,0.35)");
+    g.fillStyle = ig; g.strokeStyle = "rgba(140,190,230,0.6)"; g.lineWidth = 0.6;
+    g.beginPath(); g.moveTo(x - bw, hh); g.lineTo(x + bw, hh); g.lineTo(x + (rnd() - 0.5), hh + len); g.closePath();
+    g.fill(); g.stroke();
+  }
+  return c;
+}
+
 function count(effect: SeasonEffect, w: number) {
-  const per: Record<SeasonEffect, number> = { snow: 34, sunshine: 30, petals: 26, rain: 46, leaves: 20 };
+  const per: Record<SeasonEffect, number> = { snow: 62, sunshine: 30, petals: 26, rain: 46, leaves: 20 };
   return Math.round(Math.min(1, Math.max(0.4, w / 1200)) * per[effect]);
 }
 
@@ -30,7 +70,7 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
   const c = PALETTE[effect][Math.floor(rnd() * PALETTE[effect].length)];
   const p: P = { x: rnd() * w, y: first ? rnd() * h : -20, r: 0, v: 0, o: 0, ph: rnd() * 6.28, sw: 0, rot: rnd() * 6.28, vr: 0, c, k: rnd() };
   switch (effect) {
-    case "snow": p.r = 1.4 + rnd() * 3; p.v = 14 + p.r * 7; p.o = 0.55 + rnd() * 0.4; p.sw = 10 + rnd() * 14; break;
+    case "snow": p.r = 1.2 + rnd() * rnd() * 6; p.v = 12 + p.r * 6; p.o = 0.45 + Math.min(p.r / 7, 0.5); p.sw = 8 + rnd() * 16; p.vr = (rnd() - 0.5) * 0.9; break;
     case "sunshine": p.r = 1.6 + rnd() * 3.4; p.v = -(6 + rnd() * 10); p.o = 0.3 + rnd() * 0.5; p.sw = 8 + rnd() * 12; if (!first) p.y = h + 10; break;
     case "petals": p.r = 4 + rnd() * 4; p.v = 20 + rnd() * 18; p.o = 0.6 + rnd() * 0.35; p.sw = 16 + rnd() * 20; p.vr = (rnd() - 0.5) * 2.4; break;
     case "rain": p.r = 9 + rnd() * 14; p.v = 330 + rnd() * 170; p.o = 0.12 + rnd() * 0.22; p.sw = 0; p.y = first ? rnd() * h : -30; break;
@@ -42,14 +82,32 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
 function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: number, t: number) {
   ctx.globalAlpha = p.o;
   if (effect === "snow") {
-    const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.65, "rgba(255,255,255,0.95)");
-    g.addColorStop(1, "rgba(200,225,245,0.25)");
-    ctx.fillStyle = g;
-    ctx.strokeStyle = "rgba(150,190,220,0.55)"; // keeps white flakes visible on the white header
-    ctx.lineWidth = 0.7;
-    ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.283); ctx.fill(); ctx.stroke();
+    if (p.r > 3.4) {
+      // six-armed ice crystal, slowly turning
+      ctx.save();
+      ctx.translate(x, p.y);
+      ctx.rotate(p.rot);
+      ctx.strokeStyle = "rgba(110,165,215,0.95)";
+      ctx.lineWidth = 0.9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(1.0472);
+        ctx.moveTo(0, 0); ctx.lineTo(p.r, 0);
+        ctx.moveTo(p.r * 0.55, 0); ctx.lineTo(p.r * 0.8, p.r * 0.28);
+        ctx.moveTo(p.r * 0.55, 0); ctx.lineTo(p.r * 0.8, -p.r * 0.28);
+      }
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // soft, slightly out-of-focus flake
+      const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r * 1.4);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.55, "rgba(235,246,255,0.9)");
+      g.addColorStop(1, "rgba(170,205,235,0.15)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, p.y, p.r * 1.4, 0, 6.283); ctx.fill();
+    }
   } else if (effect === "sunshine") {
     const tw = 0.6 + 0.4 * Math.sin(t * 1.6 + p.ph);
     ctx.globalAlpha = p.o * tw;
@@ -121,7 +179,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    let w = 0, h = 0, frost: HTMLCanvasElement | null = null, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = host.clientWidth;
@@ -129,6 +187,10 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (effect === "snow") {
+        frost = buildFrost(w, h - EXTRA, dpr);
+        glints = Array.from({ length: Math.round(Math.min(1, w / 1000) * 14) + 4 }, () => ({ x: Math.random() * w, y: (h - EXTRA) * (0.2 + Math.random() * 0.8), r: 2 + Math.random() * 3, ph: Math.random() * 6.28 }));
+      }
       const n = count(effect, w);
       parts = Array.from({ length: n }, () => spawn(effect, w, h, true));
     };
@@ -142,11 +204,23 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now; t += dt;
       ctx.clearRect(0, 0, w, h);
+      if (frost) {
+        ctx.globalAlpha = 1;
+        ctx.drawImage(frost, 0, 0, w, h);
+        for (const q of glints) { // twinkling ice glints
+          const a = Math.max(0, Math.sin(t * 1.3 + q.ph)) ** 3;
+          if (a < 0.05) continue;
+          ctx.globalAlpha = a * 0.9;
+          ctx.strokeStyle = "rgba(255,255,255,1)"; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(q.x - q.r, q.y); ctx.lineTo(q.x + q.r, q.y); ctx.moveTo(q.x, q.y - q.r); ctx.lineTo(q.x, q.y + q.r); ctx.stroke();
+          ctx.strokeStyle = "rgba(130,185,230,1)"; ctx.lineWidth = 0.5; ctx.stroke();
+        }
+      }
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
         p.y += p.v * dt;
         p.rot += p.vr * dt;
-        const x = p.x + (p.sw ? Math.sin(t * (0.5 + p.k * 0.5) + p.ph) * p.sw : 0) + (effect === "rain" ? -p.y * 0.09 : 0);
+        const x = p.x + (p.sw ? Math.sin(t * (0.5 + p.k * 0.5) + p.ph) * p.sw : 0) + (effect === "rain" ? -p.y * 0.09 : 0) + (effect === "snow" ? Math.sin(t * 0.35) * 18 * (p.r / 4) : 0);
         draw(ctx, effect, p, x, t);
         if (p.v > 0 ? p.y > h + 20 : p.y < -20) parts[i] = spawn(effect, w, h, false);
       }
