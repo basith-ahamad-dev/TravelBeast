@@ -21,26 +21,60 @@ const PALETTE: Record<SeasonEffect, string[]> = {
   leaves: ["76,154,82", "118,170,72", "214,160,32", "226,176,60"],
 };
 
-/** Pre-rendered frost: icy rim along the header bottom, feathery ice, corner frost and hanging icicles. */
-function buildFrost(w: number, hh: number, extra: number, dpr: number): HTMLCanvasElement {
+type Curve = { x0: number; w: number; top: number; h: number };
+
+/** The header's white logo curve (same path as the SVG in Navbar), sampled as [x, y] in its 200 x 40 box. */
+const CURVE_PTS: [number, number][] = (() => {
+  const pts: [number, number][] = [];
+  const bez = (p0: number[], p1: number[], p2: number[], p3: number[]) => {
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, m = 1 - t;
+      pts.push([m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0], m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1]]);
+    }
+  };
+  bez([0, 0], [36, 0], [30, 40], [100, 40]);
+  bez([100, 40], [170, 40], [164, 0], [200, 0]);
+  return pts;
+})();
+
+function curveV(u: number): number { // curve depth (0..40) at horizontal position u (0..200)
+  for (let i = 1; i < CURVE_PTS.length; i++) {
+    const [x1, y1] = CURVE_PTS[i];
+    if (x1 >= u) { const [x0, y0] = CURVE_PTS[i - 1]; return x1 === x0 ? y1 : y0 + ((u - x0) / (x1 - x0)) * (y1 - y0); }
+  }
+  return 0;
+}
+
+/** Pre-rendered frost that follows the header's bottom edge, including the dip around the logo. */
+function buildFrost(w: number, hh: number, extra: number, dpr: number, curve: Curve | null): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = Math.round(w * dpr); c.height = Math.round((hh + extra) * dpr);
   const g = c.getContext("2d")!;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const rnd = Math.random;
-  // icy rim
-  const rim = g.createLinearGradient(0, hh - 22, 0, hh);
-  rim.addColorStop(0, "rgba(190,225,250,0)"); rim.addColorStop(1, "rgba(170,215,248,0.55)");
-  g.fillStyle = rim; g.fillRect(0, hh - 22, w, 22);
+  const inCurve = (x: number) => !!curve && x > curve.x0 && x < curve.x0 + curve.w;
+  const edge = (x: number) => (curve && inCurve(x) ? curve.top + (curveV(((x - curve.x0) / curve.w) * 200) / 40) * curve.h : hh);
+  // icy rim: above the edge on the flat parts, a soft frozen glow just below the edge along the curve
+  const above = g.createLinearGradient(0, 0, 0, 22);
+  above.addColorStop(0, "rgba(190,225,250,0)"); above.addColorStop(1, "rgba(170,215,248,0.55)");
+  const below = g.createLinearGradient(0, 0, 0, 9);
+  below.addColorStop(0, "rgba(185,222,250,0.8)"); below.addColorStop(1, "rgba(185,222,250,0)");
+  for (let x = 0; x < w; x += 2) {
+    const e = edge(x);
+    g.save(); g.translate(0, inCurve(x) ? e : e - 22);
+    g.fillStyle = inCurve(x) ? below : above; g.fillRect(x, 0, 2.2, inCurve(x) ? 9 : 22);
+    g.restore();
+  }
   // frosted corners
   for (const cx of [0, w]) {
     const cg = g.createRadialGradient(cx, hh, 0, cx, hh, Math.min(150, w * 0.3));
     cg.addColorStop(0, "rgba(200,232,252,0.7)"); cg.addColorStop(1, "rgba(200,232,252,0)");
     g.fillStyle = cg; g.fillRect(0, 0, w, hh + extra);
   }
-  // feathery ice growing up from the rim
+  // feathery ice growing up from the flat rim
   g.lineCap = "round";
   for (let x = 0; x < w; x += 5 + rnd() * 9) {
+    if (curve && x > curve.x0 - 4 && x < curve.x0 + curve.w + 4) continue;
     const len = 4 + rnd() * rnd() * 20, lean = (rnd() - 0.5) * 7;
     g.strokeStyle = `rgba(${rnd() < 0.5 ? "255,255,255" : "150,200,238"},${0.5 + rnd() * 0.4})`;
     g.lineWidth = 0.7;
@@ -49,13 +83,13 @@ function buildFrost(w: number, hh: number, extra: number, dpr: number): HTMLCanv
     g.moveTo(x + lean * 0.5, hh - len * 0.5); g.lineTo(x + lean * 0.5 - 4, hh - len * 0.5 - 4);
     g.stroke();
   }
-  // icicles hanging just below the bar
+  // icicles hanging from the edge (they follow the curve too)
   for (let x = 6; x < w; x += 14 + rnd() * 34) {
-    const len = 6 + rnd() * rnd() * 30, bw = 2 + rnd() * 2.5;
-    const ig = g.createLinearGradient(0, hh, 0, hh + len);
+    const e = edge(x), len = 6 + rnd() * rnd() * 30, bw = 2 + rnd() * 2.5;
+    const ig = g.createLinearGradient(0, e, 0, e + len);
     ig.addColorStop(0, "rgba(205,234,252,0.9)"); ig.addColorStop(1, "rgba(235,248,255,0.35)");
     g.fillStyle = ig; g.strokeStyle = "rgba(140,190,230,0.6)"; g.lineWidth = 0.6;
-    g.beginPath(); g.moveTo(x - bw, hh); g.lineTo(x + bw, hh); g.lineTo(x + (rnd() - 0.5), hh + len); g.closePath();
+    g.beginPath(); g.moveTo(x - bw, e - 1); g.lineTo(x + bw, e - 1); g.lineTo(x + (rnd() - 0.5), e + len); g.closePath();
     g.fill(); g.stroke();
   }
   return c;
@@ -180,10 +214,21 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, extra = EXTRA, frost: HTMLCanvasElement | null = null, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    let w = 0, h = 0, extra = EXTRA, frost: HTMLCanvasElement | null = null, frostH = 0, hadCurve = false, dprNow = 1, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    const readCurve = (): Curve | null => {
+      const sv = host.querySelector<SVGElement>('svg[viewBox="0 0 200 40"]');
+      if (!sv) return null;
+      const r = sv.getBoundingClientRect(), hr = host.getBoundingClientRect();
+      return r.width > 1 ? { x0: r.left - hr.left, w: r.width, top: r.top - hr.top, h: r.height } : null;
+    };
+    const makeFrost = () => {
+      const hh = host.clientHeight, curve = readCurve();
+      hadCurve = !!curve; frostH = hh + extra;
+      frost = buildFrost(w, hh, extra, dprNow, curve);
+    };
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = host.clientWidth;
+      w = host.clientWidth; dprNow = dpr;
       const hero = document.querySelector<HTMLElement>(END_SELECTOR);
       extra = Math.max(EXTRA, hero ? hero.offsetHeight + hero.offsetTop + 8 : window.innerHeight - host.clientHeight);
       h = host.clientHeight + extra;
@@ -192,7 +237,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (effect === "snow") {
-        frost = buildFrost(w, h - extra, extra, dpr);
+        makeFrost();
         glints = Array.from({ length: Math.round(Math.min(1, w / 1000) * 14) + 4 }, () => ({ x: Math.random() * w, y: (h - extra) * (0.2 + Math.random() * 0.8), r: 2 + Math.random() * 3, ph: Math.random() * 6.28 }));
       }
       const n = count(effect, w);
@@ -213,20 +258,11 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       const clipH = heroEl ? Math.min(h, Math.max(0, heroEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top)) : h;
       if (clipH <= 0) { raf = requestAnimationFrame(frame); return; }
       ctx.save();
-      ctx.beginPath(); ctx.rect(0, 0, w, clipH);
-      // keep the logo and its white curve clear: nothing is drawn around them
-      const hr = host.getBoundingClientRect();
-      for (const im of host.querySelectorAll("img")) {
-        const lr = im.getBoundingClientRect();
-        if (lr.width < 1) continue;
-        const ex = Math.max(0, lr.left - hr.left - 12), ex2 = Math.min(w, lr.right - hr.left + 12);
-        ctx.rect(ex, 0, ex2 - ex, Math.min(clipH, hr.height + 34));
-        break;
-      }
-      ctx.clip("evenodd");
+      ctx.beginPath(); ctx.rect(0, 0, w, clipH); ctx.clip();
       if (frost) {
+        if (!!readCurve() !== hadCurve) makeFrost(); // the logo curve appears / disappears as the header shrinks on scroll
         ctx.globalAlpha = 1;
-        ctx.drawImage(frost, 0, 0, w, h);
+        ctx.drawImage(frost, 0, 0, w, frostH);
         for (const q of glints) { // twinkling ice glints
           const a = Math.max(0, Math.sin(t * 1.3 + q.ph)) ** 3;
           if (a < 0.05) continue;
