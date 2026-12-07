@@ -22,7 +22,7 @@ const nextConfig = {
   },
   async rewrites() {
     // photos an admin can change live in the database (scripts/import-photos.ts); used only when no file is in public/
-    const folders = ["images/hero", "images/tours", "images/gallery", "brochure/guests", "brochure/places"];
+    const folders = ["images/hero", "images/tours", "images/gallery", "images/places", "brochure/guests", "brochure/places"];
     return {
       fallback: folders.flatMap((folder) =>
         ["jpg", "jpeg", "png", "webp"].map((ext) => ({
