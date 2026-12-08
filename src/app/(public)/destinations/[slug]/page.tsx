@@ -14,6 +14,7 @@ import { TipsList } from "@/components/public/TipsList";
 import { PhotoTiles } from "@/components/public/PhotoTiles";
 import { toList, whatsappLink } from "@/lib/utils";
 import { CheckCircle, MapPin, Navigate } from "@/components/public/PlaceIcons";
+import { WhatsApp } from "@/components/ui/BrandIcons";
 
 function IconBadge({ src }: { src: string }) {
   return (
@@ -74,7 +75,7 @@ export default async function DestinationPage({ params }: Props) {
           </div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/contact" className="btn-blue">Plan a trip to {d.name}</Link>
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn bg-[#25D366] text-white hover:bg-[#1ebe5a]">Ask on WhatsApp</a>}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn bg-[#25D366] text-white hover:bg-[#1ebe5a]"><WhatsApp className="mr-2 h-5 w-5" aria-hidden />Ask on WhatsApp</a>}
           </div>
           {(d.history || attractions.length > 0 || activities.length > 0 || d.bestTime || d.tips) && (
             <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_300px]">
