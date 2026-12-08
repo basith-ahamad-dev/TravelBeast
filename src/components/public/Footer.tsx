@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "@/components/ui/ContactIcons";
 import { Facebook, Instagram, Youtube, TikTok, WhatsApp } from "@/components/ui/BrandIcons";
 import { Watermark } from "@/components/ui/DisplayHeading";
-import { NewsletterForm } from "@/components/public/NewsletterForm";
 import type { WebsiteSettings } from "@prisma/client";
 import { whatsappLink } from "@/lib/utils";
 
@@ -25,14 +24,9 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
   const col = "border-white/20 lg:border-l lg:pl-12";
   return (
     <footer className="relative overflow-hidden bg-deep text-white">
-      {/* newsletter row */}
-      <div className="relative">
-        <Watermark text="Newsletter" className="top-6 text-white/[0.07]" />
-        <div className="container-page relative max-w-[1300px]">
-          <div className="border-b border-white/25">
-            <NewsletterForm variant="bar" message="Newsletter signup: please add me to the TravelBeast mailing list for offers and travel tips." />
-          </div>
-        </div>
+      {/* brand watermark */}
+      <div className="relative h-[clamp(90px,13vw,200px)] border-b border-white/25">
+        <Watermark text="Travel Beast" className="top-6 text-gold/30" />
       </div>
 
       {/* link columns */}
@@ -42,11 +36,7 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
             <Link href="/" className="inline-block rounded-2xl bg-white p-3 shadow-lg" aria-label={s.companyName}>
               <Image src="/images/brand/logo-full.png" alt={s.companyName} width={832} height={1000} className="h-32 w-auto object-contain" />
             </Link>
-            <h3 className="mt-3 text-2xl font-normal text-white">Book your Trip</h3>
-            <div className="mt-5 max-w-sm">
-              <NewsletterForm variant="compact" message="Please contact me about booking a trip with TravelBeast." />
-            </div>
-            <ul className="mt-6 space-y-2.5 text-sm text-white/85">
+            <ul className="mt-5 space-y-2.5 text-sm text-white/85">
               {s.phone && <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> <a href={`tel:${s.phone}`} className="hover:text-gold">{s.phone}</a></li>}
               {s.email && <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> <a href={`mailto:${s.email}`} className="break-all hover:text-gold">{s.email}</a></li>}
               {s.address && <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {s.address}</li>}
@@ -96,13 +86,15 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
           )}
         </div>
       </div>
-      <div className="border-t border-black/10 bg-white py-4 text-center text-sm text-black">
-        Copyright &copy; {new Date().getFullYear()} <strong className="font-bold">{s.companyName}</strong>. All Rights Reserved
-        <span className="mx-2 hidden text-black/30 sm:inline">|</span>
-        <span className="inline-flex items-center justify-center gap-1.5 align-middle max-sm:flex">
-          Design and Developed by
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-white/15 bg-deep py-3 text-center text-sm leading-none text-white">
+        <span>
+          Copyright &copy; {new Date().getFullYear()} <strong className="font-bold">{s.companyName}</strong>. All Rights Reserved
+        </span>
+        <span className="hidden text-white/30 sm:inline">|</span>
+        <span className="flex items-center gap-2 max-sm:w-full max-sm:justify-center">
+          <span>Design and Developed by</span>
           <a href="https://echilion.com/" target="_blank" rel="noopener noreferrer" aria-label="Echilion" className="flex items-center transition hover:opacity-80">
-            <Image src="/images/brand/logo_echilion_wh.png" alt="Echilion" width={406} height={202} className="block h-8 w-auto" />
+            <Image src="/images/brand/logo_echilion_tight.png" alt="Echilion" width={395} height={191} className="relative -top-[3px] block h-7 w-auto" />
           </a>
         </span>
       </div>

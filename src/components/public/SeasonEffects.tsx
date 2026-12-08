@@ -54,49 +54,25 @@ function buildFrost(w: number, hh: number, extra: number, dpr: number, curve: Cu
   const rnd = Math.random;
   const inCurve = (x: number) => !!curve && x > curve.x0 && x < curve.x0 + curve.w;
   const edge = (x: number) => (curve && inCurve(x) ? curve.top + (curveV(((x - curve.x0) / curve.w) * 200) / 40) * curve.h : hh);
-  // icy rim: above the edge on the flat parts, a soft frozen glow just below the edge along the curve
-  const above = g.createLinearGradient(0, 0, 0, 22);
-  above.addColorStop(0, "rgba(190,225,250,0)"); above.addColorStop(1, "rgba(170,215,248,0.55)");
-  const below = g.createLinearGradient(0, 0, 0, 9);
-  below.addColorStop(0, "rgba(185,222,250,0.8)"); below.addColorStop(1, "rgba(185,222,250,0)");
-  for (let x = 0; x < w; x += 2) {
-    const e = edge(x);
-    g.save(); g.translate(0, inCurve(x) ? e : e - 22);
-    g.fillStyle = inCurve(x) ? below : above; g.fillRect(x, 0, 2.2, inCurve(x) ? 9 : 22);
-    g.restore();
-  }
-  // a visible frozen border line right along the edge (flat parts and the logo curve)
-  g.lineJoin = "round";
-  const edgePath = () => { g.beginPath(); for (let x = 0; x <= w; x += 2) { const e = edge(x); x ? g.lineTo(x, e) : g.moveTo(x, e); } };
-  edgePath(); g.strokeStyle = "rgba(120,180,230,0.55)"; g.lineWidth = 4.5; g.stroke();
-  edgePath(); g.strokeStyle = "rgba(190,225,250,0.9)"; g.lineWidth = 3; g.stroke();
-  edgePath(); g.strokeStyle = "rgba(255,255,255,0.98)"; g.lineWidth = 1.4; g.stroke();
-  // frosted corners
-  for (const cx of [0, w]) {
-    const cg = g.createRadialGradient(cx, hh, 0, cx, hh, Math.min(150, w * 0.3));
-    cg.addColorStop(0, "rgba(200,232,252,0.7)"); cg.addColorStop(1, "rgba(200,232,252,0)");
-    g.fillStyle = cg; g.fillRect(0, 0, w, hh + extra);
-  }
-  // feathery ice growing up from the flat rim
-  g.lineCap = "round";
-  for (let x = 0; x < w; x += 5 + rnd() * 9) {
-    if (curve && x > curve.x0 - 4 && x < curve.x0 + curve.w + 4) continue;
-    const len = 4 + rnd() * rnd() * 20, lean = (rnd() - 0.5) * 7;
-    g.strokeStyle = `rgba(${rnd() < 0.5 ? "255,255,255" : "150,200,238"},${0.5 + rnd() * 0.4})`;
-    g.lineWidth = 0.7;
-    g.beginPath(); g.moveTo(x, hh); g.lineTo(x + lean, hh - len);
-    g.moveTo(x + lean * 0.5, hh - len * 0.5); g.lineTo(x + lean * 0.5 + 4, hh - len * 0.5 - 4);
-    g.moveTo(x + lean * 0.5, hh - len * 0.5); g.lineTo(x + lean * 0.5 - 4, hh - len * 0.5 - 4);
-    g.stroke();
-  }
-  // icicles hanging from the edge (they follow the curve too)
-  for (let x = 6; x < w; x += 14 + rnd() * 34) {
-    const e = edge(x), len = 6 + rnd() * rnd() * 30, bw = 2 + rnd() * 2.5;
-    const ig = g.createLinearGradient(0, e, 0, e + len);
-    ig.addColorStop(0, "rgba(205,234,252,0.9)"); ig.addColorStop(1, "rgba(235,248,255,0.35)");
-    g.fillStyle = ig; g.strokeStyle = "rgba(140,190,230,0.6)"; g.lineWidth = 0.6;
-    g.beginPath(); g.moveTo(x - bw, e - 1); g.lineTo(x + bw, e - 1); g.lineTo(x + (rnd() - 0.5), e + len); g.closePath();
-    g.fill(); g.stroke();
+  // soft snow drifts hanging off the edge: layered rolling waves, pale blue-grey at the back, white in front
+  const ph = rnd() * 6;
+  const layers = [
+    { d: 5, a: 3, f: 0.021, p: ph, top: "#ffffff", mid: "#ffffff", bot: "#f4f9fc" },
+  ];
+  for (const L of layers) {
+    const gr = g.createLinearGradient(0, hh - 16, 0, hh + L.d + L.a + 4);
+    gr.addColorStop(0, L.top); gr.addColorStop(0.45, L.mid); gr.addColorStop(1, L.bot);
+    const lower = (x: number) => edge(x) + L.d + L.a * Math.sin(x * L.f + L.p) + (L.a * 0.45) * Math.sin(x * L.f * 2.3 + L.p * 1.7);
+    g.beginPath();
+    g.moveTo(0, edge(0) - 16);
+    for (let x = 0; x <= w; x += 3) g.lineTo(x, edge(x) - 16);
+    for (let x = w; x >= 0; x -= 3) g.lineTo(x, lower(x));
+    g.closePath();
+    g.fillStyle = gr; g.fill();
+    // soft shadow crest line along the wave bottom to give the drift its rounded look
+    g.beginPath();
+    for (let x = 0; x <= w; x += 3) { const y = lower(x); if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+    g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.stroke();
   }
   return c;
 }
@@ -142,7 +118,9 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
       p.r = depth === 2 ? 5.5 + rnd() * 4.5 : depth === 1 ? 2.5 + rnd() * 1.5 : 1.3 + rnd();
       p.v = depth === 2 ? 70 + rnd() * 25 : depth === 1 ? 40 + rnd() * 20 : 24 + rnd() * 14;
       p.o = depth === 2 ? 0.3 + rnd() * 0.2 : depth === 1 ? 0.7 + rnd() * 0.25 : 0.5 + rnd() * 0.35;
-      p.sw = 4 + rnd() * (depth === 2 ? 22 : 12); break; }
+      p.sw = 4 + rnd() * (depth === 2 ? 22 : 12);
+      if (rnd() < 0.16) { p.k = 3; p.r = 11 + rnd() * 7; p.v = 28 + rnd() * 22; p.o = 0.75 + rnd() * 0.2; p.sw = 10 + rnd() * 16; p.vr = (rnd() - 0.5) * 1.1; } // snowflake icon
+      break; }
     case "sunshine": p.r = 1.6 + rnd() * 3.4; p.v = -(6 + rnd() * 10); p.o = 0.3 + rnd() * 0.5; p.sw = 8 + rnd() * 12; if (!first) p.y = h + 10; break;
     case "petals": p.r = 4 + rnd() * 4; p.v = 20 + rnd() * 18; p.o = 0.6 + rnd() * 0.35; p.sw = 16 + rnd() * 20; p.vr = (rnd() - 0.5) * 2.4; break;
     case "rain": p.r = 9 + rnd() * 14; p.v = 330 + rnd() * 170; p.o = 0.12 + rnd() * 0.22; p.sw = 0; p.y = first ? rnd() * h : -30; break;
@@ -153,8 +131,27 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
 
 function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: number, t: number) {
   ctx.globalAlpha = p.o;
-  if (effect === "snow") {
-    const R = p.k === 2 ? p.r : p.r * 1.2; // soft round flake, no crystals
+  if (effect === "snow" && p.k === 3) { // flat-style snowflake icon: six arms with two pairs of branches
+    ctx.save();
+    ctx.translate(x, p.y); ctx.rotate(p.rot);
+    const L = p.r;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1, L * 0.17);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      ctx.save(); ctx.rotate((i * Math.PI) / 3);
+      ctx.moveTo(0, 0); ctx.lineTo(0, -L);
+      for (const f of [0.52, 0.8]) {
+        const by = -L * f, bl = L * 0.26;
+        ctx.moveTo(0, by); ctx.lineTo(-bl, by - bl);
+        ctx.moveTo(0, by); ctx.lineTo(bl, by - bl);
+      }
+      ctx.restore();
+    }
+    ctx.stroke();
+    ctx.restore();
+  } else if (effect === "snow") {
+    const R =p.k === 2 ? p.r : p.r * 1.2; // soft round flake, no crystals
     const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, R);
     g.addColorStop(0, p.k === 2 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,1)");
     g.addColorStop(p.k === 2 ? 0.55 : 0.42, p.k === 2 ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.86)");
@@ -203,7 +200,7 @@ function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: numb
 
 export function SeasonEffects({ mode }: { mode: SeasonMode }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [still, setStill] = useState(true); // true until we know motion is allowed
+  const [still, setStill] = useState(false); // canvas mounts with the first render so snow starts right after hydration; reduced-motion users switch it off in the effect below
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -222,7 +219,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, extra = EXTRA, sides: HTMLCanvasElement | null = null, frost: HTMLCanvasElement | null = null, frostH = 0, builtKey = "", seenKey = "", seenAt = 0, dprNow = 1, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    let w = 0, h = 0, extra = EXTRA, sides: HTMLCanvasElement | null = null, frost: HTMLCanvasElement | null = null, frostH = 0, builtKey = "", seenKey = "", seenAt = 0, dprNow = 1, parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
     const readCurve = (): Curve | null => {
       const sv = host.querySelector<SVGElement>('svg[viewBox="0 0 200 40"]');
       if (!sv) return null;
@@ -251,8 +248,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (effect === "snow") {
-        // frozen header border disabled for now: call makeFrost() here to bring it back
-        glints = Array.from({ length: Math.round(Math.min(1, w / 1000) * 14) + 4 }, () => ({ x: Math.random() * w, y: (h - extra) * (0.2 + Math.random() * 0.8), r: 2 + Math.random() * 3, ph: Math.random() * 6.28 }));
+        makeFrost();
       }
       const n = count(effect, w);
       parts = Array.from({ length: n }, () => spawn(effect, w, h, true));
@@ -281,14 +277,6 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       if (frost && builtKey === seenKey) {
         ctx.globalAlpha = 1;
         ctx.drawImage(frost, 0, 0, w, frostH);
-        for (const q of glints) { // twinkling ice glints
-          const a = Math.max(0, Math.sin(t * 1.3 + q.ph)) ** 3;
-          if (a < 0.05) continue;
-          ctx.globalAlpha = a * 0.9;
-          ctx.strokeStyle = "rgba(255,255,255,1)"; ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.moveTo(q.x - q.r, q.y); ctx.lineTo(q.x + q.r, q.y); ctx.moveTo(q.x, q.y - q.r); ctx.lineTo(q.x, q.y + q.r); ctx.stroke();
-          ctx.strokeStyle = "rgba(130,185,230,1)"; ctx.lineWidth = 0.5; ctx.stroke();
-        }
       }
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
