@@ -87,11 +87,11 @@ export default async function HomePage() {
     <>
       {/* ============ HERO ============ */}
       <div className="relative">
-        <section data-season-end className="relative isolate flex h-[calc(100svh-108px)] max-h-[700px] min-h-[500px] flex-col md:max-h-[760px] items-center overflow-hidden bg-deep pt-[clamp(28px,4svh,40px)] md:pt-0 pb-[calc(clamp(26px,4.5vw,56px)+88px)] xl:h-[calc(100svh-128px)]">
+        <section data-season-end className="relative isolate flex h-[calc(100svh-108px)] max-h-[700px] min-h-[500px] flex-col md:max-h-[760px] items-center overflow-hidden bg-deep pt-[clamp(48px,7svh,64px)] md:pt-0 pb-[calc(clamp(26px,4.5vw,56px)+88px)] xl:h-[calc(100svh-128px)]">
           <div className="md:hidden"><HeroSlider slides={[...mobileHeroSlides, ...heroSlides(settings).filter((s) => !/slide-(11-beach-resort|13-tea-plantation)/.test(s.src))]} /></div>
           <div className="hidden md:block"><HeroSlider slides={heroSlides(settings)} /></div>
           <HeroWaves />
-          <LocalTime className="relative z-20 mb-[clamp(16px,3svh,28px)] mt-auto max-md:-translate-y-[clamp(36px,8svh,72px)] w-full shrink-0 md:mb-0 md:mt-10" />
+          <LocalTime className="relative z-20 mb-[clamp(16px,3svh,28px)] mt-auto max-md:-translate-y-[clamp(8px,2svh,20px)] w-full shrink-0 md:mb-0 md:mt-10" />
 
           {/* left progress tick */}
           <div aria-hidden className="absolute left-[88px] top-[130px] hidden h-[250px] w-[3px] bg-gradient-to-b from-gold from-0% via-gold via-50% to-white/40 to-50% xl:block" />

@@ -221,3 +221,6 @@
 html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 html.custom-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]),
 html.custom-cursor textarea { cursor: text !important; }
+/* full-screen elements sit above the page, so the dot cursor is hidden there: give the real cursor back */
+html.custom-cursor :fullscreen, html.custom-cursor :fullscreen * { cursor: auto !important; }
+html.custom-cursor :fullscreen button, html.custom-cursor :fullscreen a { cursor: pointer !important; }

@@ -15,8 +15,8 @@ const other: [string, string][] = [["/travel-guide", "Tour Advice"], ["/brochure
 export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinations?: Dest[] }) {
   const wa = whatsappLink(s.whatsapp);
   const socials = [
-    { href: s.facebookUrl, label: "Facebook", Icon: Facebook, cls: "bg-[#3b75c4]" },
-    { href: s.instagramUrl, label: "Instagram", Icon: Instagram, cls: "bg-gradient-to-r from-[#f9a03f] via-[#e1306c] to-[#8a3ab9]" },
+    { href: s.facebookUrl || "https://www.facebook.com", label: "Facebook", Icon: Facebook, cls: "bg-[#3b75c4]" },
+    { href: s.instagramUrl || "https://www.instagram.com", label: "Instagram", Icon: Instagram, cls: "bg-gradient-to-r from-[#f9a03f] via-[#e1306c] to-[#8a3ab9]" },
     { href: s.youtubeUrl, label: "YouTube", Icon: Youtube, cls: "bg-[#ff0000]" },
     { href: s.tiktokUrl, label: "TikTok", Icon: TikTok, cls: "bg-black" },
     { href: wa, label: "WhatsApp", Icon: WhatsApp, cls: "bg-[#25D366]" },
