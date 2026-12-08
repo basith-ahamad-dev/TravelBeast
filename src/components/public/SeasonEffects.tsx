@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { effectForMonth, type SeasonEffect, type SeasonMode } from "@/data/season";
+import { type SeasonEffect, type SeasonMode } from "@/data/season";
 
 /**
  * Decorative seasonal particles around the header (one light canvas, no layout impact).
@@ -32,8 +32,8 @@ const CURVE_PTS: [number, number][] = (() => {
       pts.push([m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0], m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1]]);
     }
   };
-  bez([0, 0], [36, 0], [30, 40], [100, 40]);
-  bez([100, 40], [170, 40], [164, 0], [200, 0]);
+  bez([0, 0], [46, 0], [58, 40], [100, 40]);
+  bez([100, 40], [142, 40], [154, 0], [200, 0]);
   return pts;
 })();
 
@@ -65,6 +65,12 @@ function buildFrost(w: number, hh: number, extra: number, dpr: number, curve: Cu
     g.fillStyle = inCurve(x) ? below : above; g.fillRect(x, 0, 2.2, inCurve(x) ? 9 : 22);
     g.restore();
   }
+  // a visible frozen border line right along the edge (flat parts and the logo curve)
+  g.lineJoin = "round";
+  const edgePath = () => { g.beginPath(); for (let x = 0; x <= w; x += 2) { const e = edge(x); x ? g.lineTo(x, e) : g.moveTo(x, e); } };
+  edgePath(); g.strokeStyle = "rgba(120,180,230,0.55)"; g.lineWidth = 4.5; g.stroke();
+  edgePath(); g.strokeStyle = "rgba(190,225,250,0.9)"; g.lineWidth = 3; g.stroke();
+  edgePath(); g.strokeStyle = "rgba(255,255,255,0.98)"; g.lineWidth = 1.4; g.stroke();
   // frosted corners
   for (const cx of [0, w]) {
     const cg = g.createRadialGradient(cx, hh, 0, cx, hh, Math.min(150, w * 0.3));
@@ -95,8 +101,33 @@ function buildFrost(w: number, hh: number, extra: number, dpr: number, curve: Cu
   return c;
 }
 
+/** Frosted fir frame down both sides, cut from the pine-frost artwork (public/season). Height-scaled so it never stretches. */
+const sideImgs: { l?: HTMLImageElement; r?: HTMLImageElement } = {};
+function loadSides(done: () => void) {
+  (["l", "r"] as const).forEach((k) => {
+    if (sideImgs[k]) return;
+    const im = new Image();
+    im.onload = () => { sideImgs[k] = im; done(); };
+    im.src = k === "l" ? "/season/frost-left.webp" : "/season/frost-right.webp";
+  });
+}
+function buildSides(w: number, h: number, dpr: number): HTMLCanvasElement | null {
+  if (!sideImgs.l || !sideImgs.r) return null;
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const g = c.getContext("2d")!;
+  g.scale(dpr, dpr);
+  const sw = Math.min(w * 0.22, Math.max(70, h * (330 / 1400))); // strip width on screen
+  const sh = sw * (1400 / 330);                                   // keep the artwork's proportions
+  for (let y = 0; y < h; y += sh - 2) {
+    g.drawImage(sideImgs.l, 0, y, sw, sh);
+    g.drawImage(sideImgs.r, w - sw, y, sw, sh);
+  }
+  return c;
+}
+
 function count(effect: SeasonEffect, w: number) {
-  const per: Record<SeasonEffect, number> = { snow: 62, sunshine: 30, petals: 26, rain: 46, leaves: 20 };
+  const per: Record<SeasonEffect, number> = { snow: 90, sunshine: 30, petals: 26, rain: 46, leaves: 20 };
   return Math.round(Math.min(1, Math.max(0.4, w / 1200)) * per[effect]);
 }
 
@@ -105,7 +136,13 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
   const c = PALETTE[effect][Math.floor(rnd() * PALETTE[effect].length)];
   const p: P = { x: rnd() * w, y: first ? rnd() * h : -20, r: 0, v: 0, o: 0, ph: rnd() * 6.28, sw: 0, rot: rnd() * 6.28, vr: 0, c, k: rnd() };
   switch (effect) {
-    case "snow": p.r = 1.2 + rnd() * rnd() * 6; p.v = 12 + p.r * 6; p.o = 0.45 + Math.min(p.r / 7, 0.5); p.sw = 8 + rnd() * 16; p.vr = (rnd() - 0.5) * 0.9; break;
+    case "snow": { // three depth layers like a real snowfall: far specks, mid flakes, big soft blurred near flakes
+      const d = rnd(), depth = d > 0.8 ? 2 : d > 0.5 ? 1 : 0;
+      p.k = depth;
+      p.r = depth === 2 ? 5.5 + rnd() * 4.5 : depth === 1 ? 2.5 + rnd() * 1.5 : 1.3 + rnd();
+      p.v = depth === 2 ? 70 + rnd() * 25 : depth === 1 ? 40 + rnd() * 20 : 24 + rnd() * 14;
+      p.o = depth === 2 ? 0.3 + rnd() * 0.2 : depth === 1 ? 0.7 + rnd() * 0.25 : 0.5 + rnd() * 0.35;
+      p.sw = 4 + rnd() * (depth === 2 ? 22 : 12); break; }
     case "sunshine": p.r = 1.6 + rnd() * 3.4; p.v = -(6 + rnd() * 10); p.o = 0.3 + rnd() * 0.5; p.sw = 8 + rnd() * 12; if (!first) p.y = h + 10; break;
     case "petals": p.r = 4 + rnd() * 4; p.v = 20 + rnd() * 18; p.o = 0.6 + rnd() * 0.35; p.sw = 16 + rnd() * 20; p.vr = (rnd() - 0.5) * 2.4; break;
     case "rain": p.r = 9 + rnd() * 14; p.v = 330 + rnd() * 170; p.o = 0.12 + rnd() * 0.22; p.sw = 0; p.y = first ? rnd() * h : -30; break;
@@ -117,32 +154,13 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
 function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: number, t: number) {
   ctx.globalAlpha = p.o;
   if (effect === "snow") {
-    if (p.r > 3.4) {
-      // six-armed ice crystal, slowly turning
-      ctx.save();
-      ctx.translate(x, p.y);
-      ctx.rotate(p.rot);
-      ctx.strokeStyle = "rgba(110,165,215,0.95)";
-      ctx.lineWidth = 0.9;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(1.0472);
-        ctx.moveTo(0, 0); ctx.lineTo(p.r, 0);
-        ctx.moveTo(p.r * 0.55, 0); ctx.lineTo(p.r * 0.8, p.r * 0.28);
-        ctx.moveTo(p.r * 0.55, 0); ctx.lineTo(p.r * 0.8, -p.r * 0.28);
-      }
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      // soft, slightly out-of-focus flake
-      const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r * 1.4);
-      g.addColorStop(0, "rgba(255,255,255,1)");
-      g.addColorStop(0.55, "rgba(235,246,255,0.9)");
-      g.addColorStop(1, "rgba(170,205,235,0.15)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, p.y, p.r * 1.4, 0, 6.283); ctx.fill();
-    }
+    const R = p.k === 2 ? p.r : p.r * 1.2; // soft round flake, no crystals
+    const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, R);
+    g.addColorStop(0, p.k === 2 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,1)");
+    g.addColorStop(p.k === 2 ? 0.55 : 0.42, p.k === 2 ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.86)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, p.y, R, 0, 6.283); ctx.fill();
   } else if (effect === "sunshine") {
     const tw = 0.6 + 0.4 * Math.sin(t * 1.6 + p.ph);
     ctx.globalAlpha = p.o * tw;
@@ -185,17 +203,7 @@ function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: numb
 
 export function SeasonEffects({ mode }: { mode: SeasonMode }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [month, setMonth] = useState<number | null>(null);
   const [still, setStill] = useState(true); // true until we know motion is allowed
-
-  // visitor's own calendar month; re-check so the effect switches when the month changes
-  useEffect(() => {
-    const read = () => setMonth(new Date().getMonth());
-    read();
-    const id = window.setInterval(read, 60_000);
-    document.addEventListener("visibilitychange", read);
-    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", read); };
-  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -205,7 +213,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     return () => mq.removeEventListener("change", read);
   }, []);
 
-  const effect: SeasonEffect | null = mode === "off" || month === null ? null : mode === "auto" ? effectForMonth(month) : mode;
+  const effect: SeasonEffect | null = mode === "off" ? null : mode;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -214,7 +222,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, extra = EXTRA, frost: HTMLCanvasElement | null = null, frostH = 0, hadCurve = false, dprNow = 1, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    let w = 0, h = 0, extra = EXTRA, sides: HTMLCanvasElement | null = null, frost: HTMLCanvasElement | null = null, frostH = 0, builtKey = "", seenKey = "", seenAt = 0, dprNow = 1, glints: { x: number; y: number; r: number; ph: number }[] = [], parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
     const readCurve = (): Curve | null => {
       const sv = host.querySelector<SVGElement>('svg[viewBox="0 0 200 40"]');
       if (!sv) return null;
@@ -223,8 +231,14 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     };
     const makeFrost = () => {
       const hh = host.clientHeight, curve = readCurve();
-      hadCurve = !!curve; frostH = hh + extra;
+      frostH = hh + extra;
       frost = buildFrost(w, hh, extra, dprNow, curve);
+      builtKey = keyOf();
+    };
+    // the frost must match the header's height and logo curve, which animate when the page scrolls
+    const keyOf = () => {
+      const c = readCurve();
+      return host.clientHeight + "|" + (c ? [c.x0, c.w, c.top, c.h].map(Math.round).join(",") : "-");
     };
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -232,12 +246,12 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       const hero = document.querySelector<HTMLElement>(END_SELECTOR);
       extra = Math.max(EXTRA, hero ? hero.offsetHeight + hero.offsetTop + 8 : window.innerHeight - host.clientHeight);
       h = host.clientHeight + extra;
-      canvas.style.height = `calc(100% + ${extra}px)`;
+      canvas.style.height = `${h}px`;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (effect === "snow") {
-        makeFrost();
+        // frozen header border disabled for now: call makeFrost() here to bring it back
         glints = Array.from({ length: Math.round(Math.min(1, w / 1000) * 14) + 4 }, () => ({ x: Math.random() * w, y: (h - extra) * (0.2 + Math.random() * 0.8), r: 2 + Math.random() * 3, ph: Math.random() * 6.28 }));
       }
       const n = count(effect, w);
@@ -260,7 +274,11 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       ctx.save();
       ctx.beginPath(); ctx.rect(0, 0, w, clipH); ctx.clip();
       if (frost) {
-        if (!!readCurve() !== hadCurve) makeFrost(); // the logo curve appears / disappears as the header shrinks on scroll
+        const k = keyOf();
+        if (k !== seenKey) { seenKey = k; seenAt = now; }
+        if (k !== builtKey && now - seenAt > 120) makeFrost(); // rebuild once the header has stopped resizing
+      }
+      if (frost && builtKey === seenKey) {
         ctx.globalAlpha = 1;
         ctx.drawImage(frost, 0, 0, w, frostH);
         for (const q of glints) { // twinkling ice glints
@@ -276,7 +294,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
         const p = parts[i];
         p.y += p.v * dt;
         p.rot += p.vr * dt;
-        const x = p.x + (p.sw ? Math.sin(t * (0.5 + p.k * 0.5) + p.ph) * p.sw : 0) + (effect === "rain" ? -p.y * 0.09 : 0) + (effect === "snow" ? Math.sin(t * 0.35) * 18 * (p.r / 4) : 0);
+        const x = p.x + (p.sw ? Math.sin(t * (0.5 + p.k * 0.5) + p.ph) * p.sw : 0) + (effect === "rain" ? -p.y * 0.09 : 0) + (effect === "snow" ? Math.sin(t * 0.35) * 14 : 0);
         draw(ctx, effect, p, x, t);
         if (p.v > 0 ? p.y > h + 20 : p.y < -20) parts[i] = spawn(effect, w, h, false);
       }
@@ -299,5 +317,7 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
 
   if (!effect || still) return null;
   // sits behind the header content; pointer events pass straight through
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full" style={{ height: `calc(100% + ${EXTRA}px)` }} />;
+  return (
+    <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full" style={{ height: `calc(100% + ${EXTRA}px)` }} />
+  );
 }

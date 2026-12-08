@@ -8,7 +8,7 @@ export default async function AdminSeasonPage() {
   return (
     <>
       <PageHeader title="Seasonal animation" subtitle="A light decorative effect around the website header. It is a mood, not a weather forecast." />
-      <SeasonManager initial={isSeasonMode(s.seasonMode) ? s.seasonMode : "auto"} />
+      <SeasonManager initial={isSeasonMode(s.seasonMode) ? s.seasonMode : "off"} />
     </>
   );
 }

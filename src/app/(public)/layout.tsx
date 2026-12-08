@@ -17,7 +17,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <Preloader logoSrc={!settings.logoUrl || settings.logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : settings.logoUrl} />
-      <Navbar logoUrl={settings.logoUrl} seasonMode={isSeasonMode(settings.seasonMode) ? settings.seasonMode : "auto"} />
+      <Navbar logoUrl={settings.logoUrl} seasonMode={isSeasonMode(settings.seasonMode) ? settings.seasonMode : "off"} />
       <main className="public relative">{children}</main>
       <Footer s={settings} destinations={destinations} />
       <ScrollButton />

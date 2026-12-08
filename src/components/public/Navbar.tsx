@@ -43,7 +43,7 @@ type Props = {
   seasonMode?: SeasonMode;
 };
 
-export function Navbar({ logoUrl, seasonMode = "auto" }: Props) {
+export function Navbar({ logoUrl, seasonMode = "off" }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -84,7 +84,7 @@ export function Navbar({ logoUrl, seasonMode = "auto" }: Props) {
   // the white curve under the bar that holds the lower half of the logo
   const dip = (className: string) => (
     <svg aria-hidden viewBox="0 0 200 40" preserveAspectRatio="none" className={cn("pointer-events-none absolute left-1/2 top-[calc(100%-2px)] origin-top -translate-x-1/2 fill-white", scrolled && "hidden", className)}>
-      <path d="M0 0C36 0 30 40 100 40S164 0 200 0Z" />
+      <path d="M0 0C46 0 58 40 100 40S154 0 200 0Z" />
     </svg>
   );
 
@@ -96,7 +96,7 @@ export function Navbar({ logoUrl, seasonMode = "auto" }: Props) {
         <div className={cn("relative hidden items-center transition-[height] duration-300 lg:grid lg:grid-cols-[1fr_180px_1fr] xl:grid-cols-[1fr_220px_1fr]", scrolled ? "h-[60px]" : "h-[96px]")}>
           <nav className="flex items-center justify-evenly" aria-label="Main">{left.map(link)}</nav>
           <div aria-hidden />
-          {dip("h-7 w-[176px] xl:w-[190px]")}
+          {dip("h-8 w-[270px] xl:w-[320px]")}
           <nav className="flex items-center justify-evenly" aria-label="More">{right.map(link)}</nav>
         </div>
         <div className={cn("absolute left-1/2 top-0 z-10 hidden -translate-x-1/2 transition-all duration-300 lg:block", scrolled ? "h-[60px]" : "top-[6px] h-[110px]")}>
@@ -108,7 +108,7 @@ export function Navbar({ logoUrl, seasonMode = "auto" }: Props) {
           <Link href="/contact" aria-label="Contact us" className="grid h-11 w-11 place-items-center rounded-full bg-sunset text-white shadow hover-colorful">
             {callIcon("h-6 w-6")}
           </Link>
-          {dip("h-3 w-[110px] md:w-[130px]")}
+          {dip("h-4 w-[160px] md:w-[200px]")}
           <div className={cn("absolute left-1/2 top-0 z-10 -translate-x-1/2 transition-all duration-300", scrolled ? "h-14" : "h-[78px]")}>
             {logo(cn("relative h-[68px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.65]"), "h-full w-[88px]")}
           </div>
