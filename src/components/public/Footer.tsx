@@ -96,8 +96,15 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
           )}
         </div>
       </div>
-      <div className="border-t border-white/20 py-4 text-center text-sm text-white/90">
-        Copyright &copy; {new Date().getFullYear()} {s.companyName}. All Rights Reserved
+      <div className="border-t border-black/10 bg-white py-4 text-center text-sm text-black">
+        Copyright &copy; {new Date().getFullYear()} <strong className="font-bold">{s.companyName}</strong>. All Rights Reserved
+        <span className="mx-2 hidden text-black/30 sm:inline">|</span>
+        <span className="inline-flex items-center justify-center gap-1.5 align-middle max-sm:flex">
+          Design and Developed by
+          <a href="https://echilion.com/" target="_blank" rel="noopener noreferrer" aria-label="Echilion" className="flex items-center transition hover:opacity-80">
+            <Image src="/images/brand/logo_echilion_wh.png" alt="Echilion" width={406} height={202} className="block h-8 w-auto" />
+          </a>
+        </span>
       </div>
     </footer>
   );
