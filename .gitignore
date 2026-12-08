@@ -34,3 +34,6 @@ design-source/TravelBeast_Tourism_4Kv3.pdf
 /public/brochure/guests/
 /public/brochure/places/
 *.bak
+
+# design source files (large, not part of the app)
+/design-source/
