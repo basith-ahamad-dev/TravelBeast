@@ -10,14 +10,18 @@ import { ImageGallery } from "@/components/public/ImageGallery";
 import { CtaSection } from "@/components/public/CtaSection";
 import { getDestinationBySlug, getSettings, listDestinations } from "@/lib/queries";
 import { distanceLabel, placeBySlug } from "@/data/places";
+import { TipsList } from "@/components/public/TipsList";
 import { PhotoTiles } from "@/components/public/PhotoTiles";
 import { toList, whatsappLink } from "@/lib/utils";
-import { Bulb, Camera, Car, CheckCircle, Compass, HistoryBook, MapPin, Navigate, Sun, type PlaceIconType } from "@/components/public/PlaceIcons";
+import { CheckCircle, MapPin, Navigate } from "@/components/public/PlaceIcons";
 
-function IconBadge({ Icon }: { Icon: PlaceIconType }) {
+function IconBadge({ src }: { src: string }) {
   return (
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-ocean to-deep text-white shadow-sm">
-      <Icon className="h-6 w-6" aria-hidden />
+    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-ocean to-deep shadow-sm" aria-hidden>
+      <span
+        className="block h-[18px] w-[18px] bg-white"
+        style={{ WebkitMask: `url(${src}) center / contain no-repeat`, mask: `url(${src}) center / contain no-repeat` }}
+      />
     </span>
   );
 }
@@ -45,8 +49,10 @@ export default async function DestinationPage({ params }: Props) {
     .filter((o) => o.id !== d.id && o.country === d.country && o.coverUrl)
     .sort((a, b) => gap(a) - gap(b))
     .slice(0, 4);
-  const attractions = toList(d.attractions);
-  const activities = toList(d.activities);
+  const attractions = toList(d.attractions).slice(0, 6);
+  const activities = toList(d.activities).slice(0, 6);
+  const tipLines = (d.tips ?? "").split(/\r?\n/).map((l) => l.replace(/^\s*[•\-*]\s*/, "").trim()).filter(Boolean);
+  const historyParas = (d.history ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name}, Sri Lanka`)}`;
   const gallery = [
     ...(d.coverUrl && !d.galleryImages.some((g) => g.url === d.coverUrl) ? [{ url: d.coverUrl, alt: d.name }] : []),
@@ -71,22 +77,24 @@ export default async function DestinationPage({ params }: Props) {
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn bg-[#25D366] text-white hover:bg-[#1ebe5a]">Ask on WhatsApp</a>}
           </div>
           {(d.history || attractions.length > 0 || activities.length > 0 || d.bestTime || d.tips) && (
-            <div className="mt-14 grid gap-6 lg:grid-cols-3">
-              <div className="flex flex-col gap-6 lg:col-span-2">
+            <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_300px]">
+              <div className="flex flex-col gap-4">
                 {d.history && (
-                  <section className="card flex-1 p-6 sm:p-8">
-                    <h2 className="flex items-center gap-3 text-2xl"><IconBadge Icon={HistoryBook} />History and heritage</h2>
-                    <p className="mt-4 whitespace-pre-line leading-relaxed text-slate-700">{d.history}</p>
+                  <section className="card border-2! border-ocean/40! p-5">
+                    <h2 className="flex items-center gap-2.5 text-lg"><IconBadge src="/icons/history.png" />History and heritage</h2>
+                    <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-700">
+                      {historyParas.slice(0, 2).map((p, i) => <p key={i}>{p}</p>)}
+                    </div>
                   </section>
                 )}
                 {(attractions.length > 0 || activities.length > 0) && (
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    {([["Main attractions", attractions, Camera], ["Things to do", activities, Compass]] as const).map(([label, items, Icon]) =>
+                  <div className="grid flex-1 gap-4 sm:grid-cols-2">
+                    {([["Main attractions", attractions, "/icons/attractions.png"], ["Things to do", activities, "/icons/activities.png"]] as const).map(([label, items, Icon]) =>
                       items.length ? (
-                        <section key={label} className="card p-6">
-                          <h2 className="flex items-center gap-3 text-xl"><IconBadge Icon={Icon} />{label}</h2>
-                          <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
-                            {items.map((i) => <li key={i} className="flex gap-2.5"><CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-ocean" aria-hidden />{i}</li>)}
+                        <section key={label} className="card border-2! border-ocean/40! p-5">
+                          <h2 className="flex items-center gap-2.5 text-lg"><IconBadge src={Icon} />{label}</h2>
+                          <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-slate-700">
+                            {items.map((i) => <li key={i} className="flex gap-2"><CheckCircle className="mt-px h-4 w-4 shrink-0 text-ocean" aria-hidden />{i}</li>)}
                           </ul>
                         </section>
                       ) : null,
@@ -94,35 +102,35 @@ export default async function DestinationPage({ params }: Props) {
                   </div>
                 )}
               </div>
-              <aside className="card flex flex-col gap-6 p-6 sm:p-8">
-                <h2 className="text-2xl">At a glance</h2>
-                <div className="flex flex-1 flex-col justify-between gap-5">
+              <aside className="card border-2! border-ocean/40! flex flex-col gap-3 p-5">
+                <h2 className="text-lg">At a glance</h2>
+                <div className="flex flex-col divide-y divide-slate-100 [&>div]:py-3 first:[&>div]:pt-0 last:[&>div]:pb-0">
                 {(d.location || d.country) && (
                   <div className="flex gap-3">
-                    <IconBadge Icon={MapPin} />
+                    <IconBadge src="/icons/location.png" />
                     <div className="min-w-0">
-                      <h3 className="text-sm">Location</h3>
-                      <p className="mt-0.5 text-sm text-slate-600">{d.location || d.country}</p>
-                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-ocean hover:underline"><Navigate className="h-4 w-4" aria-hidden /> Open in Google Maps</a>
+                      <h3 className="text-[13px]">Location</h3>
+                      <p className="mt-0.5 text-[13px] leading-snug text-slate-600">{d.location || d.country}</p>
+                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ocean hover:underline"><Navigate className="h-4 w-4" aria-hidden /> Open in Google Maps</a>
                     </div>
                   </div>
                 )}
                 {km !== null && (
                   <div className="flex gap-3">
-                    <IconBadge Icon={Car} />
-                    <div><h3 className="text-sm">From Colombo</h3><p className="mt-0.5 text-sm text-slate-600">{distanceLabel(km)}</p></div>
+                    <IconBadge src="/icons/car.png" />
+                    <div><h3 className="text-[13px]">From Colombo</h3><p className="mt-0.5 text-[13px] leading-snug text-slate-600">{distanceLabel(km)}</p></div>
                   </div>
                 )}
                 {d.bestTime && (
                   <div className="flex gap-3">
-                    <IconBadge Icon={Sun} />
-                    <div><h3 className="text-sm">Best time to visit</h3><p className="mt-0.5 text-sm text-slate-600">{d.bestTime}</p></div>
+                    <IconBadge src="/icons/besttime.png" />
+                    <div><h3 className="text-[13px]">Best time to visit</h3><p className="mt-0.5 whitespace-pre-line text-[13px] leading-snug text-slate-600">{d.bestTime}</p></div>
                   </div>
                 )}
                 {d.tips && (
                   <div className="flex gap-3">
-                    <IconBadge Icon={Bulb} />
-                    <div><h3 className="text-sm">Visitor tips</h3><p className="mt-0.5 text-sm text-slate-600">{d.tips}</p></div>
+                    <IconBadge src="/icons/tips.png" />
+                    <div className="min-w-0"><h3 className="text-[13px]">Visitor tips</h3><TipsList items={tipLines} /></div>
                   </div>
                 )}
                 </div>
