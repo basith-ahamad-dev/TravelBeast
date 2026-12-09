@@ -47,7 +47,7 @@ export function listTours() {
   return db.tourPackage.findMany({
     where: { published: true },
     include: { ...tourInclude, _count: { select: { enquiries: true } } },
-    orderBy: [{ popularity: "desc" }, { createdAt: "asc" }],
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
   });
 }
 
@@ -86,7 +86,8 @@ function parts(input: TourInput) {
 export async function createTour(input: TourInput) {
   const { scalars, relations } = parts(input);
   const slug = await uniqueSlug("tourPackage", input.title);
-  return db.tourPackage.create({ data: { ...scalars, slug, ...relations } as unknown as Prisma.TourPackageUncheckedCreateInput });
+  const last = await db.tourPackage.aggregate({ _max: { sortOrder: true } });
+  return db.tourPackage.create({ data: { ...scalars, slug, sortOrder: (last._max.sortOrder ?? -1) + 1, ...relations } as unknown as Prisma.TourPackageUncheckedCreateInput });
 }
 
 /** The slug is kept on edit so published links and search results do not break. */

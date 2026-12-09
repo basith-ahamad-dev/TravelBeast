@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 type Sorter = (a: TourCardData, b: TourCardData) => number;
 const sorts: Record<string, [string, Sorter]> = {
+  featured: ["Recommended", () => 0],
   popular: ["Most popular", (a, b) => b.popularity - a.popularity],
   short: ["Duration: shortest first", (a, b) => a.days - b.days],
   long: ["Duration: longest first", (a, b) => b.days - a.days],
@@ -14,7 +15,7 @@ const sorts: Record<string, [string, Sorter]> = {
 
 export function TourExplorer({ tours, categories }: { tours: TourCardData[]; categories: { slug: string; name: string }[] }) {
   const [category, setCategory] = useState("");
-  const [sort, setSort] = useState("popular");
+  const [sort, setSort] = useState("featured");
   const shown = tours.filter((t) => !category || t.category.slug === category).sort(sorts[sort][1]);
 
   return (

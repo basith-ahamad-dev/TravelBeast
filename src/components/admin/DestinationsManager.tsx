@@ -9,6 +9,7 @@ import { Pencil, Plus, Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { DeleteButton, EmptyState, Field, Notice, Switch, ToggleButton } from "@/components/admin/ui";
+import { MoveButtons } from "@/components/admin/MoveButtons";
 import { Modal } from "@/components/admin/Modal";
 import { placeBySlug, provinces } from "@/data/places";
 
@@ -98,7 +99,7 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
   );
 }
 
-export function DestinationsManager({ rows }: { rows: DestRow[] }) {
+export function DestinationsManager({ rows, first = true, last = true }: { rows: DestRow[]; first?: boolean; last?: boolean }) {
   const [editing, setEditing] = useState<DestRow | "new" | null>(null);
   return (
     <>
@@ -111,11 +112,12 @@ export function DestinationsManager({ rows }: { rows: DestRow[] }) {
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-100 bg-mist text-xs uppercase tracking-wide text-slate-500">
-              <tr><th className="p-4">Destination</th><th className="p-4">Packages</th><th className="p-4">Status</th><th className="p-4">Featured</th><th className="p-4 text-right">Actions</th></tr>
+              <tr><th className="w-12 p-4">Order</th><th className="p-4">Destination</th><th className="p-4">Packages</th><th className="p-4">Status</th><th className="p-4">Featured</th><th className="p-4 text-right">Actions</th></tr>
             </thead>
             <tbody>
-              {rows.map((d) => (
+              {rows.map((d, i) => (
                 <tr key={d.id} className="border-b border-slate-50 last:border-0">
+                  <td className="p-4"><MoveButtons type="destination" id={d.id} label={d.name} first={i === 0 && first} last={i === rows.length - 1 && last} /></td>
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-mist">

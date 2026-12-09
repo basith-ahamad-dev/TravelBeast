@@ -259,6 +259,7 @@ model TourPackage {
   extras               Json               @default("[]") // {id,label,price,per}[]
   pricingNotes         String             @default("")
   popularity           Int                @default(0)
+  sortOrder            Int                @default(0)
   published            Boolean            @default(false)
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt

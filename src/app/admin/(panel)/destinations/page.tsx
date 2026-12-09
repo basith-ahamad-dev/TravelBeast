@@ -24,6 +24,8 @@ export default async function AdminDestinationsPage({ searchParams }: { searchPa
     <>
       <PageHeader title="Destinations" subtitle="Places your packages travel to." />
       <DestinationsManager
+        first={page === 1}
+        last={page * ADMIN_PAGE_SIZE >= total}
         rows={rows.map((d) => ({
           id: d.id, name: d.name, country: d.country, distanceKm: d.distanceKm ?? placeBySlug.get(d.slug)?.km ?? null, lat: d.lat, lng: d.lng, shortDescription: d.shortDescription, description: d.description,
           location: d.location, history: d.history, bestTime: d.bestTime, tips: d.tips, attractions: toList(d.attractions), activities: toList(d.activities),
