@@ -180,7 +180,7 @@ export default async function TourPage({ params }: Props) {
                 <div className="relative aspect-[16/10]"><SmartImage src={p.coverUrl} alt={`${p.name}, Sri Lanka`} /></div>
                 <div className="p-5">
                   <h3 className="text-xl">{p.name}</h3>
-                  <p className="flex items-center gap-1 text-sm text-slate-500"><MapPin className="h-4 w-4" aria-hidden />{p.location}</p>
+                  <p className="flex items-start gap-1.5 text-sm text-slate-500"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{p.location}</span></p>
                   <p className="mt-2 text-sm">{p.shortDescription}</p>
                   {p.history && (
                     <div className="mt-3 text-sm">

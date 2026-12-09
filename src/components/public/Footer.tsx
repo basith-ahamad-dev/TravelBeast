@@ -87,7 +87,7 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
         </div>
       </div>
       <div className="border-t border-white/15 bg-deep text-sm text-white">
-        <div className="container-page flex flex-col items-center gap-3 py-4 md:flex-row md:justify-between">
+        <div className="container-page flex flex-col-reverse items-center gap-3 py-4 lg:flex-row lg:justify-between">
           <span className="text-center">
             &copy; {new Date().getFullYear()} <strong className="font-bold">{s.companyName}</strong>. All rights reserved.
           </span>

@@ -18,7 +18,7 @@ export default async function AdminToursPage() {
           {tours.map((t, i) => (
             <li key={t.id} className="flex flex-wrap items-center gap-3 p-4">
               <MoveButtons type="tour" id={t.id} label={t.title} first={i === 0} last={i === tours.length - 1} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[12rem] flex-1">
                 <p className="font-semibold">{t.title}</p>
                 <p className="text-xs text-slate-500">
                   {t.category.name} · {t.durationDays} days · {t.pricing.length ? `from ${usd(lowestTier(t.pricing).pricePerPerson)}` : "no price"} · {t._count.enquiries} enquiries

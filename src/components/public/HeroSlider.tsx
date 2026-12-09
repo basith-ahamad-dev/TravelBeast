@@ -42,7 +42,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       {/* a soft shade behind the text keeps the heading readable on every photo */}
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,48,40,0.55)_0%,rgba(8,48,40,0.25)_55%,transparent_80%)]" />
 
-      <div className="absolute inset-x-0 bottom-[clamp(26px,4.5vw,56px)] z-20 flex items-center justify-center">
+      <div className="absolute inset-x-0 bottom-[clamp(26px,4.5vw,56px)] z-20 flex items-center justify-center max-sm:justify-start max-sm:pl-4">
         <div className="flex items-center rounded-full bg-black/35 px-2 backdrop-blur-sm">
           {slides.map((slide, i) => (
             <button key={slide.src} type="button" onClick={() => setIndex(i)} aria-label={`Show photo ${i + 1}`} aria-current={i === index} className="grid h-7 place-items-center px-1">
