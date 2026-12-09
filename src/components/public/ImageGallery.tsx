@@ -82,7 +82,7 @@ export function ImageGallery({ items, layout = "hero", initial = 48 }: { items: 
               aria-label={`Open ${it.alt}`}
               className={cn(
                 "group relative overflow-hidden rounded-2xl",
-                i % 7 === 0 ? "aspect-square sm:col-span-2 sm:row-span-2 sm:aspect-auto" : "aspect-square",
+                i % 7 === 0 && items.length >= 5 ? "aspect-square sm:col-span-2 sm:row-span-2 sm:aspect-auto" : "aspect-square",
               )}
             >
               <Image src={it.url} alt={it.alt} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover transition duration-500 group-hover:scale-105" />
