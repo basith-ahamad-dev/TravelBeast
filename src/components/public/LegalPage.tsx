@@ -4,7 +4,7 @@ import type { WebsiteSettings } from "@prisma/client";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
 import { Mail, Phone } from "@/components/ui/ContactIcons";
-import { customPhotos } from "@/data/site-photos";
+import { sitePhoto } from "@/data/site-photos";
 import { LegalToc } from "@/components/public/LegalToc";
 
 // string = paragraph, string[] = bullet list, { h } = sub-heading
@@ -15,12 +15,11 @@ const slug = (t: string) => t.toLowerCase().replace(/&/g, "and").replace(/[^a-z0
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 /** Terms / Privacy layout: left-aligned banner, sticky "On this page" index, numbered sections. */
-export function LegalPage({ s, title, updated, intro, contactIntro, sections }: {
-  s: WebsiteSettings; title: string; updated: string; intro: string[]; contactIntro: string; sections: LegalSection[];
+export function LegalPage({ s, banner, title, updated, intro, contactIntro, sections }: {
+  s: WebsiteSettings; banner: "bannerTerms" | "bannerPrivacy"; title: string; updated: string; intro: string[]; contactIntro: string; sections: LegalSection[];
 }) {
   const all: LegalSection[] = [...sections, { title: "Contact Us", body: [] }];
-  // the built-in banner photos are not deployed (photos live in the database), so fall back to a committed one
-  const image = customPhotos(s.sitePhotos).bannerAbout || "/brochure/banners/sunset-swing.jpg";
+  const image = sitePhoto(s, banner);
 
   return (
     <>

@@ -125,5 +125,5 @@ const sections: LegalSection[] = [
 
 export default async function TermsPage() {
   const s = await getSettings();
-  return <LegalPage s={s} title="Terms & Conditions" updated="December 9, 2026" intro={[]} contactIntro="If you have questions regarding these Terms & Conditions, please contact us:" sections={sections} />;
+  return <LegalPage s={s} banner="bannerTerms" title="Terms & Conditions" updated="December 9, 2026" intro={[]} contactIntro="If you have questions regarding these Terms & Conditions, please contact us:" sections={sections} />;
 }

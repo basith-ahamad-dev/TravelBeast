@@ -167,5 +167,5 @@ const sections: LegalSection[] = [
 
 export default async function PrivacyPolicyPage() {
   const s = await getSettings();
-  return <LegalPage s={s} title="Privacy Policy" updated="December 9, 2026" intro={[]} contactIntro="If you have questions, concerns or requests relating to this Privacy Policy, please contact us:" sections={sections} />;
+  return <LegalPage s={s} banner="bannerPrivacy" title="Privacy Policy" updated="December 9, 2026" intro={[]} contactIntro="If you have questions, concerns or requests relating to this Privacy Policy, please contact us:" sections={sections} />;
 }
