@@ -4,7 +4,7 @@ import type { WebsiteSettings } from "@prisma/client";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
 import { Mail, Phone } from "@/components/ui/ContactIcons";
-import { sitePhoto } from "@/data/site-photos";
+import { customPhotos } from "@/data/site-photos";
 import { LegalToc } from "@/components/public/LegalToc";
 
 // string = paragraph, string[] = bullet list, { h } = sub-heading
@@ -19,7 +19,8 @@ export function LegalPage({ s, title, updated, intro, contactIntro, sections }: 
   s: WebsiteSettings; title: string; updated: string; intro: string[]; contactIntro: string; sections: LegalSection[];
 }) {
   const all: LegalSection[] = [...sections, { title: "Contact Us", body: [] }];
-  const image = sitePhoto(s, "bannerAbout");
+  // the built-in banner photos are not deployed (photos live in the database), so fall back to a committed one
+  const image = customPhotos(s.sitePhotos).bannerAbout || "/brochure/banners/sunset-swing.jpg";
 
   return (
     <>
