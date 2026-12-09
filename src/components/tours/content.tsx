@@ -1,4 +1,6 @@
-export const directions = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+/** Directions to a place: by coordinates when the place has a map pin, otherwise by name. */
+export const directions = (place: { name: string; lat: number | null; lng: number | null }) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${place.lat != null && place.lng != null ? `${place.lat},${place.lng}` : encodeURIComponent(`${place.name}, Sri Lanka`)}`;
 
 export const why = [
   ["Plans built around you", "Every package is a starting point. Tell us your pace, interests and budget and we will adjust the route."],

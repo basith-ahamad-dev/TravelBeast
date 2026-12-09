@@ -22,7 +22,6 @@ const COLUMNS: [string, string, string?][] = [
   ["GalleryImage", "url", "publicId"],
   ["WebsiteSettings", "logoUrl"],
   ["WebsiteSettings", "heroImageUrl"],
-  ["TourDestination", "imageUrl"],
   ["TourPackage", "coverUrl"],
   ["TourItineraryDay", "imageUrl"],
   ["TourImage", "url"],

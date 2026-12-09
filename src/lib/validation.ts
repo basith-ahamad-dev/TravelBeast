@@ -50,6 +50,8 @@ export const destinationSchema = z.object({
   name: required(100, "Name"),
   country: text(100).nullish(),
   distanceKm: z.number().int("Whole kilometres only").min(0, "0 or more").max(1000, "Maximum 1000").nullish(),
+  lat: z.number().min(5.8, "Latitude must be inside Sri Lanka").max(10, "Latitude must be inside Sri Lanka").nullish(),
+  lng: z.number().min(79.4, "Longitude must be inside Sri Lanka").max(82, "Longitude must be inside Sri Lanka").nullish(),
   shortDescription: required(300, "Short description"),
   description: text(10000).default(""),
   location: text(200).default(""),

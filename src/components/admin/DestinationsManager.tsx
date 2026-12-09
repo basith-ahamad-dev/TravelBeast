@@ -13,7 +13,7 @@ import { Modal } from "@/components/admin/Modal";
 import { placeBySlug, provinces } from "@/data/places";
 
 export type DestRow = {
-  id: string; name: string; country: string | null; distanceKm: number | null; shortDescription: string; description: string;
+  id: string; name: string; country: string | null; distanceKm: number | null; lat: number | null; lng: number | null; shortDescription: string; description: string;
   location: string; history: string; bestTime: string; tips: string; attractions: string[]; activities: string[];
   coverUrl: string | null; coverPublicId: string | null; published: boolean; featured: boolean; packageCount: number;
 };
@@ -23,6 +23,8 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
   const [name, setName] = useState(initial?.name ?? "");
   const [country, setCountry] = useState(initial?.country ?? "");
   const [km, setKm] = useState(initial?.distanceKm?.toString() ?? "");
+  const [lat, setLat] = useState(initial?.lat?.toString() ?? "");
+  const [lng, setLng] = useState(initial?.lng?.toString() ?? "");
   const [shortDescription, setShort] = useState(initial?.shortDescription ?? "");
   const [description, setDesc] = useState(initial?.description ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
@@ -43,7 +45,7 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
     ev.preventDefault();
     setBusy(true); setError(""); setFields({});
     const r = await api(initial ? `/api/destinations/${initial.id}` : "/api/destinations", initial ? "PUT" : "POST", {
-      name, country, distanceKm: km.trim() === "" ? null : Number(km), shortDescription, description, location, history, bestTime, tips, attractions: lines(attractions), activities: lines(activities), published, featured, cover: cover[0] ?? null,
+      name, country, distanceKm: km.trim() === "" ? null : Number(km), lat: lat.trim() === "" ? null : Number(lat), lng: lng.trim() === "" ? null : Number(lng), shortDescription, description, location, history, bestTime, tips, attractions: lines(attractions), activities: lines(activities), published, featured, cover: cover[0] ?? null,
     });
     setBusy(false);
     if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
@@ -66,6 +68,11 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
         </Field>
         <Field label="Distance from Colombo (km)" error={fields.distanceKm}><input type="number" min={0} max={1000} className="input" value={km} onChange={(e) => setKm(e.target.value)} /></Field>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Latitude (map pin, e.g. 7.2906)" error={fields.lat}><input type="number" step="any" className="input" value={lat} onChange={(e) => setLat(e.target.value)} /></Field>
+        <Field label="Longitude (e.g. 80.6337)" error={fields.lng}><input type="number" step="any" className="input" value={lng} onChange={(e) => setLng(e.target.value)} /></Field>
+      </div>
+      <p className="-mt-2 text-xs text-slate-500">Needed to show this place on a package&apos;s route map. Right-click the place in Google Maps to copy its coordinates. Leave both empty to keep it off the map.</p>
       <Field label="Short description *" error={fields.shortDescription}><textarea className="input" rows={2} value={shortDescription} onChange={(e) => setShort(e.target.value)} /></Field>
       <Field label="Full description"><textarea className="input" rows={5} value={description} onChange={(e) => setDesc(e.target.value)} /></Field>
       <Field label="Location (district, province)" error={fields.location}><input className="input" value={location} onChange={(e) => setLocation(e.target.value)} /></Field>

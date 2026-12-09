@@ -37,3 +37,6 @@ design-source/TravelBeast_Tourism_4Kv3.pdf
 
 # design source files (large, not part of the app)
 /design-source/
+
+# Turso backups taken before risky migrations (contain admin login data)
+/backups/

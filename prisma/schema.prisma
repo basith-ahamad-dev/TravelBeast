@@ -48,6 +48,8 @@ model Destination {
   activities       Json           @default("[]") // string[]
   coverUrl         String?
   coverPublicId    String?
+  lat              Float? // map pin for tour routes; leave empty to keep the place off the map
+  lng              Float?
   published        Boolean        @default(true)
   featured         Boolean        @default(false)
   sortOrder        Int            @default(0)
@@ -55,6 +57,7 @@ model Destination {
   updatedAt        DateTime       @updatedAt
   packages         Package[]
   galleryImages    GalleryImage[]
+  tourStops        TourStop[]
 
   @@index([published, featured])
 }
@@ -229,24 +232,6 @@ model TourCategory {
 }
 
 // A place visited on a Sri Lanka tour (not the country-level Destination above).
-model TourDestination {
-  id          String     @id @default(cuid())
-  name        String
-  slug        String     @unique
-  intro       String
-  location    String // district / province
-  lat         Float
-  lng         Float
-  imageUrl    String?
-  imageAlt    String?
-  attractions Json       @default("[]") // string[]
-  activities  Json       @default("[]") // string[]
-  history     String     @default("") // history and heritage of the place
-  bestTime    String     @default("") // best time to visit
-  tips        String     @default("") // visitor tips
-  stops       TourStop[]
-}
-
 model TourPackage {
   id                   String             @id @default(cuid())
   title                String
@@ -291,10 +276,10 @@ model TourPackage {
 
 model TourStop {
   tourId        String
-  tour          TourPackage     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tour          TourPackage @relation(fields: [tourId], references: [id], onDelete: Cascade)
   destinationId String
-  destination   TourDestination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
-  sortOrder     Int             @default(0)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+  sortOrder     Int         @default(0)
 
   @@id([tourId, destinationId])
 }

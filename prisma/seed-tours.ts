@@ -190,10 +190,10 @@ async function main() {
   const placePhoto: Record<string, string | null> = {};
   for (const [name, location, lat, lng, imageUrl, intro, attractions, activities] of places) {
     const slug = name.toLowerCase().replace(/\s+/g, "-");
-    const rec = await db.tourDestination.upsert({
+    const rec = await db.destination.upsert({
       where: { slug },
       update: {},
-      create: { slug, name, location, lat, lng, imageUrl, imageAlt: imageUrl ? `${name}, Sri Lanka` : null, intro, attractions, activities },
+      create: { slug, name, country: location, location, lat, lng, coverUrl: imageUrl, shortDescription: intro, attractions, activities },
     });
     placeId[name] = rec.id;
     placePhoto[name] = imageUrl;

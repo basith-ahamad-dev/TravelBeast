@@ -33,6 +33,8 @@ export const DELETE = handle<Ctx>(async (_req, { params }) => {
   const count = await db.package.count({ where: { destinationId: id } });
   if (count > 0)
     throw new HttpError(409, `This destination still has ${count} package(s). Delete or reassign them first.`);
+  const tours = await db.tourStop.count({ where: { destinationId: id } });
+  if (tours > 0) throw new HttpError(409, `This destination is a stop on ${tours} tour package(s). Remove it from those packages first.`);
   const d = await db.destination.delete({ where: { id } });
   await deleteImage(d.coverPublicId);
   return ok({ ok: true });

@@ -8,7 +8,7 @@ const actions = [
   { href: "/admin/tours/new", label: "Add a package", text: "Prices, itinerary and photos", Icon: Plus, tint: "bg-sunset text-white" },
   { href: "/admin/gallery", label: "Upload gallery photos", text: "Add pictures to the Gallery page", Icon: Images, tint: "bg-ocean text-white" },
   { href: "/admin/site-photos", label: "Change site photos", text: "Homepage and page banners", Icon: ImageUp, tint: "bg-deep text-white" },
-  { href: "/admin/tour-places", label: "Update tour places", text: "Photos and descriptions", Icon: Map, tint: "bg-ocean text-white" },
+  { href: "/admin/destinations", label: "Update destinations", text: "Photos, descriptions and map pins", Icon: Map, tint: "bg-ocean text-white" },
   { href: "/admin/reviews", label: "Add a review", text: "Customer or Google reviews", Icon: Star, tint: "bg-gold text-deep" },
   { href: "/admin/settings", label: "Edit contact details", text: "Phone, WhatsApp, social links", Icon: Settings, tint: "bg-deep text-white" },
 ];

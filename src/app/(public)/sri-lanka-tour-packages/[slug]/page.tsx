@@ -48,6 +48,8 @@ export default async function TourPage({ params }: Props) {
     .sort((a, b) => Number(b.categoryId === t.categoryId) - Number(a.categoryId === t.categoryId) || Math.abs(a.durationDays - t.durationDays) - Math.abs(b.durationDays - t.durationDays))
     .slice(0, 3);
   const places = t.stops.map((s) => s.destination);
+  // only places with a map pin can be drawn on the route map
+  const pins = places.flatMap((p) => (p.lat != null && p.lng != null ? [{ name: p.name, lat: p.lat, lng: p.lng }] : []));
   const rating = t.reviews.length ? t.reviews.reduce((n, r) => n + r.rating, 0) / t.reviews.length : null;
   const base = process.env.SITE_URL || "http://localhost:3000";
   const abs = (p: string) => new URL(p, base).href;
@@ -74,7 +76,7 @@ export default async function TourPage({ params }: Props) {
             name: t.title,
             description: t.shortDescription,
             image: t.coverUrl ? abs(t.coverUrl) : undefined,
-            itinerary: places.map((p) => ({ "@type": "Place", name: p.name, geo: { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng } })),
+            itinerary: places.map((p) => ({ "@type": "Place", name: p.name, ...(p.lat != null && p.lng != null && { geo: { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng } }) })),
             provider: { "@type": "TravelAgency", name: settings.companyName },
           },
           {
@@ -166,16 +168,20 @@ export default async function TourPage({ params }: Props) {
 
         <section>
           <h2 className={h2}>Destinations covered</h2>
-          <div className="mt-6"><TourMap stops={places.map(({ name, lat, lng }) => ({ name, lat, lng }))} /></div>
-          <p className="mt-2 text-xs text-slate-500">Pins are numbered in visiting order. The dashed line is not the driving route.</p>
+          {pins.length > 0 && (
+            <>
+              <div className="mt-6"><TourMap stops={pins} /></div>
+              <p className="mt-2 text-xs text-slate-500">Pins are numbered in visiting order. The dashed line is not the driving route.</p>
+            </>
+          )}
           <ShowMoreGrid className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {places.map((p) => (
               <li key={p.id} id={`place-${p.slug}`} className="card scroll-mt-6 overflow-hidden">
-                <div className="relative aspect-[16/10]"><SmartImage src={p.imageUrl} alt={p.imageAlt || `${p.name}, Sri Lanka`} /></div>
+                <div className="relative aspect-[16/10]"><SmartImage src={p.coverUrl} alt={`${p.name}, Sri Lanka`} /></div>
                 <div className="p-5">
                   <h3 className="text-xl">{p.name}</h3>
                   <p className="flex items-center gap-1 text-sm text-slate-500"><MapPin className="h-4 w-4" aria-hidden />{p.location}</p>
-                  <p className="mt-2 text-sm">{p.intro}</p>
+                  <p className="mt-2 text-sm">{p.shortDescription}</p>
                   {p.history && (
                     <div className="mt-3 text-sm">
                       <h4 className="text-sm">History</h4>
@@ -192,7 +198,7 @@ export default async function TourPage({ params }: Props) {
                     ) : null,
                   )}
                   {p.tips && <p className="mt-3 text-sm"><strong>Tip:</strong> <span className="text-slate-600">{p.tips}</span></p>}
-                  <a className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ocean hover:underline" href={directions(p.lat, p.lng)} target="_blank" rel="noopener noreferrer">
+                  <a className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ocean hover:underline" href={directions(p)} target="_blank" rel="noopener noreferrer">
                     <Navigation className="h-4 w-4" aria-hidden /> Google Maps directions
                   </a>
                 </div>

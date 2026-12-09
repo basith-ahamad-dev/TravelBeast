@@ -4,11 +4,10 @@ import { getSettings } from "@/lib/queries";
 import { storageUsage } from "@/server/storage-usage";
 
 export default async function DashboardPage() {
-  const [settings, tours, drafts, places, destinations, gallery, reviews, newEnquiries, recent] = await Promise.all([
+  const [settings, tours, drafts, destinations, gallery, reviews, newEnquiries, recent] = await Promise.all([
     getSettings(),
     db.tourPackage.count(),
     db.tourPackage.findMany({ where: { published: false }, select: { id: true, title: true } }),
-    db.tourDestination.findMany({ select: { name: true, imageUrl: true }, orderBy: { name: "asc" } }),
     db.destination.findMany({ select: { name: true, coverUrl: true }, orderBy: { name: "asc" } }),
     db.galleryImage.count(),
     db.review.count(),
@@ -19,12 +18,10 @@ export default async function DashboardPage() {
 
   const storage = await storageUsage();
 
-  const noPhotoPlaces = places.filter((p) => !p.imageUrl).map((p) => p.name);
   const noPhotoDest = destinations.filter((d) => !d.coverUrl).map((d) => d.name);
   const contact = ([["email", settings.email], ["phone", settings.phone], ["WhatsApp", settings.whatsapp]] as const).filter(([, v]) => !v).map(([k]) => k);
   const todo = [
     contact.length > 0 && { href: "/admin/settings", title: "Add your contact details", detail: `Missing: ${contact.join(", ")}` },
-    noPhotoPlaces.length > 0 && { href: "/admin/tour-places", title: `${noPhotoPlaces.length} tour place(s) without a photo`, detail: noPhotoPlaces.join(", ") },
     noPhotoDest.length > 0 && { href: "/admin/destinations", title: `${noPhotoDest.length} destination(s) without a photo`, detail: noPhotoDest.join(", ") },
     ...coverless.map((t) => ({ href: `/admin/tours/${t.id}/edit`, title: "Package without a cover photo", detail: t.title })),
     ...drafts.map((t) => ({ href: `/admin/tours/${t.id}/edit`, title: "Package not published yet", detail: t.title })),

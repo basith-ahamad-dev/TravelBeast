@@ -58,7 +58,7 @@ export function getTour(slug: string) {
   });
 }
 
-async function uniqueSlug(model: "tourPackage" | "tourDestination", base: string) {
+async function uniqueSlug(model: "tourPackage", base: string) {
   const root = slugify(base) || "tour";
   for (let i = 1; i < 50; i++) {
     const slug = i === 1 ? root : `${root}-${i}`;
@@ -67,7 +67,6 @@ async function uniqueSlug(model: "tourPackage" | "tourDestination", base: string
   }
   return `${root}-${Date.now()}`;
 }
-export const placeSlug = (name: string) => uniqueSlug("tourDestination", name);
 
 function parts(input: TourInput) {
   const { pricing, destinationIds, days, inclusions, exclusions, images, ...scalars } = input;

@@ -69,21 +69,6 @@ export const tourSchema = z
   .refine((t) => new Set(t.pricing.map((p) => p.travellers)).size === t.pricing.length, { path: ["pricing"], message: "Each group size can only have one price" });
 export type TourInput = z.infer<typeof tourSchema>;
 
-export const placeSchema = z.object({
-  name: required(100, "Name"),
-  intro: required(500, "Introduction"),
-  location: required(150, "Location"),
-  lat: z.coerce.number().min(5.8, "Latitude must be inside Sri Lanka").max(10, "Latitude must be inside Sri Lanka"),
-  lng: z.coerce.number().min(79.4, "Longitude must be inside Sri Lanka").max(82, "Longitude must be inside Sri Lanka"),
-  imageUrl: image,
-  imageAlt: text(200),
-  attractions: list,
-  activities: list,
-  history: text(4000),
-  bestTime: text(300),
-  tips: text(1000),
-});
-
 export const enquirySchema = z
   .object({
     tourId: z.string().max(40).nullish(), // null = custom tour request

@@ -76,8 +76,8 @@ export default async function PackagesPage() {
               {places.map((d) => (
                 <li key={d.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-ocean/20 bg-white shadow-sm">
                   <div className="relative aspect-[16/9] bg-gradient-to-br from-ocean to-deep">
-                    {d.imageUrl ? (
-                      <SmartImage src={d.imageUrl} alt={d.imageAlt || `${d.name}, Sri Lanka`} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" />
+                    {d.coverUrl ? (
+                      <SmartImage src={d.coverUrl} alt={`${d.name}, Sri Lanka`} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" />
                     ) : (
                       <MapPin className="absolute right-4 top-4 h-10 w-10 text-white/30" aria-hidden />
                     )}
