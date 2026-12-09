@@ -5,6 +5,7 @@ import { SmartImage } from "@/components/ui/SmartImage";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
 import { Mail, Phone } from "@/components/ui/ContactIcons";
 import { sitePhoto } from "@/data/site-photos";
+import { LegalToc } from "@/components/public/LegalToc";
 
 // string = paragraph, string[] = bullet list, { h } = sub-heading
 export type LegalBlock = string | string[] | { h: string };
@@ -43,15 +44,7 @@ export function LegalPage({ s, title, updated, intro, contactIntro, sections }: 
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="font-display text-sm font-extrabold uppercase tracking-wide text-deep">On this page</p>
-              <ol className="mt-3 max-h-[360px] space-y-1 overflow-y-auto border-l-2 border-slate-100 pr-1 text-sm">
-                {all.map((sec, i) => (
-                  <li key={sec.title}>
-                    <a href={`#${slug(sec.title)}`} className="-ml-0.5 block border-l-2 border-transparent py-1.5 pl-3 text-slate-600 transition hover:border-ocean hover:text-ocean">
-                      <span className="mr-1.5 font-bold text-ocean">{num(i)}</span>{sec.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
+              <LegalToc items={all.map((sec, i) => ({ id: slug(sec.title), n: num(i), title: sec.title }))} />
             </div>
 
             <div className="mt-5 rounded-2xl bg-deep p-5 text-white">
