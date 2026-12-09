@@ -57,7 +57,7 @@ function Heading({ script, title, accent, dark, stacked, children }: { script: s
 }
 
 // the file is square with wide margins, so crop it to the lettering
-const googleLogo = <img src="/images/icons/google-logo.png" alt="Google" className="h-9 w-24 object-cover" />;
+const googleLogo = <img src="/images/icons/google-logo.png" alt="Google" className="h-16 w-auto object-contain" />;
 
 export default async function HomePage() {
   const [settings, allDest, reviews] = await Promise.all([
@@ -316,15 +316,11 @@ export default async function HomePage() {
                 {reviews.map((r, i) => {
                   // Local preview only: unconnected reviews get the Google logo and tick. A production build uses the real data.
                   const demo = process.env.NODE_ENV === "development";
-                  const google = demo || fromGoogle(r);
                   const verified = demo || r.verified;
                   return (
                   <figure key={r.id} className="flex w-full shrink-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white px-6 py-7 md:w-[calc((100%-32px)/2)] lg:w-[calc((100%-64px)/3)]">
                     <div className="flex h-9 items-center justify-end">
-                      {!google ? (
-                        // our own wordmark on reviews that did not come from Google
-                        <p aria-hidden className="text-[26px] font-semibold leading-none tracking-tight text-ocean">Travel<span className="text-sunset">Beast</span></p>
-                      ) : r.sourceUrl && fromGoogle(r) ? (
+                      {r.sourceUrl && fromGoogle(r) ? (
                         <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Read the original review on Google">{googleLogo}</a>
                       ) : (
                         googleLogo
@@ -354,7 +350,7 @@ export default async function HomePage() {
                         </p>
                         <p className="mt-1 flex justify-between gap-3 text-[13px]">
                           <span className="text-slate-400">{r.location || timeAgo(r.createdAt)}</span>
-                          <span className="text-ink">{name}</span>
+                          <img src="/images/brand/logo-travelbeast.png" alt={name} className="h-6 w-auto object-contain" />
                         </p>
                       </figcaption>
                     </div>
