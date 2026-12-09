@@ -86,17 +86,22 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-white/15 bg-deep py-3 text-center text-sm leading-none text-white">
-        <span>
-          Copyright &copy; {new Date().getFullYear()} <strong className="font-bold">{s.companyName}</strong>. All Rights Reserved
-        </span>
-        <span className="hidden text-white/30 sm:inline">|</span>
-        <span className="flex items-center gap-2 max-sm:w-full max-sm:justify-center">
-          <span>Design and Developed by</span>
-          <a href="https://echilion.com/" target="_blank" rel="noopener noreferrer" aria-label="Echilion" className="flex items-center transition hover:opacity-80">
-            <Image src="/images/brand/logo_echilion_tight.png" alt="Echilion" width={395} height={191} className="relative -top-[3px] block h-7 w-auto" />
-          </a>
-        </span>
+      <div className="border-t border-white/15 bg-deep text-sm text-white">
+        <div className="container-page flex flex-col items-center gap-3 py-4 md:flex-row md:justify-between">
+          <span className="text-center">
+            &copy; {new Date().getFullYear()} <strong className="font-bold">{s.companyName}</strong>. All rights reserved.
+          </span>
+          <span className="flex items-center gap-2">
+            <span>Design and Developed by</span>
+            <a href="https://echilion.com/" target="_blank" rel="noopener noreferrer" aria-label="Echilion" className="flex items-center transition hover:opacity-80">
+              <Image src="/images/brand/logo_echilion_tight.png" alt="Echilion" width={395} height={191} className="relative -top-[3px] block h-7 w-auto" />
+            </a>
+          </span>
+          <nav className="flex items-center divide-x divide-white/25" aria-label="Legal">
+            <Link href="/terms-and-conditions" className="pr-4 hover:text-gold">Terms and Conditions</Link>
+            <Link href="/privacy-policy" className="pl-4 hover:text-gold">Privacy Policy</Link>
+          </nav>
+        </div>
       </div>
     </footer>
   );
