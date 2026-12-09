@@ -56,7 +56,7 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
         <Field label="Customer name *" error={fields.customerName}><input className="input" value={customerName} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label="Location"><input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="City, Country" /></Field>
       </div>
-      <ImageUploader label="Customer photo (optional)" value={avatar} onChange={setAvatar} />
+      <ImageUploader size="400 × 400 px (square, face centred)" label="Customer photo (optional)" value={avatar} onChange={setAvatar} />
       <Field label="Star rating *">
         <div className="flex gap-1" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -89,7 +89,7 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
           {tours.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </Select>
       </Field>
-      <ImageUploader label="Travel photos (optional)" multiple max={6} value={images} onChange={setImages} />
+      <ImageUploader size="1200 × 400 px (3:1 wide) works best" label="Travel photos (optional)" multiple max={6} value={images} onChange={setImages} />
       <Switch checked={published} onChange={setPublished} label="Published on website" />
       <div className="flex justify-end gap-2 pt-2">
         <button type="button" className="btn btn-sm border border-slate-300" onClick={onClose}>Cancel</button>

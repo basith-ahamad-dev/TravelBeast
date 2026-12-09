@@ -53,7 +53,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
       <section className="card space-y-4 p-6">
         <h2 className="text-lg">Company contact information</h2>
         {text("companyName", "Company name *")}
-        <ImageUploader label="Website logo" value={logo} onChange={setLogo} hint="Leave empty to use the default TravelBeast logo. Square image on a white background works best." />
+        <ImageUploader size="512 × 512 px (square, PNG)" label="Website logo" value={logo} onChange={setLogo} hint="Leave empty to use the default TravelBeast logo. Square image on a white background works best." />
         <div className="grid gap-4 sm:grid-cols-2">
           {text("email", "Email", { type: "email" })}
           {text("phone", "Phone")}

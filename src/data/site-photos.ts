@@ -1,14 +1,14 @@
 // The fixed photos on the public site that an admin can replace. `fallback` is shown until one is uploaded.
 export const sitePhotoSlots = [
-  { key: "homeAboutLarge", group: "Home page", label: "Who we are: photo", fallback: "/images/hero/section-2.jpeg" },
-  { key: "homeMiddle", group: "Home page", label: "Wide photo in the middle", fallback: "/images/tours/TP-11.jpg" },
-  { key: "homeBottom", group: "Home page", label: "Wide photo above the footer", fallback: "/images/tours/TP-12.jpg" },
-  { key: "bannerPackages", group: "Page banners", label: "Packages", fallback: "/images/tours/TP-4.jpg" },
-  { key: "bannerDestinations", group: "Page banners", label: "Destinations", fallback: "/images/tours/TP-12.jpg" },
-  { key: "bannerActivities", group: "Page banners", label: "Activities", fallback: "/images/places/yala.jpg" },
-  { key: "bannerGallery", group: "Page banners", label: "Gallery", fallback: "/images/tours/TP-12.jpg" },
-  { key: "bannerAbout", group: "Page banners", label: "About", fallback: "/images/tours/TP-4.jpg" },
-  { key: "bannerContact", group: "Page banners", label: "Contact", fallback: "/images/tours/TP-9.jpg" },
+  { key: "homeAboutLarge", size: "1200 × 1200 px (square)", group: "Home page", label: "Who we are: photo", fallback: "/images/hero/section-2.jpeg" },
+  { key: "homeMiddle", size: "2000 × 850 px (wide landscape)", group: "Home page", label: "Wide photo in the middle", fallback: "/images/tours/TP-11.jpg" },
+  { key: "homeBottom", size: "2000 × 900 px (wide landscape)", group: "Home page", label: "Wide photo above the footer", fallback: "/images/tours/TP-12.jpg" },
+  { key: "bannerPackages", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Packages", fallback: "/images/tours/TP-4.jpg" },
+  { key: "bannerDestinations", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Destinations", fallback: "/images/tours/TP-12.jpg" },
+  { key: "bannerActivities", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Activities", fallback: "/images/places/yala.jpg" },
+  { key: "bannerGallery", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Gallery", fallback: "/images/tours/TP-12.jpg" },
+  { key: "bannerAbout", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "About", fallback: "/images/tours/TP-4.jpg" },
+  { key: "bannerContact", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Contact", fallback: "/images/tours/TP-9.jpg" },
 ] as const;
 
 export type SitePhotoKey = (typeof sitePhotoSlots)[number]["key"];

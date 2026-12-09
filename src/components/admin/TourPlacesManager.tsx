@@ -70,7 +70,7 @@ function PlaceForm({ initial, onClose }: { initial?: PlaceRow; onClose: () => vo
       {area("attractions", "Main attractions (one per line)")}
       {area("activities", "Recommended activities (one per line)")}
       {area("tips", "Visitor tips")}
-      <ImageUploader label="Photo" value={imageUrl ? [{ url: imageUrl }] : []} onChange={(v) => setImageUrl(v[0]?.url ?? null)} />
+      <ImageUploader size="1200 × 900 px (4:3 landscape)" label="Photo" value={imageUrl ? [{ url: imageUrl }] : []} onChange={(v) => setImageUrl(v[0]?.url ?? null)} />
       {input("imageAlt", "Photo description (alt text)")}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn btn-sm border border-slate-300" onClick={onClose}>Cancel</button>

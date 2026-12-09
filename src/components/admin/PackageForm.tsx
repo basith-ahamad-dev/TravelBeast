@@ -111,8 +111,8 @@ export function PackageForm({ initial, destinations }: { initial: PackageFormDat
 
       <section className="card space-y-3 p-4">
         <h2 className="text-base">Images</h2>
-        <ImageUploader label="Cover image" value={f.cover ? [f.cover] : []} onChange={(v) => set("cover", v[0] ?? null)} hint="Shown on cards and at the top of the package page." />
-        <ImageUploader label="Gallery images" multiple max={20} value={f.images} onChange={(v) => set("images", v)} />
+        <ImageUploader size="1200 × 900 px (4:3 landscape)" label="Cover image" value={f.cover ? [f.cover] : []} onChange={(v) => set("cover", v[0] ?? null)} hint="Shown on cards and at the top of the package page." />
+        <ImageUploader size="1600 × 1000 px (16:10 landscape)" label="Gallery images" multiple max={20} value={f.images} onChange={(v) => set("images", v)} />
       </section>
 
       <section className="card space-y-3 p-4">

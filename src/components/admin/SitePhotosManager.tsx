@@ -49,7 +49,7 @@ function PhotoSlot({ slot, initial }: { slot: Slot; initial?: string }) {
         <span className="badge bg-slate-100 text-slate-600">{custom ? "Your photo" : "Default"}</span>
       </div>
       {/* the remove button on the preview means "back to default" */}
-      <ImageUploader value={value} onChange={(v) => save(v[0]?.url === slot.fallback ? "" : (v[0]?.url ?? ""))} />
+      <ImageUploader size={`${slot.size}. JPG, PNG or WebP, under 1 MB for fast loading.`} value={value} onChange={(v) => save(v[0]?.url === slot.fallback ? "" : (v[0]?.url ?? ""))} />
       {custom && (
         <button type="button" onClick={() => save("")} className="btn-outline btn-sm">
           <RotateCcw className="h-4 w-4" /> Use default

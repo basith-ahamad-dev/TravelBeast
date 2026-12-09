@@ -126,9 +126,9 @@ export function TourForm({
 
       <section className="card space-y-3 p-4">
         <h2 className="text-base">Images</h2>
-        <ImageUploader label="Cover image" value={f.coverUrl ? [{ url: f.coverUrl }] : []} onChange={(v) => set("coverUrl", v[0]?.url ?? null)} />
+        <ImageUploader size="1600 × 1000 px (16:10 landscape)" label="Cover image" value={f.coverUrl ? [{ url: f.coverUrl }] : []} onChange={(v) => set("coverUrl", v[0]?.url ?? null)} />
         {text("coverAlt", "Cover image description (alt text)")}
-        <ImageUploader label="Gallery images" multiple max={12} value={f.images} onChange={(v) => set("images", v.map((i) => ({ url: i.url, alt: i.alt })))} />
+        <ImageUploader size="1600 × 1000 px (16:10 landscape)" label="Gallery images" multiple max={12} value={f.images} onChange={(v) => set("images", v.map((i) => ({ url: i.url, alt: i.alt })))} />
       </section>
 
       <section className="card space-y-3 p-4">
@@ -215,7 +215,7 @@ export function TourForm({
                 <input key={k} className="input" placeholder={label} aria-label={label} value={d[k]} onChange={(e) => patch("days", i, { [k]: e.target.value })} />
               ))}
             </div>
-            <ImageUploader label="Day image" value={d.imageUrl ? [{ url: d.imageUrl }] : []} onChange={(v) => patch("days", i, { imageUrl: v[0]?.url ?? null })} />
+            <ImageUploader size="1200 × 800 px (3:2 landscape)" label="Day image" value={d.imageUrl ? [{ url: d.imageUrl }] : []} onChange={(v) => patch("days", i, { imageUrl: v[0]?.url ?? null })} />
           </div>
         ))}
       </section>

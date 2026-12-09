@@ -39,7 +39,7 @@ function UploadPanel({ destinations, packages }: { destinations: Opt[]; packages
   return (
     <div className="card mb-8 space-y-4 p-6">
       <h2 className="text-lg">Upload images</h2>
-      <ImageUploader multiple max={20} value={imgs} onChange={(v) => { setImgs(v); setDone(""); }} />
+      <ImageUploader size="1600 × 1200 px (4:3 landscape) or larger; any shape works" multiple max={20} value={imgs} onChange={(v) => { setImgs(v); setDone(""); }} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Organise under destination (optional)">
           <Select className="input" value={destinationId} onChange={(e) => setDest(e.target.value)}>

@@ -76,7 +76,7 @@ function DestForm({ initial, onClose }: { initial?: DestRow; onClose: () => void
         <Field label="Things to do (one per line)"><textarea className="input" rows={5} value={activities} onChange={(e) => setActivities(e.target.value)} /></Field>
       </div>
       <Field label="Visitor tips" error={fields.tips}><textarea className="input" rows={3} value={tips} onChange={(e) => setTips(e.target.value)} /></Field>
-      <ImageUploader label="Cover image" value={cover} onChange={setCover} />
+      <ImageUploader size="1200 × 900 px (4:3 landscape)" label="Cover image" value={cover} onChange={setCover} />
       <div className="flex flex-wrap gap-8">
         <Switch checked={published} onChange={setPublished} label="Published" />
         <Switch checked={featured} onChange={setFeatured} label="Featured on homepage" />

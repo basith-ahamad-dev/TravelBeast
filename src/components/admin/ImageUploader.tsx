@@ -30,6 +30,7 @@ export function ImageUploader({
   max = 12,
   label,
   hint,
+  size,
 }: {
   value: UploadedImage[];
   onChange: (v: UploadedImage[]) => void;
@@ -37,6 +38,8 @@ export function ImageUploader({
   max?: number;
   label?: string;
   hint?: string;
+  /** Recommended dimensions for where this image appears, e.g. "1200 × 900 px (4:3)". */
+  size?: string;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -154,6 +157,13 @@ export function ImageUploader({
           <span>or drag and drop · JPG, PNG, WebP · up to 8 MB each</span>
         </label>
       </div>
+      {size && (
+        <p className="mt-1.5 flex items-start gap-1.5 rounded-lg bg-ocean/5 px-2.5 py-1.5 text-xs text-slate-700">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/icons/image-size.png" alt="" aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          <span><strong className="font-semibold text-ink">Recommended size:</strong> {size}</span>
+        </p>
+      )}
       {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
       {error && <p className="mt-2 text-sm text-red-600" role="alert">{error}</p>}
     </div>
