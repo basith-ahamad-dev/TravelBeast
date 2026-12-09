@@ -25,7 +25,7 @@ export function LegalPage({ s, title, updated, intro, contactIntro, sections }: 
     <>
       <section className="relative isolate overflow-hidden bg-deep">
         {image && <SmartImage src={image} alt="" sizes="100vw" priority />}
-        <div className="absolute inset-0 bg-gradient-to-b from-deep/85 via-deep/60 to-deep/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-deep/90 via-deep/45 to-deep/10" />
         <div className="container-page relative pb-24 pt-36 text-white sm:pb-28 sm:pt-44">
           <nav className="flex items-center gap-1 text-sm text-white/85" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-gold">Home</Link>
