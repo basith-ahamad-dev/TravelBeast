@@ -17,6 +17,7 @@ const groups = [
   ] },
   { title: "Tours", items: [
     { href: "/admin/tours", label: "Packages", Icon: Package },
+    { href: "/admin/categories", label: "Categories", Icon: Photos },
     { href: "/admin/destinations", label: "Destinations", Icon: Pin },
   ] },
   { title: "Website", items: [
@@ -100,9 +101,9 @@ export function AdminShell({ user, children }: { user: { name: string; email: st
             <p className="truncate font-heading text-lg font-semibold">{current?.label ?? "Admin"}</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/" target="_blank" aria-label="View website" className="flex h-10 items-center gap-2 rounded-full border-2 border-sunset bg-sunset px-3 text-sm font-semibold text-white transition hover:bg-white hover:text-sunset sm:px-5">
+            <a href="https://travelbeast.lk" target="_blank" rel="noopener noreferrer" aria-label="View website" className="flex h-10 items-center gap-2 rounded-full border-2 border-sunset bg-sunset px-3 text-sm font-semibold text-white transition hover:bg-white hover:text-sunset sm:px-5">
               <OpenSite className="h-4 w-4" /> <span className="hidden sm:inline">View website</span>
-            </Link>
+            </a>
             <div className="hidden text-right leading-tight md:block">
               <p className="text-sm font-semibold">{user.name}</p>
               <p className="text-xs text-slate-500">{user.email}</p>
