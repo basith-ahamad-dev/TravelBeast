@@ -9,7 +9,7 @@ const imageUrl = z
   .string()
   .max(1000)
   // uploads, https URLs, or photos that ship with the site
-  .refine((u) => /^https:\/\//.test(u) || /^\/(media|images)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL");
+  .refine((u) => /^https:\/\//.test(u) || /^\/(media|images|brochure)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL");
 
 export const imageRef = z.object({
   url: imageUrl,

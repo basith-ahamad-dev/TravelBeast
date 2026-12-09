@@ -314,11 +314,10 @@ export default async function HomePage() {
             <div className="mt-12">
               <Carousel variant="reviews" trackClassName="gap-8">
                 {reviews.map((r, i) => {
-                  // Local preview only: unconnected reviews get the Google logo and tick. A production build uses the real data.
-                  const demo = process.env.NODE_ENV === "development";
-                  const verified = demo || r.verified;
+                  // The tick shows only when the admin has switched on "Verified traveller" for this review.
+                  const verified = r.verified;
                   return (
-                  <figure key={r.id} className="flex w-full shrink-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white px-6 py-7 md:w-[calc((100%-32px)/2)] lg:w-[calc((100%-64px)/3)]">
+                  <figure key={r.id} className="flex h-[620px] w-full shrink-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white px-6 py-7 md:w-[calc((100%-32px)/2)] lg:w-[calc((100%-64px)/3)]">
                     <div className="flex h-9 items-center justify-end">
                       {r.sourceUrl && fromGoogle(r) ? (
                         <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Read the original review on Google">{googleLogo}</a>
@@ -335,8 +334,18 @@ export default async function HomePage() {
                       </span>
                       {r.rating.toFixed(1)} stars
                     </div>
-                    <blockquote className="mt-4 line-clamp-5 text-[16px] leading-7 text-slate-400">{r.text}</blockquote>
-                    <div className="mt-auto pt-8">
+                    {/* Fixed-height card: long reviews scroll inside this box instead of being cut off or stretching the card. */}
+                    <div className="relative mt-4 flex min-h-0 flex-1 flex-col">
+                      <blockquote
+                        tabIndex={0}
+                        className="review-scroll min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain whitespace-pre-line pb-6 pr-3 text-[16px] leading-7 text-slate-400 focus:outline-none"
+                      >
+                        {r.text}
+                      </blockquote>
+                      {/* Fade hint so phone users (whose scrollbars auto-hide) can see there is more text. */}
+                      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent" />
+                    </div>
+                    <div className="shrink-0 pt-6">
                       {r.images[0] && (
                         <div className="relative aspect-[3/1] overflow-hidden rounded-xl">
                           <SmartImage src={r.images[0].url} alt={`Photo from ${r.customerName}'s trip`} sizes="400px" />

@@ -66,6 +66,7 @@ export function TourForm({
     setBusy(true); setError("");
     const r = await api(f.id ? `/api/tours/${f.id}` : "/api/tours", f.id ? "PUT" : "POST", {
       ...f, id: undefined, inclusions: lines(inclusions), exclusions: lines(exclusions),
+      pricing: f.pricing.filter((p) => p.pricePerPerson > 0), // price is optional: blank rows are dropped
     });
     if (!r.ok) {
       setBusy(false);
@@ -133,6 +134,8 @@ export function TourForm({
 
       <section className="card space-y-3 p-4">
         <h2 className="text-base">Destinations, in visiting order *</h2>
+        <p className="text-xs text-slate-500">Every tour starts and ends in Colombo; the route map adds it automatically. You don’t need to add Colombo here.</p>
+        <p className="rounded-xl border border-dashed border-ocean/40 px-3 py-2 text-sm font-medium text-ocean">Start: Colombo (airport pickup)</p>
         <ol className="space-y-2">
           {f.destinationIds.map((id, i) => (
             <li key={id} className="flex items-center gap-1 rounded-xl bg-mist px-3">
@@ -143,6 +146,7 @@ export function TourForm({
             </li>
           ))}
         </ol>
+        <p className="rounded-xl border border-dashed border-ocean/40 px-3 py-2 text-sm font-medium text-ocean">End: Colombo (airport drop-off)</p>
         <Select className="input" aria-label="Add destination" value="" onChange={(e) => e.target.value && set("destinationIds", [...f.destinationIds, e.target.value])}>
           <option value="">Add a destination…</option>
           {places.filter((p) => !f.destinationIds.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -152,7 +156,8 @@ export function TourForm({
       <section className="card space-y-3 p-4">
         <h2 className="text-base">Pricing (USD)</h2>
         <div className="space-y-2">
-          <p className="label">Per-person price by group size *</p>
+          <p className="label">Per-person price by group size (optional)</p>
+          <p className="text-xs text-slate-500">Leave empty to show “price on request”. Rows with no price are ignored.</p>
           {f.pricing.map((t, i) => (
             <div key={i} className="flex gap-2">
               <input type="number" min={1} aria-label="Travellers" className="input" value={t.travellers} onChange={(e) => patch("pricing", i, { travellers: Number(e.target.value) })} />

@@ -7,7 +7,7 @@ const image = z
   .string()
   .trim()
   .max(1000)
-  .refine((u) => u === "" || /^https:\/\//.test(u) || /^\/(media|images)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL")
+  .refine((u) => u === "" || /^https:\/\//.test(u) || /^\/(media|images|brochure)\/[A-Za-z0-9._/-]+$/.test(u), "Invalid image URL")
   .nullish()
   .transform((u) => u || null);
 const list = z.array(z.string().trim().min(1).max(300)).max(40).default([]);
@@ -44,7 +44,7 @@ export const tourSchema = z
     pricingNotes: text(2000),
     popularity: int(0, 1000),
     published: z.boolean().default(false),
-    pricing: z.array(z.object({ travellers: int(1, 50), pricePerPerson: int(1, 100000) })).min(1, "Add at least one price").max(20),
+    pricing: z.array(z.object({ travellers: int(1, 50), pricePerPerson: int(1, 100000) })).max(20).default([]), // optional: none = price on request
     destinationIds: z.array(z.string().max(40)).min(1, "Choose at least one destination").max(20),
     days: z
       .array(

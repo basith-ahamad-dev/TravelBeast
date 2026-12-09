@@ -11,7 +11,7 @@ export const sitePhotoSlots = [
   { key: "bannerContact", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Contact", fallback: "/images/tours/TP-9.jpg" },
   // these fall back to a committed photo, so the legal pages always have a banner
   { key: "bannerTerms", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Terms & Conditions", fallback: "/brochure/banners/sunset-swing.jpg" },
-  { key: "bannerPrivacy", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Privacy Policy", fallback: "/brochure/banners/sunset-swing.jpg" },
+  { key: "bannerPrivacy", size: "1920 × 700 px (wide landscape)", group: "Page banners", label: "Privacy Policy", fallback: "/images/tours/TP-7.jpg" },
 ] as const;
 
 export type SitePhotoKey = (typeof sitePhotoSlots)[number]["key"];

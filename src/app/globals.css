@@ -224,3 +224,22 @@ html.custom-cursor textarea { cursor: text !important; }
 /* full-screen elements sit above the page, so the dot cursor is hidden there: give the real cursor back */
 html.custom-cursor :fullscreen, html.custom-cursor :fullscreen * { cursor: auto !important; }
 html.custom-cursor :fullscreen button, html.custom-cursor :fullscreen a { cursor: pointer !important; }
+
+/* Testimonial review text: always-visible thin scrollbar (mobile browsers auto-hide overlay scrollbars). */
+.review-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #f93904 #f1f5f9;
+  -webkit-overflow-scrolling: touch;
+}
+.review-scroll::-webkit-scrollbar {
+  width: 4px;
+  -webkit-appearance: none;
+}
+.review-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+.review-scroll::-webkit-scrollbar-thumb {
+  background: #f93904;
+  border-radius: 9999px;
+}

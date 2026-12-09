@@ -44,7 +44,14 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
       customerName, location, rating, text, published, source, sourceUrl, verified, packageId: packageId || null, tourId: tourId || null, avatar: avatar[0] ?? null, images,
     });
     setBusy(false);
-    if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
+    if (!r.ok) {
+      const f: Record<string, string> = r.data.fields ?? {};
+      // fields without an inline message (photos, rating…) are listed in the banner instead
+      const hidden = Object.entries(f).filter(([k]) => !["customerName", "text", "sourceUrl"].includes(k)).map(([k, v]) => `${k}: ${v}`);
+      setError([r.data.error ?? "Could not save", ...hidden].join(" · "));
+      setFields(f);
+      return;
+    }
     onClose();
     router.refresh();
   }

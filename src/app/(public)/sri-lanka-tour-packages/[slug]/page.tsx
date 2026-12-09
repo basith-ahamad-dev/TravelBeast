@@ -168,12 +168,8 @@ export default async function TourPage({ params }: Props) {
 
         <section>
           <h2 className={h2}>Destinations covered</h2>
-          {pins.length > 0 && (
-            <>
-              <div className="mt-6"><TourMap stops={pins} /></div>
-              <p className="mt-2 text-xs text-slate-500">Pins are numbered in visiting order. The dashed line is not the driving route.</p>
-            </>
-          )}
+          <div className="mt-6"><TourMap stops={pins} /></div>
+          <p className="mt-2 text-xs text-slate-500">The tour starts and ends in Colombo. Pins are numbered in visiting order; the dashed line is not the driving route.</p>
           <ShowMoreGrid className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {places.map((p) => (
               <li key={p.id} id={`place-${p.slug}`} className="card scroll-mt-6 overflow-hidden">
