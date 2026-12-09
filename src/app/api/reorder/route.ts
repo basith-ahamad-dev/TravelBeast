@@ -10,21 +10,24 @@ const schema = z.object({ type: z.enum(["destination", "tour"]), id: z.string().
 export const POST = handle(async (req) => {
   await requireAdmin();
   const { type, id, dir } = await parseBody(req, schema);
-  const ids =
+  const rows: { id: string; sortOrder: number }[] =
     type === "destination"
-      ? (await db.destination.findMany({ select: { id: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })).map((r) => r.id)
-      : (await db.tourPackage.findMany({ select: { id: true }, orderBy: [{ sortOrder: "asc" }, { title: "asc" }] })).map((r) => r.id);
-  const from = ids.indexOf(id);
+      ? await db.destination.findMany({ select: { id: true, sortOrder: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })
+      : await db.tourPackage.findMany({ select: { id: true, sortOrder: true }, orderBy: [{ sortOrder: "asc" }, { title: "asc" }] });
+  const from = rows.findIndex((r) => r.id === id);
   if (from < 0) throw new HttpError(404, "Item not found");
   const to = dir === "up" ? from - 1 : from + 1;
-  if (to >= 0 && to < ids.length) [ids[from], ids[to]] = [ids[to], ids[from]];
-  await db.$transaction(
-    ids.map((rid, i) =>
-      type === "destination"
-        ? db.destination.update({ where: { id: rid }, data: { sortOrder: i } })
-        : db.tourPackage.update({ where: { id: rid }, data: { sortOrder: i } }),
-    ),
-  );
+  if (to < 0 || to >= rows.length) return ok({ ok: true });
+  const set = (rid: string, n: number) =>
+    type === "destination" ? db.destination.update({ where: { id: rid }, data: { sortOrder: n } }) : db.tourPackage.update({ where: { id: rid }, data: { sortOrder: n } });
+  const clean = rows.every((r, i) => r.sortOrder === i);
+  if (clean) {
+    // Fast path: list is already numbered 0..n, so only the two swapped rows change.
+    await db.$transaction([set(rows[from].id, to), set(rows[to].id, from)]);
+  } else {
+    [rows[from], rows[to]] = [rows[to], rows[from]];
+    await db.$transaction(rows.map((r, i) => set(r.id, i)));
+  }
   revalidatePath("/", "layout");
   return ok({ ok: true });
 });

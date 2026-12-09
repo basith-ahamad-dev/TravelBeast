@@ -1,19 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useTransition } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { api } from "@/lib/client";
 
 /** Up/down arrows that move an item one place in the public display order. */
 export function MoveButtons({ type, id, label, first, last }: { type: "destination" | "tour"; id: string; label: string; first: boolean; last: boolean }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  async function move(dir: "up" | "down") {
-    setBusy(true);
-    await api("/api/reorder", "POST", { type, id, dir });
-    setBusy(false);
-    router.refresh();
+  const [busy, start] = useTransition();
+  function move(dir: "up" | "down") {
+    // Stay "busy" until the refreshed list has rendered, so rapid clicks can't race.
+    start(async () => {
+      await api("/api/reorder", "POST", { type, id, dir });
+      router.refresh();
+    });
   }
   const cls = "grid h-7 w-7 place-items-center rounded-md text-slate-500 hover:bg-mist hover:text-ocean disabled:opacity-30 disabled:hover:bg-transparent";
   return (
