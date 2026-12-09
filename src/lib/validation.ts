@@ -93,6 +93,15 @@ export const inquirySchema = z.object({
     .nullish(),
   message: required(3000, "Message"),
   packageId: z.string().max(40).nullish(),
+  // optional trip details from the detailed contact form
+  country: text(80).nullish(),
+  travelDate: text(20).nullish(),
+  durationDays: text(10).nullish(),
+  adults: text(3).nullish(),
+  children: text(3).nullish(),
+  budget: text(60).nullish(),
+  accommodation: text(60).nullish(),
+  interests: z.array(text(40)).max(12).nullish(),
   website: z.string().max(0).optional(), // honeypot: must stay empty
 });
 

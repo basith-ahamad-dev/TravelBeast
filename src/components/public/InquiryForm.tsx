@@ -7,11 +7,15 @@ export function InquiryForm({
   packageId,
   defaultMessage = "",
   compact,
+  packages,
 }: {
   packageId?: string;
   defaultMessage?: string;
   compact?: boolean;
+  /** When provided, the form switches to the detailed layout with a package picker. */
+  packages?: { id: string; title: string }[];
 }) {
+  const detailed = !!packages;
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -33,7 +37,7 @@ export function InquiryForm({
           phone: fd.get("phone"),
           message: fd.get("message"),
           website: fd.get("website"),
-          packageId: packageId ?? null,
+          packageId: (fd.get("packageId") as string) || packageId || null,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -67,7 +71,7 @@ export function InquiryForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <div className={compact ? "space-y-4" : "grid gap-4 sm:grid-cols-2"}>
+            <div className={compact ? "space-y-4" : "grid gap-4 sm:grid-cols-2"}>
         <div>
           <label htmlFor="name" className="label">Full name *</label>
           <input id="name" name="name" className="input" required maxLength={100} autoComplete="name" />
@@ -79,17 +83,30 @@ export function InquiryForm({
           {err("email")}
         </div>
       </div>
-      <div>
-        <label htmlFor="phone" className="label">Phone / WhatsApp</label>
-        <input id="phone" name="phone" type="tel" className="input" autoComplete="tel" />
-        {err("phone")}
+      <div className={detailed ? "grid gap-4 sm:grid-cols-2" : undefined}>
+        <div>
+          <label htmlFor="phone" className="label">Phone / WhatsApp</label>
+          <input id="phone" name="phone" type="tel" className="input" autoComplete="tel" />
+          {err("phone")}
+        </div>
+        {detailed && (
+          <div>
+            <label htmlFor="packageId" className="label">Package of interest</label>
+            <select id="packageId" name="packageId" className="input" defaultValue={packageId ?? ""}>
+              <option value="">Not sure yet / custom trip</option>
+              {packages!.map((p) => (
+                <option key={p.id} value={p.id}>{p.title}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
       <div>
         <label htmlFor="message" className="label">Message *</label>
         <textarea
           id="message"
           name="message"
-          rows={compact ? 4 : 5}
+          rows={4}
           className="input resize-y"
           required
           maxLength={3000}

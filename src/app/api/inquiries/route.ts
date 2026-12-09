@@ -11,8 +11,25 @@ export const POST = handle(async (req) => {
   if (input.website) return ok({ ok: true }); // honeypot tripped: pretend success
   let packageId = input.packageId || null;
   if (packageId && !(await db.package.findUnique({ where: { id: packageId }, select: { id: true } }))) packageId = null;
+  const details: Record<string, string> = {};
+  const add = (k: string, v?: string | null) => v && (details[k] = v);
+  add("country", input.country);
+  add("travelDate", input.travelDate);
+  add("durationDays", input.durationDays);
+  add("adults", input.adults);
+  add("children", input.children);
+  add("budget", input.budget);
+  add("accommodation", input.accommodation);
+  if (input.interests?.length) details.interests = input.interests.join(", ");
   await db.inquiry.create({
-    data: { name: input.name, email: input.email, phone: input.phone || null, message: input.message, packageId },
+    data: {
+      name: input.name,
+      email: input.email,
+      phone: input.phone || null,
+      message: input.message,
+      packageId,
+      ...(Object.keys(details).length ? { details } : {}),
+    },
   });
   return ok({ ok: true }, 201);
 });
