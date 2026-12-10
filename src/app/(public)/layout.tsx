@@ -8,8 +8,8 @@ import { getSettings, listDestinations } from "@/lib/queries";
 import { whatsappLink } from "@/lib/utils";
 import { WhatsApp } from "@/components/ui/BrandIcons";
 
-// Content is edited from the admin dashboard, so always render fresh data.
-export const dynamic = "force-dynamic";
+// Pages are cached so navigation is fast; admin edits refresh the cache at once (see handle() in lib/api.ts).
+export const revalidate = 300;
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const [settings, destinations] = await Promise.all([getSettings(), listDestinations()]);

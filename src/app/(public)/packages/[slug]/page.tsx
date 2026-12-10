@@ -14,6 +14,11 @@ import { formatDuration, toList, whatsappLink } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// cache each page on its first visit (refreshed by admin edits and every 5 minutes)
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getPackageBySlug(slug);

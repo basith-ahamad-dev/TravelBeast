@@ -99,7 +99,8 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
           </span>
           <nav className="flex items-center divide-x divide-white/25" aria-label="Legal">
             <Link href="/terms-and-conditions" className="pr-4 hover:text-gold">Terms and Conditions</Link>
-            <Link href="/privacy-policy" className="pl-4 hover:text-gold">Privacy Policy</Link>
+            <Link href="/privacy-policy" className="px-4 hover:text-gold">Privacy Policy</Link>
+            <a href="/sitemap.xml" target="_blank" rel="noopener" className="pl-4 hover:text-gold">Sitemap</a>
           </nav>
         </div>
       </div>

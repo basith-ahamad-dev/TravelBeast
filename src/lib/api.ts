@@ -1,16 +1,21 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { ZodError, type ZodType } from "zod";
 import { Prisma } from "@prisma/client";
 import { HttpError, assertSameOrigin } from "@/lib/auth";
 
 type Handler<C> = (req: Request, ctx: C) => Promise<Response>;
 
-/** Wraps a route handler: CSRF check for writes + uniform JSON error responses. */
+/** Wraps a route handler: CSRF check for writes, cache refresh after writes, uniform JSON error responses. */
 export function handle<C = unknown>(fn: Handler<C>): Handler<C> {
   return async (req, ctx) => {
     try {
-      if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) await assertSameOrigin();
-      return await fn(req, ctx);
+      const write = !["GET", "HEAD", "OPTIONS"].includes(req.method);
+      if (write) await assertSameOrigin();
+      const res = await fn(req, ctx);
+      // public pages are cached; any successful change from the admin refreshes them straight away
+      if (write && res.ok) revalidatePath("/", "layout");
+      return res;
     } catch (e) {
       if (e instanceof HttpError) return NextResponse.json({ error: e.message }, { status: e.status });
       if (e instanceof ZodError) {

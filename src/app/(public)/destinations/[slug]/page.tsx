@@ -29,6 +29,11 @@ function IconBadge({ src }: { src: string }) {
 
 type Props = { params: Promise<{ slug: string }> };
 
+// cache each page on its first visit (refreshed by admin edits and every 5 minutes)
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await getDestinationBySlug((await params).slug);
   return d ? { title: d.name, description: d.shortDescription } : { title: "Destination not found" };

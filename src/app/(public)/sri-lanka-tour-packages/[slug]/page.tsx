@@ -19,6 +19,11 @@ import { getTour, listTours, pricingConfig } from "@/server/tours";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// cache each page on its first visit (refreshed by admin edits and every 5 minutes)
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTour((await params).slug);
   if (!t) return { title: "Tour not found" };

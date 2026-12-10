@@ -6,7 +6,7 @@ import { ImageGallery } from "@/components/public/ImageGallery";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Gallery" };
-export const dynamic = "force-dynamic"; // show new admin uploads straight away
+export const revalidate = 300; // admin uploads refresh the cache immediately
 
 export default async function GalleryPage() {
   const [images, settings] = await Promise.all([
