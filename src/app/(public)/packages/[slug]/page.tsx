@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: p.title,
     description: p.shortDescription,
-    openGraph: { images: p.coverUrl ? [p.coverUrl] : undefined },
+    openGraph: { siteName: "TravelBeast Tourism", images: [p.coverUrl || "/images/brand/logo.jpg"] },
   };
 }
 

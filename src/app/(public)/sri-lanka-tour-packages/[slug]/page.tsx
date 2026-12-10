@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: t.shortDescription,
     alternates: { canonical: url },
-    openGraph: { title, description: t.shortDescription, url, images: t.coverUrl ? [t.coverUrl] : undefined },
+    openGraph: { title, description: t.shortDescription, url, images: [t.coverUrl || "/images/brand/logo.jpg"], siteName: "TravelBeast Tourism" },
   };
 }
 
