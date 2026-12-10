@@ -21,62 +21,6 @@ const PALETTE: Record<SeasonEffect, string[]> = {
   leaves: ["76,154,82", "118,170,72", "214,160,32", "226,176,60"],
 };
 
-type Curve = { x0: number; w: number; top: number; h: number };
-
-/** The header's white logo curve (same path as the SVG in Navbar), sampled as [x, y] in its 200 x 40 box. */
-const CURVE_PTS: [number, number][] = (() => {
-  const pts: [number, number][] = [];
-  const bez = (p0: number[], p1: number[], p2: number[], p3: number[]) => {
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24, m = 1 - t;
-      pts.push([m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0], m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1]]);
-    }
-  };
-  bez([0, 0], [46, 0], [58, 40], [100, 40]);
-  bez([100, 40], [142, 40], [154, 0], [200, 0]);
-  return pts;
-})();
-
-function curveV(u: number): number { // curve depth (0..40) at horizontal position u (0..200)
-  for (let i = 1; i < CURVE_PTS.length; i++) {
-    const [x1, y1] = CURVE_PTS[i];
-    if (x1 >= u) { const [x0, y0] = CURVE_PTS[i - 1]; return x1 === x0 ? y1 : y0 + ((u - x0) / (x1 - x0)) * (y1 - y0); }
-  }
-  return 0;
-}
-
-/** Pre-rendered frost that follows the header's bottom edge, including the dip around the logo. */
-function buildFrost(w: number, hh: number, extra: number, dpr: number, curve: Curve | null): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = Math.round(w * dpr); c.height = Math.round((hh + extra) * dpr);
-  const g = c.getContext("2d")!;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const rnd = Math.random;
-  const inCurve = (x: number) => !!curve && x > curve.x0 && x < curve.x0 + curve.w;
-  const edge = (x: number) => (curve && inCurve(x) ? curve.top + (curveV(((x - curve.x0) / curve.w) * 200) / 40) * curve.h : hh);
-  // soft snow drifts hanging off the edge: layered rolling waves, pale blue-grey at the back, white in front
-  const ph = rnd() * 6;
-  const layers = [
-    { d: 5, a: 3, f: 0.021, p: ph, top: "#ffffff", mid: "#ffffff", bot: "#f4f9fc" },
-  ];
-  for (const L of layers) {
-    const gr = g.createLinearGradient(0, hh - 16, 0, hh + L.d + L.a + 4);
-    gr.addColorStop(0, L.top); gr.addColorStop(0.45, L.mid); gr.addColorStop(1, L.bot);
-    const lower = (x: number) => edge(x) + L.d + L.a * Math.sin(x * L.f + L.p) + (L.a * 0.45) * Math.sin(x * L.f * 2.3 + L.p * 1.7);
-    g.beginPath();
-    g.moveTo(0, edge(0) - 16);
-    for (let x = 0; x <= w; x += 3) g.lineTo(x, edge(x) - 16);
-    for (let x = w; x >= 0; x -= 3) g.lineTo(x, lower(x));
-    g.closePath();
-    g.fillStyle = gr; g.fill();
-    // soft shadow crest line along the wave bottom to give the drift its rounded look
-    g.beginPath();
-    for (let x = 0; x <= w; x += 3) { const y = lower(x); if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
-    g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.stroke();
-  }
-  return c;
-}
-
 /** Frosted fir frame down both sides, cut from the pine-frost artwork (public/season). Height-scaled so it never stretches. */
 const sideImgs: { l?: HTMLImageElement; r?: HTMLImageElement } = {};
 function loadSides(done: () => void) {
@@ -219,27 +163,10 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, extra = EXTRA, sides: HTMLCanvasElement | null = null, frost: HTMLCanvasElement | null = null, frostH = 0, builtKey = "", seenKey = "", seenAt = 0, dprNow = 1, parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
-    const readCurve = (): Curve | null => {
-      const sv = host.querySelector<SVGElement>('svg[viewBox="0 0 200 40"]');
-      if (!sv) return null;
-      const r = sv.getBoundingClientRect(), hr = host.getBoundingClientRect();
-      return r.width > 1 ? { x0: r.left - hr.left, w: r.width, top: r.top - hr.top, h: r.height } : null;
-    };
-    const makeFrost = () => {
-      const hh = host.clientHeight, curve = readCurve();
-      frostH = hh + extra;
-      frost = buildFrost(w, hh, extra, dprNow, curve);
-      builtKey = keyOf();
-    };
-    // the frost must match the header's height and logo curve, which animate when the page scrolls
-    const keyOf = () => {
-      const c = readCurve();
-      return host.clientHeight + "|" + (c ? [c.x0, c.w, c.top, c.h].map(Math.round).join(",") : "-");
-    };
+    let w = 0, h = 0, extra = EXTRA, sides: HTMLCanvasElement | null = null, parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = host.clientWidth; dprNow = dpr;
+      w = host.clientWidth;
       const hero = document.querySelector<HTMLElement>(END_SELECTOR);
       extra = Math.max(EXTRA, hero ? hero.offsetHeight + hero.offsetTop + 8 : window.innerHeight - host.clientHeight);
       h = host.clientHeight + extra;
@@ -247,9 +174,6 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (effect === "snow") {
-        makeFrost();
-      }
       const n = count(effect, w);
       parts = Array.from({ length: n }, () => spawn(effect, w, h, true));
     };
@@ -269,15 +193,6 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       if (clipH <= 0) { raf = requestAnimationFrame(frame); return; }
       ctx.save();
       ctx.beginPath(); ctx.rect(0, 0, w, clipH); ctx.clip();
-      if (frost) {
-        const k = keyOf();
-        if (k !== seenKey) { seenKey = k; seenAt = now; }
-        if (k !== builtKey && now - seenAt > 120) makeFrost(); // rebuild once the header has stopped resizing
-      }
-      if (frost && builtKey === seenKey) {
-        ctx.globalAlpha = 1;
-        ctx.drawImage(frost, 0, 0, w, frostH);
-      }
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
         p.y += p.v * dt;

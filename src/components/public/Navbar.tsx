@@ -74,10 +74,15 @@ export function Navbar({ logoUrl, seasonMode = "off" }: Props) {
   );
 
   // an admin-uploaded logo still overrides the default brand mark
-  const src = !logoUrl || logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : logoUrl;
+  const brand = !logoUrl || logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : logoUrl;
+  // December snow mode swaps in the Christmas logo (pin wearing a Santa cap)
+  const xmas = seasonMode === "snow";
+  const src = xmas ? "/season/logo-christmas.webp" : brand;
   const logo = (img: string, className: string) => (
     <Link href="/" aria-label="TravelBeast Tourism home" className={cn("grid grid-rows-[minmax(0,1fr)] place-items-center", className)}>
-      <Image src={src} alt="TravelBeast Tourism" width={832} height={1000} priority className={cn("w-auto max-w-none object-contain", img)} />
+      <span className={cn("block", img)}>
+        <Image src={src} alt="TravelBeast Tourism" width={xmas ? 700 : 832} height={xmas ? 942 : 1000} priority className="h-full w-auto max-w-none object-contain" />
+      </span>
     </Link>
   );
 
@@ -100,7 +105,7 @@ export function Navbar({ logoUrl, seasonMode = "off" }: Props) {
           <nav className="flex items-center justify-evenly" aria-label="More">{right.map(link)}</nav>
         </div>
         <div className={cn("absolute left-1/2 top-0 z-10 hidden -translate-x-1/2 transition-all duration-300 lg:block", scrolled ? "h-[60px]" : "top-[6px] h-[110px]")}>
-          {logo(cn("relative h-[92px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.52]"), "h-full w-[134px]")}
+          {logo(cn("relative h-[92px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.52]"),"h-full w-[134px]")}
         </div>
 
         {/* mobile / tablet */}
@@ -110,7 +115,7 @@ export function Navbar({ logoUrl, seasonMode = "off" }: Props) {
           </Link>
           {dip("h-4 w-[160px] md:w-[200px]")}
           <div className={cn("absolute left-1/2 top-0 z-10 -translate-x-1/2 transition-all duration-300", scrolled ? "h-14" : "h-[78px]")}>
-            {logo(cn("relative h-[68px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.65]"), "h-full w-[88px]")}
+            {logo(cn("relative h-[68px] transform-gpu transition-transform duration-300", scrolled && "scale-[0.65]"),"h-full w-[88px]")}
           </div>
           <button
             className="grid h-11 w-11 place-items-center rounded-full hover-colorful bg-sunset text-white shadow"
