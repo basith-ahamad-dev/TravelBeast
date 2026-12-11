@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import type { WebsiteSettings } from "@prisma/client";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
+import { SeasonEffects } from "@/components/public/SeasonEffects";
 import { Mail, Phone } from "@/components/ui/ContactIcons";
 import { sitePhoto } from "@/data/site-photos";
 import { LegalToc } from "@/components/public/LegalToc";
@@ -36,6 +37,7 @@ export function LegalPage({ s, banner, title, updated, intro, contactIntro, sect
           <div className="mt-4 h-1 w-14 rounded bg-gold" />
           <p className="mt-4 text-sm text-white/85">Last Updated: {updated}</p>
         </div>
+        <SeasonEffects />
         <TravelRouteDivider />
       </section>
 

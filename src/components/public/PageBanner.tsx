@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
+import { SeasonEffects } from "@/components/public/SeasonEffects";
 
 /** The one hero used by every inner page, styled after the home hero. */
 export function PageBanner({ title, subtitle, image, script = "TravelBeast Tourism", crumbs, children }: {
@@ -31,6 +32,7 @@ export function PageBanner({ title, subtitle, image, script = "TravelBeast Touri
           </nav>
         )}
       </div>
+      <SeasonEffects />
       <TravelRouteDivider />
     </section>
   );

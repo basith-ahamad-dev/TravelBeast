@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SeasonEffects } from "@/components/public/SeasonEffects";
 import type { SeasonMode } from "@/data/season";
 
 const left = [
@@ -75,13 +74,18 @@ export function Navbar({ logoUrl, seasonMode = "off" }: Props) {
 
   // an admin-uploaded logo still overrides the default brand mark
   const brand = !logoUrl || logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : logoUrl;
-  // December snow mode swaps in the Christmas logo (pin wearing a Santa cap)
-  const xmas = seasonMode === "snow";
-  const src = xmas ? "/season/logo-christmas.webp" : brand;
+  // seasonal logos: snow swaps in the Christmas logo (pin wearing a Santa cap), sunshine the summer sunrise logo, petals the spring blossom logo, rain the tropical rain logo, leaves the autumn travel logo
+  const seasonal = seasonMode === "snow" ? { src: "/season/logo-christmas.webp", w: 700, h: 942 }
+    : seasonMode === "sunshine" ? { src: "/season/logo-sunshine.webp", w: 976, h: 1165 }
+    : seasonMode === "petals" ? { src: "/season/logo-petals.webp", w: 949, h: 1018 }
+    : seasonMode === "rain" ? { src: "/season/logo-rain.webp", w: 1126, h: 1079 }
+    : seasonMode === "leaves" ? { src: "/season/logo-leaves.webp", w: 1024, h: 1032 }
+    : null;
+  const src = seasonal?.src ?? brand;
   const logo = (img: string, className: string) => (
     <Link href="/" aria-label="TravelBeast Tourism home" className={cn("grid grid-rows-[minmax(0,1fr)] place-items-center", className)}>
       <span className={cn("block", img)}>
-        <Image src={src} alt="TravelBeast Tourism" width={xmas ? 700 : 832} height={xmas ? 942 : 1000} priority className="h-full w-auto max-w-none object-contain" />
+        <Image src={src} alt="TravelBeast Tourism" width={seasonal?.w ?? 832} height={seasonal?.h ?? 1000} priority className="h-full w-auto max-w-none object-contain" />
       </span>
     </Link>
   );
@@ -96,7 +100,6 @@ export function Navbar({ logoUrl, seasonMode = "off" }: Props) {
   // one white surface edge to edge; the logo sits in a curve that dips into the page below
   return (
     <header className={cn("sticky top-0 z-40 bg-white text-ink transition-[box-shadow,margin] duration-300", scrolled && "mb-4 lg:mb-9")}>
-      <SeasonEffects mode={seasonMode} />
         <div className="relative mx-auto max-w-[1240px] px-4">
         <div className={cn("relative hidden items-center transition-[height] duration-300 lg:grid lg:grid-cols-[1fr_180px_1fr] xl:grid-cols-[1fr_220px_1fr]", scrolled ? "h-[60px]" : "h-[96px]")}>
           <nav className="flex items-center justify-evenly" aria-label="Main">{left.map(link)}</nav>

@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Turbopack (next dev) gets images.loaderFile as a backslash path on Windows and cannot resolve it,
+  // which throws "missing loader prop"; point it at the loader with a forward-slash path instead.
+  turbopack: {
+    resolveAlias: {
+      "next/dist/shared/lib/image-loader": "./src/lib/image-loader.ts",
+      "next/dist/esm/shared/lib/image-loader": "./src/lib/image-loader.ts",
+    },
+  },
   images: {
     // Vercel's image optimizer quota ran out (402 errors, images showed only alt text):
     // a custom loader serves photos directly, with Cloudinary doing its own resizing.

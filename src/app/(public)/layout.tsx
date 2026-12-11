@@ -3,6 +3,7 @@ import { ScrollButton } from "@/components/public/ScrollButton";
 import { CursorGlow } from "@/components/public/CursorGlow";
 import { Navbar } from "@/components/public/Navbar";
 import { isSeasonMode } from "@/data/season";
+import { SeasonProvider } from "@/components/public/SeasonEffects";
 import { Footer } from "@/components/public/Footer";
 import { getSettings, listDestinations } from "@/lib/queries";
 import { whatsappLink } from "@/lib/utils";
@@ -13,12 +14,13 @@ export const revalidate = 300;
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const [settings, destinations] = await Promise.all([getSettings(), listDestinations()]);
+  const season = isSeasonMode(settings.seasonMode) ? settings.seasonMode : "off";
   const wa = whatsappLink(settings.whatsapp, "Hello TravelBeast, I would like to know more about your packages.");
   return (
     <>
       <Preloader logoSrc={!settings.logoUrl || settings.logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : settings.logoUrl} />
-      <Navbar logoUrl={settings.logoUrl} seasonMode={isSeasonMode(settings.seasonMode) ? settings.seasonMode : "off"} />
-      <main className="public relative">{children}</main>
+      <Navbar logoUrl={settings.logoUrl} seasonMode={season} />
+      <main className="public relative"><SeasonProvider mode={season}>{children}</SeasonProvider></main>
       <Footer s={settings} destinations={destinations} />
       <ScrollButton />
       <CursorGlow />

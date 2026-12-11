@@ -22,6 +22,7 @@ import { HeroSlider } from "@/components/public/HeroSlider";
 import { LocalTime } from "@/components/public/LocalTime";
 import { HeroWaves } from "@/components/public/HeroWaves";
 import { BrochureBanner } from "@/components/public/BrochureBanner";
+import { SeasonEffects } from "@/components/public/SeasonEffects";
 
 const fallbackAbout = [
   "We plan every TravelBeast trip around the traveller: clean, well-kept stays, smooth transfers and itineraries designed so the whole experience flows seamlessly.",
@@ -91,6 +92,7 @@ export default async function HomePage() {
           <div className="md:hidden"><HeroSlider slides={[...mobileHeroSlides, ...heroSlides(settings).filter((s) => !/slide-(11-beach-resort|13-tea-plantation)/.test(s.src))]} /></div>
           <div className="hidden md:block"><HeroSlider slides={heroSlides(settings)} /></div>
           <HeroWaves />
+          <SeasonEffects />
           <LocalTime className="relative z-20 mb-[clamp(16px,3svh,28px)] mt-auto max-md:-translate-y-[clamp(8px,2svh,20px)] w-full shrink-0 md:mb-0 md:mt-10" />
 
           {/* left progress tick */}

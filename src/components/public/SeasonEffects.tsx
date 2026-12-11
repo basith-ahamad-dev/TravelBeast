@@ -1,60 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { type SeasonEffect, type SeasonMode } from "@/data/season";
 
 /**
- * Decorative seasonal particles around the header (one light canvas, no layout impact).
- * It sits behind the header content, ignores the pointer, pauses when hidden and is skipped for reduced motion.
+ * Decorative seasonal particles inside page heroes only (one light canvas, no layout impact).
+ * It fills its parent (the hero), scrolls away with it, ignores the pointer, pauses when off screen and is skipped for reduced motion.
  */
 
-const EXTRA = 130; // minimum px the effect falls below the header bar
-const END_SELECTOR = "[data-season-end]"; // the effect runs down to the bottom of this element (the hero)
+type P = { x: number; y: number; r: number; v: number; o: number; ph: number; sw: number; rot: number; vr: number; c: string; k: number; s: number };
 
-type P = { x: number; y: number; r: number; v: number; o: number; ph: number; sw: number; rot: number; vr: number; c: string; k: number };
+// autumn leaves are drawn from flat leaf sprites (public/season/leaves), loaded once and shared
+const LEAF_SPRITES = [1, 2, 3, 4, 5, 6].map((n) => `/season/leaves/leaf-${n}.webp`);
+let leafImgs: HTMLImageElement[] | null = null;
+let dropImg: HTMLImageElement | null = null;
+function dropImage() {
+  if (!dropImg) { dropImg = new Image(); dropImg.decoding = "async"; dropImg.src = "/season/raindrop.webp"; }
+  return dropImg;
+}
+function leafImages() {
+  if (!leafImgs) leafImgs = LEAF_SPRITES.map((src) => { const img = new Image(); img.decoding = "async"; img.src = src; return img; });
+  return leafImgs;
+}
 
 const PALETTE: Record<SeasonEffect, string[]> = {
   snow: ["255,255,255"],
   sunshine: ["255,196,60", "255,170,40", "255,214,110"],
   petals: ["248,160,190", "252,205,222", "255,255,255", "244,132,172"],
   rain: ["70,140,190"],
-  leaves: ["76,154,82", "118,170,72", "214,160,32", "226,176,60"],
+  leaves: ["0"], // unused: leaves are sprites
 };
 
-/** Frosted fir frame down both sides, cut from the pine-frost artwork (public/season). Height-scaled so it never stretches. */
-const sideImgs: { l?: HTMLImageElement; r?: HTMLImageElement } = {};
-function loadSides(done: () => void) {
-  (["l", "r"] as const).forEach((k) => {
-    if (sideImgs[k]) return;
-    const im = new Image();
-    im.onload = () => { sideImgs[k] = im; done(); };
-    im.src = k === "l" ? "/season/frost-left.webp" : "/season/frost-right.webp";
-  });
-}
-function buildSides(w: number, h: number, dpr: number): HTMLCanvasElement | null {
-  if (!sideImgs.l || !sideImgs.r) return null;
-  const c = document.createElement("canvas");
-  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-  const g = c.getContext("2d")!;
-  g.scale(dpr, dpr);
-  const sw = Math.min(w * 0.22, Math.max(70, h * (330 / 1400))); // strip width on screen
-  const sh = sw * (1400 / 330);                                   // keep the artwork's proportions
-  for (let y = 0; y < h; y += sh - 2) {
-    g.drawImage(sideImgs.l, 0, y, sw, sh);
-    g.drawImage(sideImgs.r, w - sw, y, sw, sh);
-  }
-  return c;
-}
-
 function count(effect: SeasonEffect, w: number) {
-  const per: Record<SeasonEffect, number> = { snow: 90, sunshine: 30, petals: 26, rain: 46, leaves: 20 };
+  const per: Record<SeasonEffect, number> = { snow: 90, sunshine: 30, petals: 26, rain: 60, leaves: 20 };
   return Math.round(Math.min(1, Math.max(0.4, w / 1200)) * per[effect]);
 }
 
 function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
   const rnd = Math.random;
   const c = PALETTE[effect][Math.floor(rnd() * PALETTE[effect].length)];
-  const p: P = { x: rnd() * w, y: first ? rnd() * h : -20, r: 0, v: 0, o: 0, ph: rnd() * 6.28, sw: 0, rot: rnd() * 6.28, vr: 0, c, k: rnd() };
+  const p: P = { x: rnd() * w, y: first ? rnd() * h : -20, r: 0, v: 0, o: 0, ph: rnd() * 6.28, sw: 0, rot: rnd() * 6.28, vr: 0, c, k: rnd(), s: Math.floor(rnd() * LEAF_SPRITES.length) };
   switch (effect) {
     case "snow": { // three depth layers like a real snowfall: far specks, mid flakes, big soft blurred near flakes
       const d = rnd(), depth = d > 0.8 ? 2 : d > 0.5 ? 1 : 0;
@@ -67,8 +52,11 @@ function spawn(effect: SeasonEffect, w: number, h: number, first: boolean): P {
       break; }
     case "sunshine": p.r = 1.6 + rnd() * 3.4; p.v = -(6 + rnd() * 10); p.o = 0.3 + rnd() * 0.5; p.sw = 8 + rnd() * 12; if (!first) p.y = h + 10; break;
     case "petals": p.r = 4 + rnd() * 4; p.v = 20 + rnd() * 18; p.o = 0.6 + rnd() * 0.35; p.sw = 16 + rnd() * 20; p.vr = (rnd() - 0.5) * 2.4; break;
-    case "rain": p.r = 9 + rnd() * 14; p.v = 330 + rnd() * 170; p.o = 0.12 + rnd() * 0.22; p.sw = 0; p.y = first ? rnd() * h : -30; break;
-    case "leaves": p.r = 6 + rnd() * 5; p.v = 22 + rnd() * 20; p.o = 0.7 + rnd() * 0.25; p.sw = 20 + rnd() * 26; p.vr = (rnd() - 0.5) * 1.8; break;
+    case "rain":
+      if (p.k < 0.4) { p.r = 6 + rnd() * 6; p.v = 220 + rnd() * 120; p.o = 0.75 + rnd() * 0.25; } // raindrop sprite (public/season/raindrop.webp)
+      else { p.r = 9 + rnd() * 14; p.v = 330 + rnd() * 170; p.o = 0.12 + rnd() * 0.22; } // thin streak
+      p.sw = 0; p.y = first ? rnd() * h : -30; break;
+    case "leaves": p.r = 11 + rnd() * 9; p.v = 24 + rnd() * 22; p.o = 0.85 + rnd() * 0.15; p.sw = 20 + rnd() * 26; p.vr = (rnd() - 0.5) * 1.8; break;
   }
   return p;
 }
@@ -111,6 +99,12 @@ function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: numb
     g.addColorStop(1, `rgba(${p.c},0)`);
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(x, p.y, p.r * 2.6, 0, 6.283); ctx.fill();
+  } else if (effect === "rain" && p.k < 0.4) {
+    const img = dropImage();
+    if (img.complete && img.naturalWidth) {
+      const dh = p.r * 2, dw = dh * (img.naturalWidth / img.naturalHeight); // r is half the drop height
+      ctx.drawImage(img, x - dw / 2, p.y - dh / 2, dw, dh);
+    }
   } else if (effect === "rain") {
     ctx.strokeStyle = `rgba(${p.c},1)`;
     ctx.lineWidth = 1;
@@ -122,6 +116,16 @@ function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: numb
     ctx.rotate(p.rot);
     const flip = Math.cos(t * 1.4 + p.ph); // tumbles as if turning in the air
     ctx.scale(1, 0.35 + 0.65 * Math.abs(flip));
+    if (effect === "leaves") {
+      const img = leafImages()[p.s];
+      if (img.complete && img.naturalWidth) {
+        const k = (p.r * 2) / Math.max(img.naturalWidth, img.naturalHeight); // r is half the sprite's longer side
+        const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+        ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+      }
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle = `rgb(${p.c})`;
     ctx.beginPath();
     if (effect === "petals") {
@@ -130,19 +134,21 @@ function draw(ctx: CanvasRenderingContext2D, effect: SeasonEffect, p: P, x: numb
       ctx.bezierCurveTo(-p.r * 0.8, p.r * 0.8, -p.r * 0.95, -p.r * 0.7, 0, -p.r);
       ctx.fill();
       if (p.c === "255,255,255") { ctx.strokeStyle = "rgba(240,150,185,0.8)"; ctx.lineWidth = 0.8; ctx.stroke(); }
-    } else {
-      ctx.moveTo(0, -p.r * 1.2);
-      ctx.bezierCurveTo(p.r * 1.0, -p.r * 0.4, p.r * 0.8, p.r * 0.7, 0, p.r * 1.2);
-      ctx.bezierCurveTo(-p.r * 0.8, p.r * 0.7, -p.r * 1.0, -p.r * 0.4, 0, -p.r * 1.2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 0.7;
-      ctx.beginPath(); ctx.moveTo(0, -p.r * 1.1); ctx.lineTo(0, p.r * 1.1); ctx.stroke();
     }
     ctx.restore();
   }
 }
 
-export function SeasonEffects({ mode }: { mode: SeasonMode }) {
+// the public layout provides the admin-chosen season once, so every page hero can show it
+const SeasonCtx = createContext<SeasonMode>("off");
+export function SeasonProvider({ mode, children }: { mode: SeasonMode; children: React.ReactNode }) {
+  return <SeasonCtx.Provider value={mode}>{children}</SeasonCtx.Provider>;
+}
+
+/** Place inside a `relative overflow-hidden` hero; reads the season from SeasonProvider unless `mode` is given. */
+export function SeasonEffects({ mode: forced }: { mode?: SeasonMode }) {
+  const fromLayout = useContext(SeasonCtx);
+  const mode = forced ?? fromLayout;
   const ref = useRef<HTMLCanvasElement>(null);
   const [still, setStill] = useState(false); // canvas mounts with the first render so snow starts right after hydration; reduced-motion users switch it off in the effect below
 
@@ -163,22 +169,18 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let w = 0, h = 0, extra = EXTRA, sides: HTMLCanvasElement | null = null, parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
+    let w = 0, h = 0, parts: P[] = [], raf = 0, last = 0, t = 0, visible = true;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = host.clientWidth;
-      const hero = document.querySelector<HTMLElement>(END_SELECTOR);
-      extra = Math.max(EXTRA, hero ? hero.offsetHeight + hero.offsetTop + 8 : window.innerHeight - host.clientHeight);
-      h = host.clientHeight + extra;
-      canvas.style.height = `${h}px`;
+      h = host.clientHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = count(effect, w);
-      parts = Array.from({ length: n }, () => spawn(effect, w, h, true));
+      parts = Array.from({ length: count(effect, w) }, () => spawn(effect, w, h, true));
     };
     size();
-    const ro = new ResizeObserver(() => { if (host.clientWidth !== w) size(); });
+    const ro = new ResizeObserver(() => { if (host.clientWidth !== w || host.clientHeight !== h) size(); });
     ro.observe(host);
 
     const frame = (now: number) => {
@@ -187,12 +189,6 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now; t += dt;
       ctx.clearRect(0, 0, w, h);
-      // keep the effect inside the hero: stop at its bottom edge, also while the page scrolls
-      const heroEl = document.querySelector<HTMLElement>(END_SELECTOR);
-      const clipH = heroEl ? Math.min(h, Math.max(0, heroEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top)) : h;
-      if (clipH <= 0) { raf = requestAnimationFrame(frame); return; }
-      ctx.save();
-      ctx.beginPath(); ctx.rect(0, 0, w, clipH); ctx.clip();
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
         p.y += p.v * dt;
@@ -201,7 +197,6 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
         draw(ctx, effect, p, x, t);
         if (p.v > 0 ? p.y > h + 20 : p.y < -20) parts[i] = spawn(effect, w, h, false);
       }
-      ctx.restore();
       raf = requestAnimationFrame(frame);
     };
     const start = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -219,8 +214,6 @@ export function SeasonEffects({ mode }: { mode: SeasonMode }) {
   }, [effect, still]);
 
   if (!effect || still) return null;
-  // sits behind the header content; pointer events pass straight through
-  return (
-    <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full" style={{ height: `calc(100% + ${EXTRA}px)` }} />
-  );
+  // fills the hero; pointer events pass straight through
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 z-10 h-full w-full" />;
 }

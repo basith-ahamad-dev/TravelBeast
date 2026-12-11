@@ -14,12 +14,17 @@ async function unusedFiles() {
   return files.filter((f) => !used.has(f.name) && !isBuiltIn(f.name));
 }
 
-/** Size of the whole database file; falls back to the photo total if the server refuses the PRAGMA. */
+/**
+ * Space the database's data takes up; falls back to the photo total if the server refuses the PRAGMA.
+ * Free pages (left by deleted rows) are not counted: SQLite reuses them before the file grows,
+ * so counting the whole file would hide new uploads until that free space ran out.
+ */
 async function databaseBytes(fallback: number) {
   try {
-    const [count] = await db.$queryRawUnsafe<Record<string, unknown>[]>("PRAGMA page_count");
-    const [size] = await db.$queryRawUnsafe<Record<string, unknown>[]>("PRAGMA page_size");
-    const total = Number(count.page_count) * Number(size.page_size);
+    const pragma = async (name: string) =>
+      Number((await db.$queryRawUnsafe<Record<string, unknown>[]>(`PRAGMA ${name}`))[0]?.[name]);
+    const [count, free, size] = await Promise.all([pragma("page_count"), pragma("freelist_count"), pragma("page_size")]);
+    const total = (count - (free || 0)) * size;
     if (total > 0) return { total, exact: true };
   } catch (e) {
     console.error("Could not read the database size", e);
