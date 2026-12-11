@@ -2,13 +2,13 @@
 const nextConfig = {
   poweredByHeader: false,
   images: {
-    // fewer widths = fewer Vercel image transformations per photo (defaults generate up to 16)
+    // Vercel's image optimizer quota ran out (402 errors, images showed only alt text):
+    // a custom loader serves photos directly, with Cloudinary doing its own resizing.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     deviceSizes: [640, 828, 1200, 1920],
     imageSizes: [64, 128, 256, 384],
-    formats: ["image/webp"],
     qualities: [75, 90],
-    // keep optimized copies for 31 days; uploads get unique file names, so nothing goes stale
-    minimumCacheTTL: 2678400,
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },
