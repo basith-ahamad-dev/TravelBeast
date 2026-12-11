@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Loader2, Star, Upload } from "lucide-react";
 import { Pencil, Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
-import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
+import { ImageUploader, ImageSizeLabel, type UploadedImage } from "@/components/admin/ImageUploader";
 import { DeleteButton, EmptyState, Field, Notice } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/Modal";
 
@@ -148,6 +148,7 @@ export function GalleryManager({ rows, destinations, packages }: { rows: Gallery
               <div className="p-3">
                 <p className="truncate text-sm font-semibold">{r.title}</p>
                 <p className="truncate text-xs text-slate-500">{r.destinationName || r.packageTitle || "Unassigned"}</p>
+                <ImageSizeLabel url={r.url} className="mt-0.5" />
                 <div className="mt-2 flex justify-end">
                   <button className="grid h-9 w-9 place-items-center rounded-lg text-ocean hover:bg-mist" aria-label={`Edit ${r.title}`} onClick={() => setEditing(r)}><Pencil className="h-4 w-4" /></button>
                   <DeleteButton url={`/api/gallery/${r.id}`} label={r.title} />

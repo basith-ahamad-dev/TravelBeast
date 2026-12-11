@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "@/components/ui/ContactIcons";
 import { Facebook, Instagram, Youtube, TikTok, WhatsApp } from "@/components/ui/BrandIcons";
-import { Watermark } from "@/components/ui/DisplayHeading";
 import type { WebsiteSettings } from "@prisma/client";
 import { whatsappLink } from "@/lib/utils";
 
@@ -24,10 +23,8 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
   const col = "border-white/20 lg:border-l lg:pl-12";
   return (
     <footer className="relative overflow-hidden bg-deep text-white">
-      {/* brand watermark */}
-      <div className="relative h-[clamp(90px,13vw,200px)] border-b border-white/25">
-        <Watermark text="Travel Beast" className="top-6 text-gold/30" />
-      </div>
+      {/* top gap + divider line */}
+      <div className="h-6 border-b border-white/25" />
 
       {/* link columns */}
       <div className="container-page max-w-[1300px]">

@@ -27,6 +27,28 @@ function fmtBytes(n: number) {
   return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
+/** Shows "W × H px" and file size for an already-saved image, read from the file itself. */
+export function ImageSizeLabel({ url, className = "" }: { url: string; className?: string }) {
+  const [dim, setDim] = useState("");
+  const [bytes, setBytes] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const im = new window.Image();
+    im.onload = () => { if (alive) setDim(`${im.naturalWidth} × ${im.naturalHeight} px`); };
+    im.src = url;
+    fetch(url, { method: "HEAD" })
+      .then(async (r) => {
+        let n = Number(r.headers.get("content-length"));
+        if (!n) n = (await (await fetch(url)).blob()).size;
+        if (alive && n) setBytes(n);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [url]);
+  if (!dim && !bytes) return null;
+  return <p className={`text-[11px] font-medium text-slate-600 ${className}`}>{dim}{dim && bytes ? " · " : ""}{bytes ? fmtBytes(bytes) : ""}</p>;
+}
+
 /** Resizes a big photo in the browser (longest side 2400px) so it uploads fast and loads fast. */
 async function shrink(f: File): Promise<File> {
   if (f.size <= SHRINK_ABOVE) return f;
@@ -211,9 +233,17 @@ export function ImageUploader({
                   </button>
                 )}
               </div>
-              <p className="mt-1 truncate text-center text-[11px] font-medium text-slate-600" title="Size of the uploaded image">
-                {[dims[img.url] ?? (img.width && img.height ? `${img.width} × ${img.height} px` : ""), img.bytes || sizes[img.url] ? fmtBytes((img.bytes || sizes[img.url])!) : ""].filter(Boolean).join(" · ") || "Loading size…"}
-              </p>
+              {(() => {
+                const d = dims[img.url] ?? (img.width && img.height ? `${img.width} × ${img.height} px` : "");
+                const b = img.bytes || sizes[img.url];
+                return (
+                  <p className="mt-1 text-center text-[11px] font-medium leading-tight text-slate-600" title="Size of the uploaded image">
+                    {d && <span className="block">{d}</span>}
+                    {b ? <span className="block">{fmtBytes(b)}</span> : null}
+                    {!d && !b && "Loading size…"}
+                  </p>
+                );
+              })()}
               </li>
             ))}
             {busy.map((b) => (
