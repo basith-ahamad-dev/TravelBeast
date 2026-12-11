@@ -210,6 +210,7 @@ model WebsiteSettings {
   tiktokUrl    String?
   youtubeUrl   String?
   logoUrl      String?
+  footerLogoUrl String? // white logo on the dark footer; empty = built-in Arizona Group logo
   heroTitle    String   @default("It's Time to Explore Sri Lanka")
   heroSubtitle String   @default("TravelBeast Tourism crafts carefully planned journeys to unforgettable destinations.")
   heroImageUrl String?

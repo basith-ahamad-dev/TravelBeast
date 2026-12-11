@@ -10,10 +10,14 @@ import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploa
 import { Field, Notice } from "@/components/admin/ui";
 import { homeGroups } from "@/data/home-content";
 
+// shown in the preview while no custom logo is uploaded; never saved
+const DEFAULT_HEADER_LOGO = "/images/brand/logo-full.png";
+const DEFAULT_FOOTER_LOGO = "/images/brand/logo-footer-arizona.png";
+
 export type SettingsData = {
   companyName: string; email: string; phone: string; whatsapp: string; address: string;
   facebookUrl: string; instagramUrl: string; tiktokUrl: string; youtubeUrl: string;
-  heroTitle: string; heroSubtitle: string; logoUrl: string;
+  heroTitle: string; heroSubtitle: string; logoUrl: string; footerLogoUrl: string;
   aboutText: string; mission: string; vision: string; footerText: string;
   homeContent: Record<string, string>;
 };
@@ -21,7 +25,8 @@ export type SettingsData = {
 export function SettingsForm({ initial }: { initial: SettingsData }) {
   const router = useRouter();
   const [s, setS] = useState(initial);
-  const [logo, setLogo] = useState<UploadedImage[]>(initial.logoUrl ? [{ url: initial.logoUrl }] : []);
+  const [logo, setLogo] = useState<UploadedImage[]>(initial.logoUrl && initial.logoUrl !== "/images/brand/logo.jpg" ? [{ url: initial.logoUrl }] : []);
+  const [footerLogo, setFooterLogo] = useState<UploadedImage[]>(initial.footerLogoUrl ? [{ url: initial.footerLogoUrl }] : []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ok, setOk] = useState(false);
@@ -34,7 +39,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
     setBusy(true); setError(""); setFields({}); setOk(false);
-    const r = await api("/api/settings", "PUT", { ...s, logoUrl: logo[0]?.url ?? "" });
+    const r = await api("/api/settings", "PUT", { ...s, logoUrl: logo[0]?.url ?? "", footerLogoUrl: footerLogo[0]?.url ?? "" });
     setBusy(false);
     if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
     setOk(true);
@@ -53,7 +58,25 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
       <section className="card space-y-4 p-6">
         <h2 className="text-lg">Company contact information</h2>
         {text("companyName", "Company name *")}
-        <ImageUploader size="512 × 512 px (square, PNG)" label="Website logo" value={logo} onChange={setLogo} hint="Leave empty to use the default TravelBeast logo. Square image on a white background works best." />
+        <div className="grid gap-4 md:grid-cols-2">
+          <ImageUploader
+            size="600 × 720 px (portrait, transparent PNG)"
+            label="Header logo"
+            value={logo.length ? logo : [{ url: DEFAULT_HEADER_LOGO }]}
+            onChange={(v) => setLogo(v.filter((i) => i.url !== DEFAULT_HEADER_LOGO))}
+            fit="contain"
+            hint="Shown in the white header: 92 px tall on desktop, 68 px on mobile. Leave empty to use the default TravelBeast logo."
+          />
+          <ImageUploader
+            size="800 × 345 px (wide, white logo on transparent PNG)"
+            label="Footer logo"
+            value={footerLogo.length ? footerLogo : [{ url: DEFAULT_FOOTER_LOGO }]}
+            onChange={(v) => setFooterLogo(v.filter((i) => i.url !== DEFAULT_FOOTER_LOGO))}
+            fit="contain"
+            previewBg="bg-deep"
+            hint="Shown on the dark blue footer: 256 px wide on desktop, 240 px on tablet, 200 px on mobile. Use a white or light logo. Leave empty to use the default TravelBeast by Arizona Group logo."
+          />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {text("email", "Email", { type: "email" })}
           {text("phone", "Phone")}

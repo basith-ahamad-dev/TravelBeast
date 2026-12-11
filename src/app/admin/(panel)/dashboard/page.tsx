@@ -32,6 +32,12 @@ export default async function DashboardPage() {
       storage={storage}
       counts={{ tours, destinations: destinations.length, gallery, reviews, newEnquiries }}
       todo={todo}
+      logos={{
+        header: !settings.logoUrl || settings.logoUrl === "/images/brand/logo.jpg" ? "/images/brand/logo-full.png" : settings.logoUrl,
+        footer: settings.footerLogoUrl || "/images/brand/logo-footer-arizona.png",
+        headerCustom: !!settings.logoUrl && settings.logoUrl !== "/images/brand/logo.jpg",
+        footerCustom: !!settings.footerLogoUrl,
+      }}
       recent={recent.map((i) => ({ id: i.id, name: i.name, about: i.tour?.title ?? i.package?.title ?? i.message, createdAt: i.createdAt, status: i.status }))}
     />
   );

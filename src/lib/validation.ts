@@ -146,6 +146,7 @@ export const settingsSchema = z.object({
   heroSubtitle: required(400, "Hero subtitle"),
   heroImageUrl: imageUrl.or(z.literal("")).nullish(),
   logoUrl: imageUrl.or(z.literal("")).nullish(),
+  footerLogoUrl: imageUrl.or(z.literal("")).nullish(),
   aboutText: text(5000).default(""),
   mission: text(1500).default(""),
   vision: text(1500).default(""),

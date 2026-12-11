@@ -86,7 +86,7 @@ export async function referencedNames() {
     db.review.findMany({ select: { avatarUrl: true } }),
     db.reviewImage.findMany({ select: { url: true } }),
     db.galleryImage.findMany({ select: { url: true } }),
-    db.websiteSettings.findMany({ select: { logoUrl: true, heroImageUrl: true, sitePhotos: true } }),
+    db.websiteSettings.findMany({ select: { logoUrl: true, footerLogoUrl: true, heroImageUrl: true, sitePhotos: true } }),
     db.tourPackage.findMany({ select: { coverUrl: true } }),
     db.tourItineraryDay.findMany({ select: { imageUrl: true } }),
     db.tourImage.findMany({ select: { url: true } }),

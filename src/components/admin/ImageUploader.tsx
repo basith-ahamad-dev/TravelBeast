@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
-import { Crosshair, Loader2, UploadCloud, X, Star } from "lucide-react";
+import { Crosshair, Loader2, X, Star } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { FocusPicker } from "@/components/admin/FocusPicker";
@@ -35,6 +35,8 @@ export function ImageUploader({
   size,
   focus,
   onFocus,
+  fit = "cover",
+  previewBg,
 }: {
   value: UploadedImage[];
   onChange: (v: UploadedImage[]) => void;
@@ -48,6 +50,10 @@ export function ImageUploader({
   focus?: FocusMap;
   /** Save a focus point ("" resets it); resolves false if saving failed. */
   onFocus?: (url: string, point: string) => Promise<boolean>;
+  /** "contain" shows the whole image (logos); "cover" fills the tile (photos). */
+  fit?: "cover" | "contain";
+  /** Background class for the preview tile, e.g. a dark one for a white logo. */
+  previewBg?: string;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -121,8 +127,8 @@ export function ImageUploader({
         {(value.length > 0 || busy.length > 0) && (
           <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {value.map((img, i) => (
-              <li key={img.url} className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-white ring-1 ring-black/10">
-                <Image src={img.url} alt={img.alt || "Uploaded image"} fill sizes="200px" className="object-cover" style={focus?.[img.url] ? { objectPosition: focusPosition(focus[img.url]) } : undefined} />
+              <li key={img.url} className={cn("group relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-black/10", previewBg ?? "bg-white")}>
+                <Image src={img.url} alt={img.alt || "Uploaded image"} fill sizes="200px" className={fit === "contain" ? "object-contain p-3" : "object-cover"} style={focus?.[img.url] ? { objectPosition: focusPosition(focus[img.url]) } : undefined} />
                 <button
                   type="button"
                   onClick={() => remove(img)}
@@ -172,7 +178,11 @@ export function ImageUploader({
           onChange={(e) => e.target.files && handleFiles(e.target.files)}
         />
         <label htmlFor={id} className="flex cursor-pointer flex-col items-center gap-1 py-4 text-center text-sm text-slate-600 hover:text-ocean">
-          <UploadCloud className="h-8 w-8 text-ocean" />
+          <span
+            aria-hidden
+            className="h-9 w-9 bg-ocean"
+            style={{ mask: "url(/images/icons/upload-cloud.png) center / contain no-repeat", WebkitMask: "url(/images/icons/upload-cloud.png) center / contain no-repeat" }}
+          />
           <span className="font-semibold text-ink">{multiple ? "Click to upload images" : value.length ? "Replace image" : "Click to upload an image"}</span>
           <span>or drag and drop · JPG, PNG, WebP · up to 8 MB each</span>
         </label>

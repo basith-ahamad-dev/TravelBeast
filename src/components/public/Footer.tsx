@@ -33,8 +33,16 @@ export function Footer({ s, destinations = [] }: { s: WebsiteSettings; destinati
       <div className="container-page max-w-[1300px]">
         <div className="grid grid-cols-2 gap-x-6 md:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1.1fr_1fr] lg:gap-x-0">
           <div className="col-span-full py-10 lg:col-span-1 lg:pr-8">
-            <Link href="/" className="inline-block rounded-2xl bg-white p-3 shadow-lg" aria-label={s.companyName}>
-              <Image src="/images/brand/logo-full.png" alt={s.companyName} width={832} height={1000} className="h-32 w-auto object-contain" />
+            <Link href="/" className="block max-w-full transition hover:opacity-90" aria-label={s.companyName}>
+              <Image
+                src={s.footerLogoUrl || "/images/brand/logo-footer-arizona.png"}
+                alt={s.footerLogoUrl ? s.companyName : `${s.companyName} by Arizona Group`}
+                width={800}
+                height={345}
+                sizes="(min-width: 1024px) 280px, (min-width: 640px) 260px, 220px"
+                // width capped per breakpoint, height capped too so an uploaded logo of any shape stays in proportion
+                className="h-auto max-h-[120px] w-auto max-w-[min(220px,100%)] object-contain sm:max-w-[min(260px,100%)] lg:max-w-[min(280px,100%)]"
+              />
             </Link>
             <ul className="mt-5 space-y-2.5 text-sm text-white/85">
               {s.phone && <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> <a href={`tel:${s.phone}`} className="hover:text-gold">{s.phone}</a></li>}

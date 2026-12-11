@@ -1,16 +1,22 @@
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, ChevronRight, ImageUp, Images, Inbox, Map, MapPin, Route, Settings, Star } from "lucide-react";
-import { Plus } from "@/components/admin/AdminIcons";
+import { AlertCircle, CheckCircle2, ChevronRight } from "lucide-react";
+import { Inbox, Plus } from "@/components/admin/AdminIcons";
 import { cn, formatDate } from "@/lib/utils";
 import { StorageMeter } from "@/components/admin/StorageMeter";
 
+/** Draws one of the PNG icons in public/images/admin-icons as a mask, so it takes the current text colour. */
+function MaskIcon({ name, className }: { name: string; className?: string }) {
+  const url = `url(/images/admin-icons/${name}.png)`;
+  return <span aria-hidden className={cn("inline-block bg-current", className)} style={{ maskImage: url, WebkitMaskImage: url, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat", maskPosition: "center", WebkitMaskPosition: "center" }} />;
+}
+
 const actions = [
-  { href: "/admin/tours/new", label: "Add a package", text: "Prices, itinerary and photos", Icon: Plus, tint: "bg-sunset text-white" },
-  { href: "/admin/gallery", label: "Upload gallery photos", text: "Add pictures to the Gallery page", Icon: Images, tint: "bg-ocean text-white" },
-  { href: "/admin/site-photos", label: "Change site photos", text: "Homepage and page banners", Icon: ImageUp, tint: "bg-deep text-white" },
-  { href: "/admin/destinations", label: "Update destinations", text: "Photos, descriptions and map pins", Icon: Map, tint: "bg-ocean text-white" },
-  { href: "/admin/reviews", label: "Add a review", text: "Customer or Google reviews", Icon: Star, tint: "bg-gold text-deep" },
-  { href: "/admin/settings", label: "Edit contact details", text: "Phone, WhatsApp, social links", Icon: Settings, tint: "bg-deep text-white" },
+  { href: "/admin/tours/new", label: "Add a package", text: "Prices, itinerary and photos", icon: "plus", tint: "bg-sunset text-white" },
+  { href: "/admin/gallery", label: "Upload gallery photos", text: "Add pictures to the Gallery page", icon: "upload-photo", tint: "bg-ocean text-white" },
+  { href: "/admin/site-photos", label: "Change site photos", text: "Homepage and page banners", icon: "swap-photo", tint: "bg-deep text-white" },
+  { href: "/admin/destinations", label: "Update destinations", text: "Photos, descriptions and map pins", icon: "location", tint: "bg-ocean text-white" },
+  { href: "/admin/reviews", label: "Add a review", text: "Customer or Google reviews", icon: "add-review", tint: "bg-gold text-deep" },
+  { href: "/admin/settings", label: "Edit contact details", text: "Phone, WhatsApp, social links", icon: "settings", tint: "bg-deep text-white" },
 ];
 
 type Props = {
@@ -18,15 +24,16 @@ type Props = {
   counts: { tours: number; destinations: number; gallery: number; reviews: number; newEnquiries: number };
   todo: { href: string; title: string; detail: string }[];
   recent: { id: string; name: string; about: string; createdAt: Date; status: string }[];
+  logos: { header: string; footer: string; headerCustom: boolean; footerCustom: boolean };
 };
 
-export function DashboardView({ counts, todo, recent, storage }: Props) {
+export function DashboardView({ counts, todo, recent, storage, logos }: Props) {
   const stats = [
-    { label: "Packages", value: counts.tours, Icon: Route, href: "/admin/tours" },
-    { label: "Destinations", value: counts.destinations, Icon: MapPin, href: "/admin/destinations" },
-    { label: "Gallery photos", value: counts.gallery, Icon: Images, href: "/admin/gallery" },
-    { label: "Reviews", value: counts.reviews, Icon: Star, href: "/admin/reviews" },
-    { label: "New enquiries", value: counts.newEnquiries, Icon: Inbox, href: "/admin/inquiries" },
+    { label: "Packages", value: counts.tours, icon: "route", href: "/admin/tours" },
+    { label: "Destinations", value: counts.destinations, icon: "location", href: "/admin/destinations" },
+    { label: "Gallery photos", value: counts.gallery, icon: "photos", href: "/admin/gallery" },
+    { label: "Reviews", value: counts.reviews, icon: "reviews", href: "/admin/reviews" },
+    { label: "New enquiries", value: counts.newEnquiries, icon: "inbox", href: "/admin/inquiries" },
   ];
   const n = counts.newEnquiries;
 
@@ -46,9 +53,9 @@ export function DashboardView({ counts, todo, recent, storage }: Props) {
       </section>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {stats.map(({ label, value, Icon, href }) => (
+        {stats.map(({ label, value, icon, href }) => (
           <Link key={label} href={href} className="card group p-5 last:col-span-2 hover:-translate-y-0.5 hover:shadow-lift sm:last:col-span-1">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-ocean/10 text-ocean transition group-hover:bg-ocean group-hover:text-white"><Icon className="h-5 w-5" /></span>
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-ocean/10 text-ocean transition group-hover:bg-ocean group-hover:text-white"><MaskIcon name={icon} className="h-5 w-5" /></span>
             <p className="mt-3 font-heading text-3xl font-semibold leading-none">{value}</p>
             <p className="mt-1 text-sm text-slate-500">{label}</p>
           </Link>
@@ -60,11 +67,32 @@ export function DashboardView({ counts, todo, recent, storage }: Props) {
         <StorageMeter usage={storage} />
       </section>
 
+      <section className="card mt-6 p-6">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg">Your logos</h2><Link href="/admin/settings" className="text-sm font-semibold text-ocean hover:text-sunset">Change</Link></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {([
+            { label: "Header logo", src: logos.header, custom: logos.headerCustom, bg: "bg-white border border-slate-200" },
+            { label: "Footer logo", src: logos.footer, custom: logos.footerCustom, bg: "bg-deep" },
+          ]).map(({ label, src, custom, bg }) => (
+            <div key={label}>
+              <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                {label}
+                <span className={cn("badge", custom ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600")}>{custom ? "uploaded" : "default"}</span>
+              </p>
+              <div className={cn("grid h-32 place-items-center rounded-2xl p-4", bg)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={label} className="max-h-full max-w-full object-contain" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <h2 className="mb-3 mt-8 text-lg">Update your website</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {actions.map(({ href, label, text, Icon, tint }) => (
+        {actions.map(({ href, label, text, icon, tint }) => (
           <Link key={href} href={href} className="card group flex items-center gap-4 p-4 hover:-translate-y-0.5 hover:shadow-lift">
-            <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full", tint)}><Icon className="h-5 w-5" /></span>
+            <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full", tint)}><MaskIcon name={icon} className="h-6 w-6" /></span>
             <div className="min-w-0 flex-1"><p className="font-semibold">{label}</p><p className="text-sm text-slate-500">{text}</p></div>
             <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-sunset" />
           </Link>
