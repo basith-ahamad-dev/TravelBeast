@@ -4,7 +4,7 @@ import { Select } from "@/components/ui/Select";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2, Star, Upload } from "lucide-react";
+import { Eye, EyeOff, Loader2, Star, Upload } from "lucide-react";
 import { Pencil, Save } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
@@ -12,7 +12,7 @@ import { DeleteButton, EmptyState, Field, Notice } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/Modal";
 
 export type GalleryRow = {
-  id: string; title: string; description: string | null; url: string; featured: boolean;
+  id: string; title: string; description: string | null; url: string; featured: boolean; hidden: boolean;
   destinationId: string | null; packageId: string | null; destinationName?: string | null; packageTitle?: string | null;
 };
 type Opt = { id: string; name: string };
@@ -74,7 +74,7 @@ function EditForm({ row, destinations, packages, onClose }: { row: GalleryRow; d
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
     setBusy(true); setError("");
-    const r = await api(`/api/gallery/${row.id}`, "PUT", { title, description, featured, destinationId: destinationId || null, packageId: packageId || null });
+    const r = await api(`/api/gallery/${row.id}`, "PUT", { title, description, featured, hidden: row.hidden, destinationId: destinationId || null, packageId: packageId || null });
     setBusy(false);
     if (!r.ok) return setError(r.data.fields?.title ?? r.data.error ?? "Could not save");
     onClose(); router.refresh();
@@ -109,6 +109,13 @@ export function GalleryManager({ rows, destinations, packages }: { rows: Gallery
     router.refresh();
   }
 
+  async function toggleHidden(r: GalleryRow) {
+    await api(`/api/gallery/${r.id}`, "PUT", {
+      title: r.title, description: r.description, featured: r.featured, hidden: !r.hidden, destinationId: r.destinationId, packageId: r.packageId,
+    });
+    router.refresh();
+  }
+
   return (
     <>
       <UploadPanel destinations={destinations} packages={packages} />
@@ -119,7 +126,8 @@ export function GalleryManager({ rows, destinations, packages }: { rows: Gallery
           {rows.map((r) => (
             <li key={r.id} className="card overflow-hidden">
               <div className="relative aspect-[4/3]">
-                <Image src={r.url} alt={r.title} fill sizes="260px" className="object-cover" />
+                <Image src={r.url} alt={r.title} fill sizes="260px" className={`object-cover ${r.hidden ? "opacity-40 grayscale" : ""}`} />
+                {r.hidden && <span className="absolute bottom-2 left-2 rounded-full bg-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-white">Hidden</span>}
                 <button
                   onClick={() => toggleFeatured(r)}
                   aria-label={r.featured ? "Unfeature image" : "Feature image"}
@@ -127,6 +135,14 @@ export function GalleryManager({ rows, destinations, packages }: { rows: Gallery
                   className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow hover:bg-white"
                 >
                   <Star className={`h-4 w-4 ${r.featured ? "fill-gold text-gold" : "text-slate-400"}`} />
+                </button>
+                <button
+                  onClick={() => toggleHidden(r)}
+                  aria-label={r.hidden ? "Show image in gallery" : "Hide image from gallery"}
+                  title={r.hidden ? "Hidden from the website. Click to show" : "Click to hide from the website"}
+                  className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 shadow hover:bg-white"
+                >
+                  {r.hidden ? <EyeOff className="h-4 w-4 text-red-500" /> : <Eye className="h-4 w-4 text-slate-500" />}
                 </button>
               </div>
               <div className="p-3">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import { ExploreNavigationCards } from "@/components/public/ExploreNavigationCards";
 import { activities } from "@/data/activities";
-import { customPhotos, heroSlides, mobileHeroSlides, sitePhoto } from "@/data/site-photos";
+import { customPhotos, heroSlides, mobileHeroSlides, sitePhoto, type SitePhotoKey } from "@/data/site-photos";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { PillButton } from "@/components/ui/PillButton";
 import { Watermark } from "@/components/ui/DisplayHeading";
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { fromGoogle } from "@/components/public/ReviewBadges";
 import { whatsappLink } from "@/lib/utils";
 import { getSettings, listDestinations, publishedReviews } from "@/lib/queries";
-import { places, placePhoto, themes, type Theme } from "@/data/places";
+import { places, themes } from "@/data/places";
 import { homeText } from "@/data/home-content";
 import { foods } from "@/data/travel-guide";
 import { PhotoTiles } from "@/components/public/PhotoTiles";
@@ -28,11 +28,6 @@ const fallbackAbout = [
   "We plan every TravelBeast trip around the traveller: clean, well-kept stays, smooth transfers and itineraries designed so the whole experience flows seamlessly.",
   "We are dedicated to providing you a quality travel experience with lots of fun and personal service. You will find a team that enjoys what they do, and everyone looks forward to sharing their knowledge and love of the places we visit with you.",
 ];
-
-// one brochure photo to represent each theme
-const themeCover: Record<Theme, string> = {
-  Beach: "mirissa", Mountain: "maskeliya", Adventure: "kitulgala", Heritage: "sigiriya", Culture: "kandy", Wildlife: "pinnawala",
-};
 
 function timeAgo(d: Date) {
   const days = Math.max(0, Math.floor((Date.now() - new Date(d).getTime()) / 86_400_000));
@@ -81,8 +76,9 @@ export default async function HomePage() {
   const aboutRest = aboutParas.length > 1 ? aboutParas.slice(1) : [settings.mission, settings.vision].filter(Boolean).length ? [settings.mission, settings.vision].filter(Boolean) : [fallbackAbout[1]];
 
   const featuredDest = allDest.slice(0, 6);
-  const t = homeText(settings.homeContent, { brand: name, count: allDest.length });
-  const tp = homeText(settings.homeContent, { brand: name, count: places.length });
+  const codeVars = { destinations: allDest.length, places: places.length, phone: settings.phone, email: settings.email, whatsapp: settings.whatsapp, address: settings.address };
+  const t = homeText(settings.homeContent, { brand: name, count: allDest.length, ...codeVars });
+  const tp = homeText(settings.homeContent, { brand: name, count: places.length, ...codeVars });
 
   return (
     <>
@@ -169,9 +165,9 @@ export default async function HomePage() {
 
       {/* ============ EXPLORE CARDS + PHOTO ============ */}
       <section className="relative overflow-hidden bg-mist pt-20">
-        <Watermark text="Explore" className="top-0 text-sunset/[0.07]" />
+        <Watermark text={t("exploreWatermark")} className="top-0 text-sunset/[0.07]" />
         <div className="relative z-10 pb-16">
-          <ExploreNavigationCards />
+          <ExploreNavigationCards t={t} images={(["exploreCardPackages", "exploreCardDestinations", "exploreCardExperiences"] as const).map((k) => sitePhoto(settings, k))} />
         </div>
 
         {/* wide photo, fading in from the white above */}
@@ -183,7 +179,7 @@ export default async function HomePage() {
 
       {/* ============ TRAVEL BY THEME ============ */}
       <section className="relative overflow-hidden bg-deep py-20 text-white">
-        <Watermark text="Heaven" className="top-6 text-white/[0.07]" />
+        <Watermark text={t("themesWatermark")} className="top-6 text-white/[0.07]" />
         <div className="container-page relative max-w-[1330px]">
           <Heading script={tp("themesScript")} title={tp("themesTitle")} accent={tp("themesAccent")} dark>
             {tp("themesText")}
@@ -192,7 +188,7 @@ export default async function HomePage() {
             {themes.map((t) => (
               <li key={t}>
                 <Link href={`/destinations?theme=${t}`} className="group relative block h-[300px] overflow-hidden rounded-2xl border-2 border-white/30 transition hover:-translate-y-2 hover:border-gold">
-                  <SmartImage src={placePhoto(themeCover[t], 1)} alt="" sizes="(min-width:1024px) 16vw, 50vw" className="transition duration-700 group-hover:scale-110" />
+                  <SmartImage src={sitePhoto(settings, `theme${t}`)} alt="" sizes="(min-width:1024px) 16vw, 50vw" className="transition duration-700 group-hover:scale-110" />
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                   <span className="absolute inset-x-0 bottom-8 text-center">
                     <span className="block font-display text-2xl font-extrabold uppercase">{t}</span>
@@ -207,7 +203,7 @@ export default async function HomePage() {
 
       {/* ============ FEATURED DESTINATIONS ============ */}
       <section className="relative overflow-hidden pb-24 pt-20">
-        <Watermark text="Destinations" className="top-6 text-ocean/[0.08]" />
+        <Watermark text={t("featuredWatermark")} className="top-6 text-ocean/[0.08]" />
         <div className="container-page relative">
           <Heading script={t("featuredScript")} title={t("featuredTitle")} accent={t("featuredAccent")} stacked />
 
@@ -226,7 +222,7 @@ export default async function HomePage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />
                     {big && <div aria-hidden className="absolute inset-[14px] rounded-xl border border-white/25" />}
                     <div className={cn("absolute inset-x-0 flex items-center justify-between text-[12px] uppercase tracking-[0.2em] text-white", big ? "top-[14px] mx-[14px] px-[17px] pt-[14px] text-[16px]" : "top-3 mx-3 px-3 pt-1")}>
-                      <span>Featured Trips</span>
+                      <span>{t("featuredLabel")}</span>
                       {big ? (
                         <span className="grid h-9 w-9 place-items-center rounded-full bg-ocean text-white"><ArrowUpRight className="h-4 w-4" /></span>
                       ) : (
@@ -254,7 +250,7 @@ export default async function HomePage() {
 
       {/* ============ SRI LANKA MAP ============ */}
       <section id="map" className="relative scroll-mt-10 overflow-x-clip bg-white pb-20 pt-20">
-        <Watermark text="Sri Lanka" className="top-6 text-ocean/[0.08]" />
+        <Watermark text={t("mapWatermark")} className="top-6 text-ocean/[0.08]" />
         <div className="container-page relative">
           <Heading script={t("mapScript")} title={t("mapTitle")} accent={t("mapAccent")}>
             {t("mapText")}
@@ -268,7 +264,7 @@ export default async function HomePage() {
 
       {/* ============ ACTIVITIES ============ */}
       <section id="activities" className="relative scroll-mt-10 overflow-hidden bg-ocean pb-16 pt-24 text-white">
-        <Watermark text="Activities" className="top-6 text-white/[0.09]" />
+        <Watermark text={t("activitiesWatermark")} className="top-6 text-white/[0.09]" />
         <div className="container-page relative">
           <Heading script={t("activitiesScript")} title={t("activitiesTitle")} accent={t("activitiesAccent")} dark>
             {t("activitiesText")}
@@ -276,13 +272,13 @@ export default async function HomePage() {
         </div>
         <div className="relative mt-14 lg:pl-[calc((100vw-1330px)/2)]">
           <Carousel variant="activities" trackClassName="gap-8 px-6 lg:px-0">
-            {activities.map((a) => (
+            {activities.map((a, i) => (
               <Link
                 key={a.title}
                 href={a.href}
                 className="group relative block h-[478px] w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[330px]"
               >
-                <SmartImage src={a.image} alt={a.title} sizes="330px" className="transition duration-700 group-hover:scale-105" />
+                <SmartImage src={sitePhoto(settings, `activity${i}` as SitePhotoKey)} alt={a.title} sizes="330px" className="transition duration-700 group-hover:scale-105" />
                 <div className={cn("absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t to-transparent", a.tint)} />
                 <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white text-ink"><ArrowUpRight className="h-4 w-4" /></span>
                 <h3 className="absolute bottom-6 left-5 right-5 font-display text-[24px] font-bold uppercase leading-tight text-white">{a.title}</h3>
@@ -296,7 +292,7 @@ export default async function HomePage() {
       <section className="bg-mist py-20">
         <div className="container-page max-w-[1330px]">
           <Heading script={t("foodScript")} title={t("foodTitle")} accent={t("foodAccent")} />
-          <PhotoTiles items={foods.slice(0, 4)} aspect="aspect-[4/3]" />
+          <PhotoTiles items={foods.slice(0, 4).map((f, i) => ({ ...f, image: sitePhoto(settings, `food${i}` as SitePhotoKey) }))} aspect="aspect-[4/3]" />
           <div className="mt-10 flex justify-center"><PillButton href="/travel-guide" variant="green">{t("foodButton")}</PillButton></div>
         </div>
       </section>
@@ -377,7 +373,7 @@ export default async function HomePage() {
         <div className="relative mt-6 h-[clamp(300px,44vw,660px)]">
           <SmartImage src={sitePhoto(settings, "homeBottom")} alt="A blue train crossing the Nine Arch Bridge in Ella" sizes="100vw" />
           <div aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white via-white/70 to-transparent" />
-          <Watermark text="Adventures" className="top-4 text-white/80" />
+          <Watermark text={t("closingWatermark")} className="top-4 text-white/80" />
         </div>
       </section>
     </>

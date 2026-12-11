@@ -10,7 +10,7 @@ export const revalidate = 300; // admin uploads refresh the cache immediately
 
 export default async function GalleryPage() {
   const [images, settings] = await Promise.all([
-    db.galleryImage.findMany({ orderBy: [{ featured: "desc" }, { createdAt: "desc" }] }),
+    db.galleryImage.findMany({ where: { hidden: false }, orderBy: [{ featured: "desc" }, { createdAt: "desc" }] }),
     getSettings(),
   ]);
   return (

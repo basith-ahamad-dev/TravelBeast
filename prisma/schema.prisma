@@ -168,6 +168,7 @@ model GalleryImage {
   height        Int?
   bytes         Int?
   featured      Boolean      @default(false)
+  hidden        Boolean      @default(false)
   destinationId String?
   destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
   packageId     String?

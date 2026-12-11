@@ -10,6 +10,8 @@ import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploa
 import { Field, Notice } from "@/components/admin/ui";
 import { homeGroups } from "@/data/home-content";
 
+const defaults: Record<string, string> = Object.fromEntries(homeGroups.flatMap((g) => g.fields.map((f) => [f.key, f.def])));
+
 // shown in the preview while no custom logo is uploaded; never saved
 const DEFAULT_HEADER_LOGO = "/images/brand/logo-full.png";
 const DEFAULT_FOOTER_LOGO = "/images/brand/logo-footer-arizona.png";
@@ -24,7 +26,7 @@ export type SettingsData = {
 
 export function SettingsForm({ initial }: { initial: SettingsData }) {
   const router = useRouter();
-  const [s, setS] = useState(initial);
+  const [s, setS] = useState<SettingsData>({ ...initial, homeContent: { ...defaults, ...initial.homeContent } });
   const [logo, setLogo] = useState<UploadedImage[]>(initial.logoUrl && initial.logoUrl !== "/images/brand/logo.jpg" ? [{ url: initial.logoUrl }] : []);
   const [footerLogo, setFooterLogo] = useState<UploadedImage[]>(initial.footerLogoUrl ? [{ url: initial.footerLogoUrl }] : []);
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
     setBusy(true); setError(""); setFields({}); setOk(false);
-    const r = await api("/api/settings", "PUT", { ...s, logoUrl: logo[0]?.url ?? "", footerLogoUrl: footerLogo[0]?.url ?? "" });
+    const r = await api("/api/settings", "PUT", { ...s, homeContent: Object.fromEntries(Object.entries(s.homeContent).filter(([k, v]) => v.trim() && v.trim() !== defaults[k])), logoUrl: logo[0]?.url ?? "", footerLogoUrl: footerLogo[0]?.url ?? "" });
     setBusy(false);
     if (!r.ok) { setError(r.data.error ?? "Could not save"); setFields(r.data.fields ?? {}); return; }
     setOk(true);
@@ -97,15 +99,7 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
       </section>
 
       <section className="card space-y-4 p-6">
-        <h2 className="text-lg">Homepage hero</h2>
-        {text("heroTitle", "Heading *")}
-        <Field label="Supporting text *" error={fields.heroSubtitle}><textarea className="input" rows={2} value={s.heroSubtitle} onChange={set("heroSubtitle")} /></Field>
-        <p className="text-xs text-slate-500">To change the homepage photos, go to <Link href="/admin/site-photos" className="font-semibold text-ocean">Site Photos</Link>.</p>
-      </section>
-
-      <section className="card space-y-4 p-6">
-        <h2 className="text-lg">About page & footer</h2>
-        <Field label="About text"><textarea className="input" rows={4} value={s.aboutText} onChange={set("aboutText")} /></Field>
+        <h2 className="text-lg">Footer & About page</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Mission"><textarea className="input" rows={3} value={s.mission} onChange={set("mission")} /></Field>
           <Field label="Vision"><textarea className="input" rows={3} value={s.vision} onChange={set("vision")} /></Field>
@@ -113,33 +107,123 @@ export function SettingsForm({ initial }: { initial: SettingsData }) {
         <Field label="Footer description"><textarea className="input" rows={2} value={s.footerText} onChange={set("footerText")} /></Field>
       </section>
 
-      <section className="card space-y-5 p-6">
-        <div>
-          <h2 className="text-lg">Homepage sections</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Change the headings, texts and buttons of each homepage section. Leave a box empty to use the standard text (shown in the box).
-            <code className="mx-1">{"{brand}"}</code> is replaced by the company name and <code className="mx-1">{"{short}"}</code> by its first word and <code className="mx-1">{"{count}"}</code> by a number.
-            The hero heading and the About text are edited above.
-          </p>
-        </div>
-        {homeGroups.map((g) => (
-          <fieldset key={g.title} className="space-y-3 rounded-xl border border-slate-200 p-4">
-            <legend className="px-2 text-sm font-semibold text-ocean">{g.title}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {g.fields.map((f) => (
-                <div key={f.key} className={f.long ? "sm:col-span-2" : ""}>
-                <Field label={f.label}>
-                  {f.long ? (
-                    <textarea className="input" rows={2} maxLength={600} placeholder={f.def} value={s.homeContent[f.key] ?? ""} onChange={setHome(f.key)} />
-                  ) : (
-                    <input className="input" maxLength={600} placeholder={f.def} value={s.homeContent[f.key] ?? ""} onChange={setHome(f.key)} />
-                  )}
-                </Field>
-                </div>
-              ))}
+      <div className="pt-2">
+        <h2 className="text-xl">Homepage text, section by section</h2>
+        <p className="mt-1 text-xs text-slate-500">
+          The sections below are in the same order as the homepage. Each box already shows the text that is on the website now: change it and save. Clearing a box brings back the standard text.
+          Use <code>{"{brand}"}</code> for the company name, <code>{"{short}"}</code> for its first word and <code>{"{count}"}</code> for a number. More codes are listed at the bottom of this page.
+          Photos are changed in <Link href="/admin/site-photos" className="font-semibold text-ocean">Site Photos</Link>.
+        </p>
+      </div>
+
+      {homeGroups.map((g, gi) => (
+        <section key={g.title} className="card space-y-4 p-6">
+          <div className="flex items-start gap-3">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ocean text-sm font-bold text-white">{gi + 1}</span>
+            <div>
+              <h2 className="text-lg">{g.title}</h2>
+              <p className="text-xs text-slate-500">{g.note}</p>
             </div>
-          </fieldset>
-        ))}
+          </div>
+          {g.extra === "hero" && (
+            <div className="space-y-4">
+              {text("heroTitle", "Main heading (the last words “Sri Lanka” are coloured) *")}
+              <Field label="Supporting text (for search engines, not shown) *" error={fields.heroSubtitle}><textarea className="input" rows={2} value={s.heroSubtitle} onChange={set("heroSubtitle")} /></Field>
+            </div>
+          )}
+          {g.extra === "about" && (
+            <Field label="About text (first paragraph is the highlighted one; also used on the About page)"><textarea className="input" rows={5} value={s.aboutText} onChange={set("aboutText")} /></Field>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {g.fields.map((f) => {
+              const val = s.homeContent[f.key] ?? "";
+              return (
+                <div key={f.key} className={f.long ? "sm:col-span-2" : ""}>
+                  <Field label={f.label}>
+                    {f.long ? (
+                      <textarea className="input" rows={2} maxLength={600} value={val} onChange={setHome(f.key)} />
+                    ) : (
+                      <input className="input" maxLength={600} value={val} onChange={setHome(f.key)} />
+                    )}
+                  </Field>
+                  {val.trim() !== f.def && (
+                    <button type="button" className="mt-1 text-xs font-semibold text-ocean hover:underline" onClick={() => setS((cur) => ({ ...cur, homeContent: { ...cur.homeContent, [f.key]: f.def } }))}>
+                      Reset to standard
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+
+      <section className="card p-5">
+        <h2 className="font-display text-lg font-bold text-ink">Short codes</h2>
+        <p className="mt-1 text-xs text-ink-soft">Type these inside any text above. The site swaps each one for the real value.</p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="text-xs uppercase tracking-wide text-ink-soft">
+                <th className="py-1.5 pr-4">Code</th>
+                <th className="py-1.5 pr-4">Shows</th>
+                <th className="py-1.5">Example</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{brand}"}</code></td>
+                <td className="py-1.5 pr-4">Full company name</td>
+                <td className="py-1.5">Welcome to {"{brand}"}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{short}"}</code></td>
+                <td className="py-1.5 pr-4">First word of the company name</td>
+                <td className="py-1.5">{"{short}"} activities</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{count}"}</code></td>
+                <td className="py-1.5 pr-4">Number that fits the box (destinations or places)</td>
+                <td className="py-1.5">See All {"{count}"} Destinations</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{destinations}"}</code></td>
+                <td className="py-1.5 pr-4">Total destinations on the site</td>
+                <td className="py-1.5">Explore {"{destinations}"} destinations</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{places}"}</code></td>
+                <td className="py-1.5 pr-4">Total places in the guide</td>
+                <td className="py-1.5">{"{places}"} places to discover</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{phone}"}</code></td>
+                <td className="py-1.5 pr-4">Phone number from Contact settings</td>
+                <td className="py-1.5">Call us on {"{phone}"}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{whatsapp}"}</code></td>
+                <td className="py-1.5 pr-4">WhatsApp number</td>
+                <td className="py-1.5">Chat on {"{whatsapp}"}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{email}"}</code></td>
+                <td className="py-1.5 pr-4">Contact email</td>
+                <td className="py-1.5">Write to {"{email}"}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{address}"}</code></td>
+                <td className="py-1.5 pr-4">Office address</td>
+                <td className="py-1.5">Visit us at {"{address}"}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-4"><code>{"{year}"}</code></td>
+                <td className="py-1.5 pr-4">Current year, updates itself</td>
+                <td className="py-1.5">Since 2015 · {"{year}"} season</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <div className="flex justify-end">

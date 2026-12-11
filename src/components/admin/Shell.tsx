@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Dashboard, Inbox, StarSolid, Package, Pin, Photos, AddPhoto, Drive, Gear, Sparkle, SignOut, OpenSite } from "@/components/admin/AdminIcons";
+import { PinRing, Dashboard, Inbox, StarSolid, Package, Pin, Photos, AddPhoto, Drive, Gear, Sparkle, SignOut, OpenSite } from "@/components/admin/AdminIcons";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ const groups = [
   { title: "Tours", items: [
     { href: "/admin/tours", label: "Packages", Icon: Package },
     { href: "/admin/categories", label: "Categories", Icon: Photos },
-    { href: "/admin/destinations", label: "Destinations", Icon: Pin },
+    { href: "/admin/destinations", label: "Destinations", Icon: PinRing },
   ] },
   { title: "Website", items: [
     { href: "/admin/gallery", label: "Gallery", Icon: Photos },

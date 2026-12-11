@@ -23,7 +23,7 @@ export default async function AdminGalleryPage({ searchParams }: { searchParams:
         destinations={destinations}
         packages={packages.map((p) => ({ id: p.id, name: p.title }))}
         rows={rows.map((r) => ({
-          id: r.id, title: r.title, description: r.description, url: r.url, featured: r.featured,
+          id: r.id, title: r.title, description: r.description, url: r.url, featured: r.featured, hidden: r.hidden,
           destinationId: r.destinationId, packageId: r.packageId,
           destinationName: r.destination?.name, packageTitle: r.package?.title,
         }))}

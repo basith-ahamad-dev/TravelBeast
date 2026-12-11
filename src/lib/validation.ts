@@ -121,6 +121,7 @@ export const galleryUpdateSchema = z.object({
   title: required(150, "Title"),
   description: text(500).nullish(),
   featured: z.boolean(),
+  hidden: z.boolean().optional(),
   destinationId: z.string().max(40).nullish(),
   packageId: z.string().max(40).nullish(),
 });

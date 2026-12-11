@@ -4,11 +4,14 @@
  * Use {brand} for the company name, {short} for its first word and {count} for a number where a default shows one.
  */
 export type HomeField = { key: string; label: string; def: string; long?: boolean };
-export type HomeGroup = { title: string; fields: HomeField[] };
+export type HomeGroup = { title: string; note: string; fields: HomeField[]; extra?: "hero" | "about" };
 
+/** Listed in the order the sections appear on the home page. */
 export const homeGroups: HomeGroup[] = [
   {
-    title: "Hero",
+    title: "Hero (top of the page)",
+    note: "The big photo slider at the very top.",
+    extra: "hero",
     fields: [
       { key: "heroWelcome", label: "Line above the heading", def: "Welcome to Travel Beast!" },
       { key: "heroButton", label: "Button", def: "Book Your Trip" },
@@ -16,6 +19,8 @@ export const homeGroups: HomeGroup[] = [
   },
   {
     title: "Who we are",
+    note: "The photo and text block under the hero.",
+    extra: "about",
     fields: [
       { key: "aboutScript", label: "Small heading", def: "Who We Are" },
       { key: "aboutTitle", label: "Title", def: "Explore adventure with" },
@@ -23,8 +28,30 @@ export const homeGroups: HomeGroup[] = [
     ],
   },
   {
-    title: "Travel by theme",
+    title: "Find your next adventure (3 cards)",
+    note: "The light section with the three photo cards and the big faded word behind it.",
     fields: [
+      { key: "exploreWatermark", label: "Big faded word behind the section", def: "Explore" },
+      { key: "exploreScript", label: "Small heading", def: "Explore Sri Lanka" },
+      { key: "exploreTitle", label: "Title", def: "Find Your Next" },
+      { key: "exploreAccent", label: "Highlighted word", def: "Adventure" },
+      { key: "exploreText", label: "Text", def: "From unforgettable destinations to exciting travel experiences, discover everything Sri Lanka has to offer.", long: true },
+      { key: "card1Title", label: "Card 1 title", def: "Explore Tour Packages" },
+      { key: "card1Text", label: "Card 1 text", def: "Discover carefully planned travel packages and find the perfect holiday for your journey.", long: true },
+      { key: "card1Button", label: "Card 1 button", def: "Explore Packages" },
+      { key: "card2Title", label: "Card 2 title", def: "Discover Destinations" },
+      { key: "card2Text", label: "Card 2 text", def: "Explore Sri Lanka's breathtaking landscapes, historic landmarks, and tropical destinations.", long: true },
+      { key: "card2Button", label: "Card 2 button", def: "Explore Destinations" },
+      { key: "card3Title", label: "Card 3 title", def: "Unforgettable Experiences" },
+      { key: "card3Text", label: "Card 3 text", def: "Experience exciting adventures, wildlife, nature, culture, and unforgettable moments.", long: true },
+      { key: "card3Button", label: "Card 3 button", def: "Discover Experiences" },
+    ],
+  },
+  {
+    title: "Travel by theme",
+    note: "The dark blue section with the theme photo tiles.",
+    fields: [
+      { key: "themesWatermark", label: "Big faded word behind the section", def: "Heaven" },
       { key: "themesScript", label: "Small heading", def: "It's Time to Explore" },
       { key: "themesTitle", label: "Title", def: "The journey to" },
       { key: "themesAccent", label: "Highlighted word", def: "Sri Lanka" },
@@ -33,16 +60,21 @@ export const homeGroups: HomeGroup[] = [
   },
   {
     title: "Featured destinations",
+    note: "The grid of destination photos.",
     fields: [
+      { key: "featuredWatermark", label: "Big faded word behind the section", def: "Destinations" },
       { key: "featuredScript", label: "Small heading", def: "Explore the Experience" },
       { key: "featuredTitle", label: "Title", def: "Featured destinations with" },
       { key: "featuredAccent", label: "Highlighted word", def: "{brand}" },
+      { key: "featuredLabel", label: "Label on each photo", def: "Featured Trips" },
       { key: "featuredButton", label: "Button", def: "See All {count} Destinations" },
     ],
   },
   {
     title: "Sri Lanka map",
+    note: "The interactive map with pins.",
     fields: [
+      { key: "mapWatermark", label: "Big faded word behind the section", def: "Sri Lanka" },
       { key: "mapScript", label: "Small heading", def: "Find Your Way" },
       { key: "mapTitle", label: "Title", def: "Explore" },
       { key: "mapAccent", label: "Highlighted word", def: "Sri Lanka" },
@@ -51,7 +83,9 @@ export const homeGroups: HomeGroup[] = [
   },
   {
     title: "Activities",
+    note: "The blue section with the sliding activity photos.",
     fields: [
+      { key: "activitiesWatermark", label: "Big faded word behind the section", def: "Activities" },
       { key: "activitiesScript", label: "Small heading", def: "Travel Your Way" },
       { key: "activitiesTitle", label: "Title", def: "Explore the" },
       { key: "activitiesAccent", label: "Highlighted word", def: "{short} activities" },
@@ -60,6 +94,7 @@ export const homeGroups: HomeGroup[] = [
   },
   {
     title: "Famous foods",
+    note: "The four food photos.",
     fields: [
       { key: "foodScript", label: "Small heading", def: "Taste the Island" },
       { key: "foodTitle", label: "Title", def: "Famous foods of" },
@@ -69,11 +104,13 @@ export const homeGroups: HomeGroup[] = [
   },
   {
     title: "Guest reviews",
+    note: "The review cards, and the closing photo below them.",
     fields: [
       { key: "reviewsScript", label: "Small heading", def: "Client Reviews" },
       { key: "reviewsTitle", label: "Title", def: "What our" },
       { key: "reviewsAccent", label: "Highlighted word", def: "guests say" },
       { key: "reviewsText", label: "Text", def: "Hear from travellers who have explored with us.", long: true },
+      { key: "closingWatermark", label: "Big word on the closing photo", def: "Adventures" },
     ],
   },
 ];
@@ -93,10 +130,33 @@ export function customHome(stored: unknown): Record<string, string> {
 }
 
 /** Returns a getter for the home page text: the edited value, or the default, with placeholders filled in. */
-export function homeText(stored: unknown, vars: { brand: string; count?: number }) {
+export type HomeVars = {
+  brand: string;
+  count?: number;
+  destinations?: number;
+  places?: number;
+  phone?: string | null;
+  email?: string | null;
+  whatsapp?: string | null;
+  address?: string | null;
+};
+
+export function homeText(stored: unknown, vars: HomeVars) {
   const custom = customHome(stored);
+  const map: Record<string, string> = {
+    brand: vars.brand,
+    short: vars.brand.split(" ")[0],
+    count: String(vars.count ?? ""),
+    destinations: String(vars.destinations ?? ""),
+    places: String(vars.places ?? ""),
+    phone: vars.phone ?? "",
+    email: vars.email ?? "",
+    whatsapp: vars.whatsapp ?? "",
+    address: vars.address ?? "",
+    year: String(new Date().getFullYear()),
+  };
   return (key: string) => {
     const raw = custom[key] ?? fields.find((f) => f.key === key)?.def ?? "";
-    return raw.replace(/\{brand\}/g, vars.brand).replace(/\{short\}/g, vars.brand.split(" ")[0]).replace(/\{count\}/g, String(vars.count ?? ""));
+    return raw.replace(/\{(\w+)\}/g, (m, k: string) => (k in map ? map[k] : m));
   };
 }

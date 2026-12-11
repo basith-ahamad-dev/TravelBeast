@@ -17,8 +17,38 @@ export type UploadedImage = {
   alt?: string | null;
 };
 
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_PICK_BYTES = 25 * 1024 * 1024; // largest original you can pick; it is shrunk before upload
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // the host rejects request bodies over ~4.5 MB
+const SHRINK_ABOVE = 1024 * 1024; // photos over 1 MB are resized for fast loading
+const MAX_EDGE = 2400;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function fmtBytes(n: number) {
+  return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+}
+
+/** Resizes a big photo in the browser (longest side 2400px) so it uploads fast and loads fast. */
+async function shrink(f: File): Promise<File> {
+  if (f.size <= SHRINK_ABOVE) return f;
+  try {
+    const bmp = await createImageBitmap(f);
+    const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
+    bmp.close();
+    const type = f.type === "image/jpeg" ? "image/jpeg" : "image/webp"; // PNG becomes WebP, keeps transparency
+    for (const q of [0.85, 0.75, 0.65]) {
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
+      if (blob && blob.size < f.size && (blob.size <= MAX_UPLOAD_BYTES || q === 0.65)) {
+        const ext = type === "image/jpeg" ? "jpg" : "webp";
+        return new File([blob], f.name.replace(/\.[^.]+$/, "") + "." + ext, { type });
+      }
+    }
+  } catch {}
+  return f;
+}
 
 /**
  * Multi/single image uploader with previews. Uploads immediately to /api/upload
@@ -62,6 +92,7 @@ export function ImageUploader({
   const [error, setError] = useState("");
   const [drag, setDrag] = useState(false);
   const [framing, setFraming] = useState<string | null>(null);
+  const [dims, setDims] = useState<Record<string, string>>({});
 
   async function handleFiles(list: FileList | File[]) {
     setError("");
@@ -73,24 +104,27 @@ export function ImageUploader({
     }
     for (const f of files) {
       if (!TYPES.includes(f.type)) return setError(`"${f.name}" must be a JPG, PNG or WebP image.`);
-      if (f.size > MAX_BYTES) return setError(`"${f.name}" is larger than 8 MB.`);
+      if (f.size > MAX_PICK_BYTES) return setError(`"${f.name}" is larger than 25 MB.`);
     }
     if (files.length === 0) return;
 
     const previews = files.map((f) => ({ id: crypto.randomUUID(), preview: URL.createObjectURL(f) }));
     setBusy((b) => [...b, ...previews]);
-    const fd = new FormData();
-    files.forEach((f) => fd.append("files", f));
     try {
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error ?? "Upload failed. Please try again.");
-      } else {
+      const got: UploadedImage[] = [];
+      for (const orig of files) {
+        const f = await shrink(orig);
+        if (f.size > MAX_UPLOAD_BYTES) { setError(`"${orig.name}" is still over 4 MB after shrinking. Use a smaller photo.`); continue; }
+        const fd = new FormData(); // one file per request keeps each under the host's size cap
+        fd.append("files", f);
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { setError(data.error ?? `"${orig.name}" could not be uploaded (${res.status}).`); continue; }
         const imgs = data.images as UploadedImage[];
         imgs.forEach((i) => i.publicId && fresh.current.add(i.publicId));
-        onChange(multiple ? [...value, ...imgs] : imgs.slice(0, 1));
+        got.push(...imgs);
       }
+      if (got.length) onChange(multiple ? [...value, ...got] : got.slice(0, 1));
     } catch {
       setError("Network error during upload.");
     } finally {
@@ -127,8 +161,9 @@ export function ImageUploader({
         {(value.length > 0 || busy.length > 0) && (
           <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {value.map((img, i) => (
-              <li key={img.url} className={cn("group relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-black/10", previewBg ?? "bg-white")}>
-                <Image src={img.url} alt={img.alt || "Uploaded image"} fill sizes="200px" className={fit === "contain" ? "object-contain p-3" : "object-cover"} style={focus?.[img.url] ? { objectPosition: focusPosition(focus[img.url]) } : undefined} />
+              <li key={img.url}>
+              <div className={cn("group relative aspect-[4/3] overflow-hidden rounded-xl ring-1 ring-black/10", previewBg ?? "bg-white")}>
+                <Image src={img.url} alt={img.alt || "Uploaded image"} fill sizes="200px" onLoad={(e) => { const t = e.currentTarget; setDims((d) => d[img.url] ? d : { ...d, [img.url]: `${t.naturalWidth} × ${t.naturalHeight} px` }); }} className={fit === "contain" ? "object-contain p-3" : "object-cover"} style={focus?.[img.url] ? { objectPosition: focusPosition(focus[img.url]) } : undefined} />
                 <button
                   type="button"
                   onClick={() => remove(img)}
@@ -157,6 +192,10 @@ export function ImageUploader({
                     <Crosshair className="h-4 w-4" />
                   </button>
                 )}
+              </div>
+              <p className="mt-1 truncate text-center text-[11px] font-medium text-slate-600" title="Size of the uploaded image">
+                {[dims[img.url] ?? (img.width && img.height ? `${img.width} × ${img.height} px` : ""), img.bytes ? fmtBytes(img.bytes) : ""].filter(Boolean).join(" · ") || "Loading size…"}
+              </p>
               </li>
             ))}
             {busy.map((b) => (
@@ -184,7 +223,7 @@ export function ImageUploader({
             style={{ mask: "url(/images/icons/upload-cloud.png) center / contain no-repeat", WebkitMask: "url(/images/icons/upload-cloud.png) center / contain no-repeat" }}
           />
           <span className="font-semibold text-ink">{multiple ? "Click to upload images" : value.length ? "Replace image" : "Click to upload an image"}</span>
-          <span>or drag and drop · JPG, PNG, WebP · up to 8 MB each</span>
+          <span>or drag and drop · JPG, PNG, WebP · up to 25 MB, auto-resized</span>
         </label>
       </div>
       {size && (

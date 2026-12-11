@@ -5,7 +5,7 @@ import path from "node:path";
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-export const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8 MB
+export const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB: the host rejects request bodies over ~4.5 MB; the admin shrinks big photos first
 export const MAX_FILES_PER_REQUEST = 10;
 export const UPLOAD_DIR = path.resolve(process.cwd(), "uploads");
 

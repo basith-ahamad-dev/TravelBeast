@@ -14,7 +14,9 @@ export function handle<C = unknown>(fn: Handler<C>): Handler<C> {
       if (write) await assertSameOrigin();
       const res = await fn(req, ctx);
       // public pages are cached; any successful change from the admin refreshes them straight away
-      if (write && res.ok) revalidatePath("/", "layout");
+      if (write && res.ok) {
+        revalidatePath("/", "layout");
+      }
       return res;
     } catch (e) {
       if (e instanceof HttpError) return NextResponse.json({ error: e.message }, { status: e.status });

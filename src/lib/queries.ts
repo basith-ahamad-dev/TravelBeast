@@ -112,7 +112,7 @@ export function getDestinationBySlug(slug: string) {
     where: { slug, published: true },
     include: {
       packages: { where: { published: true }, select: cardSelect, orderBy: { createdAt: "desc" } },
-      galleryImages: { orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 24 },
+      galleryImages: { where: { hidden: false }, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], take: 24 },
     },
   });
 }
@@ -132,5 +132,5 @@ export async function reviewSummary() {
 }
 
 export function featuredGallery(take = 8) {
-  return db.galleryImage.findMany({ where: { featured: true }, orderBy: { createdAt: "desc" }, take });
+  return db.galleryImage.findMany({ where: { featured: true, hidden: false }, orderBy: { createdAt: "desc" }, take });
 }
