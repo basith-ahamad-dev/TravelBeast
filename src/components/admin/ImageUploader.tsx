@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Crosshair, Loader2, X, Star } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
@@ -93,6 +93,24 @@ export function ImageUploader({
   const [drag, setDrag] = useState(false);
   const [framing, setFraming] = useState<string | null>(null);
   const [dims, setDims] = useState<Record<string, string>>({});
+  const [sizes, setSizes] = useState<Record<string, number>>({});
+
+  // Images saved as a bare URL (site photos) carry no byte size, so read it from the file itself.
+  const missing = value.filter((v) => !v.bytes && !sizes[v.url]).map((v) => v.url).join("|");
+  useEffect(() => {
+    if (!missing) return;
+    let alive = true;
+    for (const url of missing.split("|")) {
+      fetch(url, { method: "HEAD" })
+        .then(async (r) => {
+          let n = Number(r.headers.get("content-length"));
+          if (!n) n = (await (await fetch(url)).blob()).size;
+          if (alive && n) setSizes((s) => ({ ...s, [url]: n }));
+        })
+        .catch(() => {});
+    }
+    return () => { alive = false; };
+  }, [missing]);
 
   async function handleFiles(list: FileList | File[]) {
     setError("");
@@ -194,7 +212,7 @@ export function ImageUploader({
                 )}
               </div>
               <p className="mt-1 truncate text-center text-[11px] font-medium text-slate-600" title="Size of the uploaded image">
-                {[dims[img.url] ?? (img.width && img.height ? `${img.width} × ${img.height} px` : ""), img.bytes ? fmtBytes(img.bytes) : ""].filter(Boolean).join(" · ") || "Loading size…"}
+                {[dims[img.url] ?? (img.width && img.height ? `${img.width} × ${img.height} px` : ""), img.bytes || sizes[img.url] ? fmtBytes((img.bytes || sizes[img.url])!) : ""].filter(Boolean).join(" · ") || "Loading size…"}
               </p>
               </li>
             ))}
