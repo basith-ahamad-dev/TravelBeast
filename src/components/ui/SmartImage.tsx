@@ -8,12 +8,15 @@ export function SmartImage({
   alt,
   sizes = "(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw",
   className,
+  style,
   priority,
 }: {
   src?: string | null;
   alt: string;
   sizes?: string;
   className?: string;
+  /** e.g. an objectPosition the admin picked */
+  style?: React.CSSProperties;
   priority?: boolean;
 }) {
   if (!src)
@@ -22,5 +25,5 @@ export function SmartImage({
         <ImageIcon className="h-10 w-10" aria-hidden />
       </div>
     );
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", className)} />;
+  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", className)} style={style} />;
 }

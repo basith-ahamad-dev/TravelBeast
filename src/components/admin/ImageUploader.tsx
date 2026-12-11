@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
-import { Loader2, UploadCloud, X, Star } from "lucide-react";
+import { Crosshair, Loader2, UploadCloud, X, Star } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn } from "@/lib/utils";
+import { FocusPicker } from "@/components/admin/FocusPicker";
+import { focusPosition, type FocusMap } from "@/data/photo-focus";
 
 export type UploadedImage = {
   url: string;
@@ -31,6 +33,8 @@ export function ImageUploader({
   label,
   hint,
   size,
+  focus,
+  onFocus,
 }: {
   value: UploadedImage[];
   onChange: (v: UploadedImage[]) => void;
@@ -40,6 +44,10 @@ export function ImageUploader({
   hint?: string;
   /** Recommended dimensions for where this image appears, e.g. "1200 × 900 px (4:3)". */
   size?: string;
+  /** Saved focus points by url; with onFocus, each photo gets an "Adjust framing" button. */
+  focus?: FocusMap;
+  /** Save a focus point ("" resets it); resolves false if saving failed. */
+  onFocus?: (url: string, point: string) => Promise<boolean>;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -47,6 +55,7 @@ export function ImageUploader({
   const [busy, setBusy] = useState<{ id: string; preview: string }[]>([]);
   const [error, setError] = useState("");
   const [drag, setDrag] = useState(false);
+  const [framing, setFraming] = useState<string | null>(null);
 
   async function handleFiles(list: FileList | File[]) {
     setError("");
@@ -113,7 +122,7 @@ export function ImageUploader({
           <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {value.map((img, i) => (
               <li key={img.url} className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-white ring-1 ring-black/10">
-                <Image src={img.url} alt={img.alt || "Uploaded image"} fill sizes="200px" className="object-cover" />
+                <Image src={img.url} alt={img.alt || "Uploaded image"} fill sizes="200px" className="object-cover" style={focus?.[img.url] ? { objectPosition: focusPosition(focus[img.url]) } : undefined} />
                 <button
                   type="button"
                   onClick={() => remove(img)}
@@ -129,6 +138,17 @@ export function ImageUploader({
                     className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white opacity-0 transition hover:bg-ocean group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
                   >
                     <Star className="h-3 w-3" /> Make first
+                  </button>
+                )}
+                {onFocus && (
+                  <button
+                    type="button"
+                    onClick={() => setFraming(img.url)}
+                    aria-label="Adjust framing"
+                    title="Adjust framing: keep the subject in view on phones and banners"
+                    className={cn("absolute bottom-1.5 right-1.5 grid h-7 w-7 place-items-center rounded-full text-white hover:bg-ocean", focus?.[img.url] ? "bg-ocean" : "bg-black/65")}
+                  >
+                    <Crosshair className="h-4 w-4" />
                   </button>
                 )}
               </li>
@@ -166,6 +186,9 @@ export function ImageUploader({
       )}
       {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
       {error && <p className="mt-2 text-sm text-red-600" role="alert">{error}</p>}
+      {framing && onFocus && (
+        <FocusPicker url={framing} initial={focus?.[framing]} onSave={(p) => onFocus(framing, p)} onClose={() => setFraming(null)} />
+      )}
     </div>
   );
 }

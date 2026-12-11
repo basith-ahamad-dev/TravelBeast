@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const DELAY = 5000;
 
-export type HeroSlide = { src: string; alt: string; className?: string };
+export type HeroSlide = { src: string; alt: string; className?: string; style?: React.CSSProperties };
 
 /** Auto-playing crossfade behind the hero text. Does not auto-play for visitors who ask for reduced motion. */
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
@@ -36,7 +36,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
     <>
       {slides.map((slide, i) => (
         <div key={slide.src} aria-hidden={i !== index} className={cn("absolute inset-0 transition-opacity duration-1000", i === index ? "opacity-100" : "opacity-0")}>
-          <SmartImage src={slide.src} alt={slide.alt} sizes="100vw" priority={i === 0} className={slide.className} />
+          <SmartImage src={slide.src} alt={slide.alt} sizes="100vw" priority={i === 0} className={slide.className} style={slide.style} />
         </div>
       ))}
       {/* a soft shade behind the text keeps the heading readable on every photo */}

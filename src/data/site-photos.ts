@@ -1,3 +1,5 @@
+import { focusMap, photoFrame } from "@/data/photo-focus";
+
 // The fixed photos on the public site that an admin can replace. `fallback` is shown until one is uploaded.
 export const sitePhotoSlots = [
   { key: "homeAboutLarge", size: "1200 × 1200 px (square)", group: "Home page", label: "Who we are: photo", fallback: "/images/hero/section-2.jpeg" },
@@ -27,9 +29,9 @@ const defaultHeroSlides = [
   { src: "/images/hero/slide-05-elephant.png", alt: "An elephant on a rock overlooking forested hills at sunset", className: "object-[25%_50%] lg:object-center" },
   { src: "/images/hero/slide-06-beach.png", alt: "A sandbar beach with fishing boats and turquoise water", className: "object-[52%_50%] lg:object-center" },
   { src: "/images/hero/slide-07-kandy-heritage.png", alt: "A white colonial building in Kandy glowing at sunset", className: "object-[50%_50%] lg:object-center" },
-  { src: "/images/hero/slide-08-white-water-rafting.png", alt: "A raft of adventurers running white water above the coast", className: "object-[30%_50%] lg:object-center" },
+  { src: "/images/hero/slide-08-white-water-rafting.png", alt: "A raft of adventurers running white water above the coast", className: "object-[20%_50%] lg:object-center" },
   { src: "/images/hero/slide-09-hill-country-sunset.png", alt: "A traveller on a rock watching the sun set over green hills", className: "object-[42%_50%] lg:object-center" },
-  { src: "/images/hero/slide-10-waterfall-trek.png", alt: "A hiker looking at a jungle waterfall", className: "object-[65%_50%] lg:object-center" },
+  { src: "/images/hero/slide-10-waterfall-trek.png", alt: "A hiker looking at a jungle waterfall", className: "object-[78%_50%] lg:object-center" },
   { src: "/images/hero/slide-11-beach-resort.png", alt: "A rooftop infinity pool above the sea at sunset", className: "object-[40%_50%] lg:object-center" },
   { src: "/images/hero/slide-12-colombo-red-mosque.png", alt: "A couple walking past the Red Mosque in Colombo at sunset", className: "object-[60%_50%] lg:object-center" },
   { src: "/images/hero/slide-13-tea-plantation.png", alt: "Tea pickers working a hillside plantation at sunset", className: "object-[70%_50%] lg:object-center" },
@@ -53,10 +55,14 @@ export function customHeroSlides(stored: unknown): string[] {
 }
 
 /** What the home page slider shows, in order. */
-export function heroSlides(settings: { sitePhotos: unknown }): { src: string; alt: string; className?: string }[] {
+export function heroSlides(settings: { sitePhotos: unknown }): { src: string; alt: string; className?: string; style?: React.CSSProperties }[] {
   const custom = customHeroSlides(settings.sitePhotos);
-  if (!custom.length) return defaultHeroSlides;
-  return custom.map((src, i) => defaultHeroSlides.find((s) => s.src === src) ?? { src, alt: `Sri Lanka travel photo ${i + 1}` });
+  const focus = focusMap(settings.sitePhotos);
+  // a focus point picked in the admin overrides the built-in framing
+  return (custom.length ? custom : defaultHeroSlides.map((s) => s.src)).map((src, i) => {
+    const builtIn = defaultHeroSlides.find((s) => s.src === src);
+    return { src, alt: builtIn?.alt ?? `Sri Lanka travel photo ${i + 1}`, ...photoFrame(src, focus, builtIn?.className) };
+  });
 }
 
 /** The uploaded replacements only. */
@@ -68,6 +74,11 @@ export function customPhotos(stored: unknown): Partial<Record<SitePhotoKey, stri
       if (typeof v === "string" && v) out[key] = v;
     }
   return out;
+}
+
+/** Every photo the site photos page can frame: the slider, the slots and their built-in fallbacks. */
+export function framablePhotos(stored: unknown): Set<string> {
+  return new Set([...customHeroSlides(stored), ...defaultHeroSlides.map((s) => s.src), ...Object.values(customPhotos(stored)), ...sitePhotoSlots.map((s) => s.fallback)]);
 }
 
 export function sitePhoto(settings: { sitePhotos: unknown }, key: SitePhotoKey): string {

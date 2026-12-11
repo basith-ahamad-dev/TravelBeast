@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { focusMap, photoFrame } from "@/data/photo-focus";
+import { getSettingsCached } from "@/lib/queries";
 import { TravelRouteDivider } from "@/components/public/TravelRouteDivider";
 import { SeasonEffects } from "@/components/public/SeasonEffects";
 
 /** The one hero used by every inner page, styled after the home hero. */
-export function PageBanner({ title, subtitle, image, script = "TravelBeast Tourism", crumbs, children }: {
+export async function PageBanner({ title, subtitle, image, script = "TravelBeast Tourism", crumbs, children }: {
   title: string; subtitle?: string; image?: string | null; script?: string;
   /** parent pages for the breadcrumb: [label, href] */
   crumbs?: [string, string][];
   children?: React.ReactNode;
 }) {
+  const frame = image ? photoFrame(image, focusMap((await getSettingsCached()).sitePhotos)) : {};
   return (
     <section className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-deep sm:min-h-[480px]">
-      {image && <SmartImage src={image} alt="" sizes="100vw" priority />}
+      {image && <SmartImage src={image} alt="" sizes="100vw" priority {...frame} />}
       <div className="absolute inset-0 bg-gradient-to-b from-deep/85 via-deep/55 to-deep/70" />
       <div className="container-page relative pb-24 pt-14 text-center sm:pb-28 text-white">
         <p className="script-line text-[36px] text-gold sm:text-[50px]">{script}</p>
@@ -38,12 +41,4 @@ export function PageBanner({ title, subtitle, image, script = "TravelBeast Touri
   );
 }
 
-/** Dark strip so pages without a banner still open with the brand colour under the header. */
-export function PageTop() {
-  return (
-    <div className="relative bg-deep">
-      <div className="h-44 lg:h-56" />
-      <TravelRouteDivider />
-    </div>
-  );
-}
+export { PageTop } from "@/components/public/PageTop";

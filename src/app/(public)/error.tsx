@@ -1,6 +1,6 @@
 "use client";
 
-import { PageTop } from "@/components/public/PageBanner";
+import { PageTop } from "@/components/public/PageTop";
 
 export default function Error({ reset }: { error: Error; reset: () => void }) {
   return (

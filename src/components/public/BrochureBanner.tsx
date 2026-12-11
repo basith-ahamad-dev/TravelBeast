@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { DownloadTray, OpenBook } from "@/components/ui/BrandIcons";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { photoFocus } from "@/data/photo-focus";
 import { brochure } from "@/data/brochure";
 
 /** Full-width photo with a blue fade from the left, inviting visitors to read or download the brochure. */
 export function BrochureBanner() {
   return (
     <section id="brochure" className="relative isolate overflow-hidden bg-deep">
-      <SmartImage src="/brochure/banners/sunset-swing.jpg" alt="" sizes="100vw" />
+      <SmartImage src="/brochure/banners/sunset-swing.jpg" alt="" sizes="100vw" className={photoFocus("sunset-swing.jpg")} />
       <div className="absolute inset-0 bg-gradient-to-r from-deep/95 via-deep/65 to-transparent" />
       <div className="container-page relative flex flex-col gap-12 py-16 sm:py-24 md:flex-row md:items-center md:justify-between">
         <div className="mx-auto max-w-md text-center text-white md:mx-0 md:text-left">

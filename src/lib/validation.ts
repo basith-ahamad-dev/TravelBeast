@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HERO_MAX, sitePhotoSlots } from "@/data/site-photos";
+import { FOCUS_POINT } from "@/data/photo-focus";
 
 const text = (max: number) => z.string().trim().max(max);
 const required = (max: number, label = "This field") =>
@@ -164,6 +165,11 @@ export const heroSlidesSchema = z.object({
     .array(imageUrl)
     .max(HERO_MAX, `Maximum ${HERO_MAX} photos`)
     .refine((a) => new Set(a).size === a.length, "The same photo is listed twice"),
+});
+
+// where the subject of one site photo is, "x y" in percent; "" goes back to the default framing
+export const photoFocusSchema = z.object({
+  focus: z.object({ url: imageUrl, point: z.string().regex(FOCUS_POINT, "Invalid focus point").or(z.literal("")) }),
 });
 
 export const loginSchema = z.object({

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { cache } from "react";
 import { db } from "@/lib/db";
 
 export const PAGE_SIZE = 9;
@@ -9,6 +10,9 @@ export async function getSettings() {
     (await db.websiteSettings.create({ data: { id: "main" } }))
   );
 }
+
+/** getSettings once per page render, for components deep in the tree. */
+export const getSettingsCached = cache(getSettings);
 
 const cardSelect = {
   id: true,
