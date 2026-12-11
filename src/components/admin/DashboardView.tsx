@@ -24,10 +24,9 @@ type Props = {
   counts: { tours: number; destinations: number; gallery: number; reviews: number; newEnquiries: number };
   todo: { href: string; title: string; detail: string }[];
   recent: { id: string; name: string; about: string; createdAt: Date; status: string }[];
-  logos: { header: string; footer: string; headerCustom: boolean; footerCustom: boolean };
 };
 
-export function DashboardView({ counts, todo, recent, storage, logos }: Props) {
+export function DashboardView({ counts, todo, recent, storage }: Props) {
   const stats = [
     { label: "Packages", value: counts.tours, icon: "route", href: "/admin/tours" },
     { label: "Destinations", value: counts.destinations, icon: "location", href: "/admin/destinations" },
@@ -65,27 +64,6 @@ export function DashboardView({ counts, todo, recent, storage, logos }: Props) {
       <section className="card mt-6 p-6">
         <div className="mb-2 flex items-center justify-between"><h2 className="text-lg">Storage</h2><Link href="/admin/storage" className="text-sm font-semibold text-ocean hover:text-sunset">Details</Link></div>
         <StorageMeter usage={storage} />
-      </section>
-
-      <section className="card mt-6 p-6">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg">Your logos</h2><Link href="/admin/settings" className="text-sm font-semibold text-ocean hover:text-sunset">Change</Link></div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {([
-            { label: "Header logo", src: logos.header, custom: logos.headerCustom, bg: "bg-white border border-slate-200" },
-            { label: "Footer logo", src: logos.footer, custom: logos.footerCustom, bg: "bg-deep" },
-          ]).map(({ label, src, custom, bg }) => (
-            <div key={label}>
-              <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                {label}
-                <span className={cn("badge", custom ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600")}>{custom ? "uploaded" : "default"}</span>
-              </p>
-              <div className={cn("grid h-32 place-items-center rounded-2xl p-4", bg)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={label} className="max-h-full max-w-full object-contain" />
-              </div>
-            </div>
-          ))}
-        </div>
       </section>
 
       <h2 className="mb-3 mt-8 text-lg">Update your website</h2>
