@@ -6,7 +6,7 @@ import { ReviewsManager } from "@/components/admin/ReviewsManager";
 export default async function AdminReviewsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = pageNum((await searchParams).page);
   const [rows, total, packages, tours] = await Promise.all([
-    db.review.findMany({ orderBy: { createdAt: "desc" }, skip: (page - 1) * ADMIN_PAGE_SIZE, take: ADMIN_PAGE_SIZE, include: { images: true } }),
+    db.review.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], skip: (page - 1) * ADMIN_PAGE_SIZE, take: ADMIN_PAGE_SIZE, include: { images: true } }),
     db.review.count(),
     db.package.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } }),
     db.tourPackage.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } }),
@@ -15,6 +15,8 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
     <>
       <PageHeader title="Customer reviews" subtitle="Published reviews appear automatically on the website." />
       <ReviewsManager
+        first={page === 1}
+        last={page * ADMIN_PAGE_SIZE >= total}
         packages={packages}
         tours={tours}
         rows={rows.map((r) => ({

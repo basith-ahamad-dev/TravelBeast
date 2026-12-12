@@ -84,7 +84,7 @@ export function getPackageBySlug(slug: string) {
       destination: true,
       images: { orderBy: { sortOrder: "asc" } },
       itinerary: { orderBy: { dayNumber: "asc" } },
-      reviews: { where: { published: true }, include: { images: true }, orderBy: { createdAt: "desc" }, take: 6 },
+      reviews: { where: { published: true }, include: { images: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 6 },
     },
   });
 }
@@ -121,7 +121,7 @@ export function publishedReviews(take = 6) {
   return db.review.findMany({
     where: { published: true },
     include: { images: { take: 3 } },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     take,
   });
 }

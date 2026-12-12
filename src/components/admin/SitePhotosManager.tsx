@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { RotateCcw } from "lucide-react";
 import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { Notice } from "@/components/admin/ui";
@@ -36,10 +35,11 @@ function PhotoSlot({ slot, initial, focus, onFocus }: { slot: Slot; initial?: st
 
   async function save(url: string) {
     setMessage(null);
+    if (!url && !custom) return setMessage({ kind: "error", text: "This is the built-in photo. Upload a new one to replace it." });
     const r = await api("/api/site-photos", "PUT", { key: slot.key, url });
     if (!r.ok) return setMessage({ kind: "error", text: r.data.error ?? "Could not save" });
     setCustom(url);
-    setMessage({ kind: "success", text: url ? "Saved. The new photo is live." : "Default photo restored." });
+    setMessage({ kind: "success", text: url ? "Saved. The new photo is live." : "Photo deleted." });
     router.refresh();
   }
 
@@ -52,12 +52,7 @@ function PhotoSlot({ slot, initial, focus, onFocus }: { slot: Slot; initial?: st
         <span className="badge bg-slate-100 text-slate-600">{custom ? "Your photo" : "Default"}</span>
       </div>
       {/* the remove button on the preview means "back to default" */}
-      <ImageUploader size={`${slot.size}. JPG, PNG or WebP, under 1 MB for fast loading.`} value={value} focus={focus} onFocus={onFocus} onChange={(v) => save(v[0]?.url === slot.fallback ? "" : (v[0]?.url ?? ""))} />
-      {custom && (
-        <button type="button" onClick={() => save("")} className="btn-outline btn-sm">
-          <RotateCcw className="h-4 w-4" /> Use default
-        </button>
-      )}
+      <ImageUploader size={`${slot.size}. JPG, PNG or WebP, max 4 MB (under 1 MB loads fastest).`} value={value} focus={focus} onFocus={onFocus} onChange={(v) => save(v[0]?.url === slot.fallback ? "" : (v[0]?.url ?? ""))} />
       {message && <Notice kind={message.kind}>{message.text}</Notice>}
     </div>
   );

@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { api } from "@/lib/client";
 
 /** Up/down arrows that move an item one place in the public display order. */
-export function MoveButtons({ type, id, label, first, last }: { type: "destination" | "tour"; id: string; label: string; first: boolean; last: boolean }) {
+export function MoveButtons({ type, id, label, first, last }: { type: "destination" | "tour" | "review"; id: string; label: string; first: boolean; last: boolean }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   function move(dir: "up" | "down") {

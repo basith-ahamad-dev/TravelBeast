@@ -31,7 +31,7 @@ export default async function PackagesPage() {
     listTours(),
     db.tourCategory.findMany({ orderBy: { sortOrder: "asc" } }),
     getSettings(),
-    db.review.findMany({ where: { published: true, tourId: { not: null } }, include: { images: true }, orderBy: { createdAt: "desc" }, take: 6 }),
+    db.review.findMany({ where: { published: true, tourId: { not: null } }, include: { images: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 6 }),
     listPackages({ page: 1 }),
   ]);
   const places = [...new Map(tours.flatMap((t) => t.stops.map((s) => [s.destination.id, s.destination] as const))).values()].sort((a, b) => a.name.localeCompare(b.name));

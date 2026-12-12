@@ -17,10 +17,7 @@ export type UploadedImage = {
   alt?: string | null;
 };
 
-const MAX_PICK_BYTES = 25 * 1024 * 1024; // largest original you can pick; it is shrunk before upload
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // the host rejects request bodies over ~4.5 MB
-const SHRINK_ABOVE = 1024 * 1024; // photos over 1 MB are resized for fast loading
-const MAX_EDGE = 2400;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function fmtBytes(n: number) {
@@ -47,29 +44,6 @@ export function ImageSizeLabel({ url, className = "" }: { url: string; className
   }, [url]);
   if (!dim && !bytes) return null;
   return <p className={`text-[11px] font-medium text-slate-600 ${className}`}>{dim}{dim && bytes ? " · " : ""}{bytes ? fmtBytes(bytes) : ""}</p>;
-}
-
-/** Resizes a big photo in the browser (longest side 2400px) so it uploads fast and loads fast. */
-async function shrink(f: File): Promise<File> {
-  if (f.size <= SHRINK_ABOVE) return f;
-  try {
-    const bmp = await createImageBitmap(f);
-    const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
-    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, w, h);
-    bmp.close();
-    const type = f.type === "image/jpeg" ? "image/jpeg" : "image/webp"; // PNG becomes WebP, keeps transparency
-    for (const q of [0.85, 0.75, 0.65]) {
-      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
-      if (blob && blob.size < f.size && (blob.size <= MAX_UPLOAD_BYTES || q === 0.65)) {
-        const ext = type === "image/jpeg" ? "jpg" : "webp";
-        return new File([blob], f.name.replace(/\.[^.]+$/, "") + "." + ext, { type });
-      }
-    }
-  } catch {}
-  return f;
 }
 
 /**
@@ -144,7 +118,7 @@ export function ImageUploader({
     }
     for (const f of files) {
       if (!TYPES.includes(f.type)) return setError(`"${f.name}" must be a JPG, PNG or WebP image.`);
-      if (f.size > MAX_PICK_BYTES) return setError(`"${f.name}" is larger than 25 MB.`);
+      if (f.size > MAX_UPLOAD_BYTES) return setError(`"${f.name}" is ${fmtBytes(f.size)}. The maximum is 4 MB.`);
     }
     if (files.length === 0) return;
 
@@ -152,14 +126,12 @@ export function ImageUploader({
     setBusy((b) => [...b, ...previews]);
     try {
       const got: UploadedImage[] = [];
-      for (const orig of files) {
-        const f = await shrink(orig);
-        if (f.size > MAX_UPLOAD_BYTES) { setError(`"${orig.name}" is still over 4 MB after shrinking. Use a smaller photo.`); continue; }
-        const fd = new FormData(); // one file per request keeps each under the host's size cap
-        fd.append("files", f);
+      for (const f of files) { // one file per request keeps each under the host's size cap
+        const fd = new FormData();
+        fd.append("files", f); // sent exactly as picked: no resizing or compression
         const res = await fetch("/api/upload", { method: "POST", body: fd });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { setError(data.error ?? `"${orig.name}" could not be uploaded (${res.status}).`); continue; }
+        if (!res.ok) { setError(data.error ?? `"${f.name}" could not be uploaded (${res.status}).`); continue; }
         const imgs = data.images as UploadedImage[];
         imgs.forEach((i) => i.publicId && fresh.current.add(i.publicId));
         got.push(...imgs);
@@ -271,7 +243,7 @@ export function ImageUploader({
             style={{ mask: "url(/images/icons/upload-cloud.png) center / contain no-repeat", WebkitMask: "url(/images/icons/upload-cloud.png) center / contain no-repeat" }}
           />
           <span className="font-semibold text-ink">{multiple ? "Click to upload images" : value.length ? "Replace image" : "Click to upload an image"}</span>
-          <span>or drag and drop · JPG, PNG, WebP · up to 25 MB, auto-resized</span>
+          <span>or drag and drop · JPG, PNG, WebP · max 4 MB, kept at original quality</span>
         </label>
       </div>
       {size && (

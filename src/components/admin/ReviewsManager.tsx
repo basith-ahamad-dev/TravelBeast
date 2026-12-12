@@ -10,6 +10,7 @@ import { api } from "@/lib/client";
 import { ImageUploader, type UploadedImage } from "@/components/admin/ImageUploader";
 import { DeleteButton, EmptyState, Field, Notice, Switch, ToggleButton } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/Modal";
+import { MoveButtons } from "@/components/admin/MoveButtons";
 import { Stars } from "@/components/ui/Stars";
 
 export type ReviewRow = {
@@ -108,7 +109,7 @@ function ReviewForm({ initial, packages, tours, onClose }: { initial?: ReviewRow
   );
 }
 
-export function ReviewsManager({ rows, packages, tours }: { rows: ReviewRow[]; packages: { id: string; title: string }[]; tours: { id: string; title: string }[] }) {
+export function ReviewsManager({ rows, packages, tours, first = true, last = true }: { first?: boolean; last?: boolean; rows: ReviewRow[]; packages: { id: string; title: string }[]; tours: { id: string; title: string }[] }) {
   const [editing, setEditing] = useState<ReviewRow | "new" | null>(null);
   return (
     <>
@@ -119,13 +120,14 @@ export function ReviewsManager({ rows, packages, tours }: { rows: ReviewRow[]; p
         <EmptyState title="No reviews yet" text="Add customer reviews to show them on the homepage." />
       ) : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[780px] text-left text-sm">
             <thead className="border-b border-slate-100 bg-mist text-xs uppercase tracking-wide text-slate-500">
-              <tr><th className="p-4">Customer</th><th className="p-4">Rating</th><th className="p-4">Review</th><th className="p-4">Status</th><th className="p-4 text-right">Actions</th></tr>
+              <tr><th className="w-12 p-4">Order</th><th className="p-4">Customer</th><th className="p-4">Rating</th><th className="p-4">Review</th><th className="p-4">Status</th><th className="p-4 text-right">Actions</th></tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.map((r, i) => (
                 <tr key={r.id} className="border-b border-slate-50 align-top last:border-0">
+                  <td className="p-4"><MoveButtons type="review" id={r.id} label={`review by ${r.customerName}`} first={i === 0 && first} last={i === rows.length - 1 && last} /></td>
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       {r.avatarUrl ? (

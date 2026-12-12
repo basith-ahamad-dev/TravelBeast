@@ -54,7 +54,7 @@ export function listTours() {
 export function getTour(slug: string) {
   return db.tourPackage.findFirst({
     where: { slug, published: true },
-    include: { ...tourInclude, reviews: { where: { published: true }, include: { images: true }, orderBy: { createdAt: "desc" } } },
+    include: { ...tourInclude, reviews: { where: { published: true }, include: { images: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] } },
   });
 }
 
