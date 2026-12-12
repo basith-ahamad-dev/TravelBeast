@@ -4,6 +4,7 @@ import { focusMap, photoFrame } from "@/data/photo-focus";
 export const sitePhotoSlots = [
   { key: "homeAboutLarge", size: "1200 × 1200 px (square)", group: "Home page", label: "Who we are: photo", fallback: "/images/hero/section-2.jpeg" },
   { key: "homeMiddle", size: "2000 × 850 px (wide landscape)", group: "Home page", label: "Wide photo in the middle", fallback: "/images/tours/TP-11.jpg" },
+  { key: "brochureBackground", size: "2000 × 850 px (wide landscape)", group: "Home page", label: "Brochure banner background (also on Tour Advice)", fallback: "/brochure/banners/sunset-swing.jpg" },
   { key: "homeBottom", size: "2000 × 900 px (wide landscape)", group: "Home page", label: "Wide photo above the footer", fallback: "/images/tours/TP-12.jpg" },
   { key: "exploreCardPackages", size: "900 × 1100 px (tall portrait)", group: "Home: Find your next adventure cards", label: "Explore Tour Packages card", fallback: "/images/places/mirissa.jpg" },
   { key: "exploreCardDestinations", size: "900 × 1100 px (tall portrait)", group: "Home: Find your next adventure cards", label: "Discover Destinations card", fallback: "/images/places/sigiriya.jpg" },

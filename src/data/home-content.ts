@@ -103,6 +103,16 @@ export const homeGroups: HomeGroup[] = [
     ],
   },
   {
+    title: "Island brochure",
+    note: "The banner with the 3D brochure, also shown on the Tour Advice page. Here {count} is the number of pages. Change its background photo in Site Photos.",
+    fields: [
+      { key: "brochureTitle", label: "Title", def: "Read our island brochure" },
+      { key: "brochureText", label: "Text", def: "{count} pages of places, food, hotels and guest stories. Turn through it like a book, or take it with you.", long: true },
+      { key: "brochureReadButton", label: "Read button", def: "Read the brochure" },
+      { key: "brochureDownloadButton", label: "Download button", def: "Download PDF" },
+    ],
+  },
+  {
     title: "Guest reviews",
     note: "The review cards, and the closing photo below them.",
     fields: [
