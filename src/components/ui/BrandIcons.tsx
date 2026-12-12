@@ -39,3 +39,10 @@ export const OpenBook = (p: SVGProps<SVGSVGElement>) => (
 export const DownloadTray = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)} viewBox="0 0 512 512"><path d="M224 0h64a16 16 0 0 1 16 16v208h64a16 16 0 0 1 12 27L268 379a16 16 0 0 1-24 0L132 251a16 16 0 0 1 12-27h64V16a16 16 0 0 1 16-16zM16 352h64v96h352v-96h64v128a32 32 0 0 1-32 32H48a32 32 0 0 1-32-32z" /></svg>
 );
+/** Three stars over a speech bubble: "leave a review". */
+export const ReviewStars = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)} viewBox="0 0 512 512">
+    <path d="M256 12l26 52 58 9-42 41 10 58-52-27-52 27 10-58-42-41 58-9zM88 60l26 52 58 9-42 41 10 58-52-27-52 27 10-58-42-41 58-9zM424 60l26 52 58 9-42 41 10 58-52-27-52 27 10-58-42-41 58-9z" stroke="currentColor" strokeWidth="24" strokeLinejoin="round" />
+    <path fillRule="evenodd" d="M96 240h320a48 48 0 0 1 48 48v128a48 48 0 0 1-48 48H310l-42 42a17 17 0 0 1-24 0l-42-42H96a48 48 0 0 1-48-48V288a48 48 0 0 1 48-48zM128 304a16 16 0 0 0 0 32h256a16 16 0 0 0 0-32zM128 368a16 16 0 0 0 0 32h256a16 16 0 0 0 0-32z" />
+  </svg>
+);
