@@ -39,7 +39,11 @@ export default async function TravelGuidePage() {
               </div>
             ))}
           </dl>
-          <div className="mx-auto mt-10 max-w-3xl space-y-4 text-slate-700">{about.map((p) => <p key={p}>{p}</p>)}</div>
+          <div className="mt-10 grid grid-cols-[2fr_1fr] items-end gap-x-4 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)_10rem] lg:gap-x-6 xl:grid-cols-[29rem_minmax(0,1fr)_11rem] xl:gap-x-8">
+            <div className="col-span-2 mx-auto max-w-3xl space-y-4 self-center text-slate-700 lg:order-2 lg:col-span-1">{about.map((p) => <p key={p}>{p}</p>)}</div>
+            <Image src="/images/decor/car-sketch.webp" alt="Sketch of the Travel Beast tour car" width={819} height={602} sizes="(min-width:1280px) 464px, (min-width:1024px) 320px, 65vw" className="h-auto w-full max-w-md justify-self-center lg:order-1 lg:max-w-none" />
+            <Image src="/images/decor/person-sketch.webp" alt="Sketch of a Travel Beast guide giving a thumbs up" width={373} height={929} sizes="170px" className="h-auto w-full max-w-[170px] justify-self-center lg:order-3" />
+          </div>
         </div>
       </section>
 
@@ -100,7 +104,7 @@ export default async function TravelGuidePage() {
       </section>
 
       <BrochureBanner />
-      <CtaSection whatsapp={s.whatsapp} />
+      <CtaSection whatsapp={s.whatsapp} plain />
     </>
   );
 }

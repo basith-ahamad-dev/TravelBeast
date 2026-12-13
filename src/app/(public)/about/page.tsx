@@ -3,6 +3,7 @@ import Image from "next/image";
 import { PageBanner } from "@/components/public/PageBanner";
 import { CtaSection } from "@/components/public/CtaSection";
 import { Art } from "@/components/ui/Art";
+import { GuideSections } from "@/components/tours/Sections";
 import { getSettings } from "@/lib/queries";
 import { sitePhoto } from "@/data/site-photos";
 
@@ -68,6 +69,7 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
+      <GuideSections />
       <CtaSection whatsapp={s.whatsapp} />
     </>
   );

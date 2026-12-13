@@ -44,7 +44,7 @@ export function GuideSections() {
 
       <section className="section container-page">
         <DisplayHeading script="Good to know" title="Frequently Asked" accent="Questions" />
-        <div className="mx-auto mt-8 max-w-3xl space-y-3">
+        <div className="mt-10 space-y-3">
           {faqs.map(([q, a]) => (
             <details key={q} className="card group p-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">{q}<ChevronDown className="h-5 w-5 shrink-0 transition group-open:rotate-180" aria-hidden /></summary>
