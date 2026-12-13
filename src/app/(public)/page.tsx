@@ -270,8 +270,8 @@ export default async function HomePage() {
             {t("activitiesText")}
           </Heading>
         </div>
-        <div className="relative mt-14 lg:pl-[calc((100vw-1330px)/2)]">
-          <Carousel variant="activities" trackClassName="gap-8 px-6 lg:px-0">
+        <div className="relative mt-14 px-6 lg:pr-0 lg:pl-[calc((100vw-1330px)/2)]">
+          <Carousel variant="activities" trackClassName="gap-8">
             {activities.map((a, i) => (
               <Link
                 key={a.title}
@@ -292,7 +292,7 @@ export default async function HomePage() {
       <section className="bg-mist py-20">
         <div className="container-page max-w-[1330px]">
           <Heading script={t("foodScript")} title={t("foodTitle")} accent={t("foodAccent")} />
-          <PhotoTiles items={foods.slice(0, 4).map((f, i) => ({ ...f, image: sitePhoto(settings, `food${i}` as SitePhotoKey) }))} aspect="aspect-[4/3]" />
+          <PhotoTiles items={foods.slice(0, 4).map((f, i) => ({ ...f, image: sitePhoto(settings, `food${i}` as SitePhotoKey) }))} aspect="aspect-[4/3]" tabletRow />
           <div className="mt-10 flex justify-center"><PillButton href="/travel-guide" variant="green">{t("foodButton")}</PillButton></div>
         </div>
       </section>

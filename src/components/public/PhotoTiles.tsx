@@ -11,10 +11,10 @@ export function SectionTitle({ script, title }: { script: string; title: string 
   );
 }
 
-/** Photo grid with the name laid over each picture; items with an `href` are links. */
-export function PhotoTiles({ items, aspect }: { items: { name: string; image: string; href?: string }[]; aspect: string }) {
+/** Photo grid with the name laid over each picture; items with an `href` are links. `tabletRow` shows one swipeable row on tablets. */
+export function PhotoTiles({ items, aspect, tabletRow }: { items: { name: string; image: string; href?: string }[]; aspect: string; tabletRow?: boolean }) {
   return (
-    <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+    <ul className={cn("mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4", tabletRow && "no-scrollbar sm:max-lg:flex sm:max-lg:snap-x sm:max-lg:snap-mandatory sm:max-lg:overflow-x-auto")}>
       {items.map((it) => {
         const body = (
           <>
@@ -24,7 +24,7 @@ export function PhotoTiles({ items, aspect }: { items: { name: string; image: st
           </>
         );
         const cls = cn("group relative block overflow-hidden rounded-2xl bg-deep", aspect);
-        return <li key={it.name}>{it.href ? <Link href={it.href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
+        return <li key={it.name} className={cn(tabletRow && "sm:max-lg:w-[40%] sm:max-lg:shrink-0 sm:max-lg:snap-start")}>{it.href ? <Link href={it.href} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
       })}
     </ul>
   );
