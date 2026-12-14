@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import { ExploreNavigationCards } from "@/components/public/ExploreNavigationCards";
 import { activities } from "@/data/activities";
-import { customPhotos, heroSlides, mobileHeroSlides, sitePhoto, type SitePhotoKey } from "@/data/site-photos";
+import { customPhotos, heroSlides, phoneHeroSlides, sitePhoto, type SitePhotoKey } from "@/data/site-photos";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { PillButton } from "@/components/ui/PillButton";
 import { Watermark } from "@/components/ui/DisplayHeading";
@@ -85,7 +85,7 @@ export default async function HomePage() {
       {/* ============ HERO ============ */}
       <div className="relative">
         <section data-season-end className="relative isolate flex h-[calc(100svh-108px)] max-h-[700px] min-h-[500px] flex-col md:max-h-[760px] items-center overflow-hidden bg-deep pt-[clamp(48px,7svh,64px)] md:pt-0 pb-[calc(clamp(26px,4.5vw,56px)+88px)] xl:h-[calc(100svh-128px)]">
-          <div className="md:hidden"><HeroSlider slides={[...mobileHeroSlides, ...heroSlides(settings).filter((s) => !/slide-(11-beach-resort|13-tea-plantation)/.test(s.src))]} /></div>
+          <div className="md:hidden"><HeroSlider slides={phoneHeroSlides(settings)} /></div>
           <div className="hidden md:block"><HeroSlider slides={heroSlides(settings)} /></div>
           <HeroWaves />
           <SeasonEffects />

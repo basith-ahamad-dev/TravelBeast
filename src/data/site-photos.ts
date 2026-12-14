@@ -85,6 +85,13 @@ export function heroSlides(settings: { sitePhotos: unknown }): { src: string; al
   });
 }
 
+/** What phones show: the admin's list once one is saved, otherwise the tall photos replace their wide versions. */
+export function phoneHeroSlides(settings: { sitePhotos: unknown }): ReturnType<typeof heroSlides> {
+  const slides = heroSlides(settings);
+  if (customHeroSlides(settings.sitePhotos).length) return slides;
+  return [...mobileHeroSlides, ...slides.filter((s) => !/slide-(11-beach-resort|13-tea-plantation)/.test(s.src))];
+}
+
 /** The uploaded replacements only. */
 export function customPhotos(stored: unknown): Partial<Record<SitePhotoKey, string>> {
   const out: Partial<Record<SitePhotoKey, string>> = {};
