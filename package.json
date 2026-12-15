@@ -11,6 +11,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:tours": "tsx prisma/seed-tours.ts",
     "db:photos": "tsx scripts/import-photos.ts",
+    "db:cloudinary": "tsx scripts/migrate-to-cloudinary.ts",
     "db:seed:brochure": "tsx prisma/seed-brochure.ts",
     "db:seed:gallery": "tsx prisma/seed-gallery.ts",
     "test:e2e": "tsx scripts/e2e.ts",
