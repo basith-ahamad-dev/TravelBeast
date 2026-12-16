@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   title: { default: "TravelBeast Tourism | Discover Sri Lanka, One Adventure at a Time", template: "%s | TravelBeast Tourism" },
   description:
     "Carefully planned Sri Lanka travel packages: ancient cities, hill country, safaris and beaches. Plan your next adventure with TravelBeast Tourism.",
-  icons: { icon: "/images/brand/logo.jpg", apple: "/images/brand/logo.jpg" },
   // link previews (WhatsApp, Facebook, LinkedIn, X, etc.)
   openGraph: {
     type: "website",
